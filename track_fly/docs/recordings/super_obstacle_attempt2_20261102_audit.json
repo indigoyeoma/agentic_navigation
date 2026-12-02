@@ -1,0 +1,10 @@
+{
+  "frames": 86,
+  "applied_samples": 45,
+  "geometrically_occluded_frames": 22,
+  "predicted_motion_samples": 23,
+  "tracking_resumed_after_occlusion": true,
+  "first_lost_t_s": 7.905815440986771,
+  "conservative_person_center_separation_m": 1.6387156866552113,
+  "scope": "recorded synthetic point segments and wall only; not future trajectory or flight certification"
+}

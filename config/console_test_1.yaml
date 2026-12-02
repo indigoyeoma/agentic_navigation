@@ -1,0 +1,24 @@
+# Replaying the drone-console recording ~/console/data/bags/test_1 (2026-11-05, outdoors on pavement, the
+# sensors ~0.1-0.2 m above the ground, nothing moving):
+#   venv/bin/python scripts/run_nav.py --source console_bag --bag ~/console/data/bags/test_1 --lidar \
+#       --config config/console_test_1.yaml --no-vlm
+# The recording has no MAVROS pose, so the bench pose stands in for it. The tilts and heights below were measured
+# from the recording itself: the camera from its depth ground plane (Track Fly's estimate_mounts: 0.163 m, 0.77 deg
+# down, -0.70 deg roll), the LiDAR with scripts/calibrate_lidar.py (0.116 m, UPSIDE DOWN: roll -179.5 deg).
+# Horizontal offsets and the yaw between camera and LiDAR were not measured. These are THIS RECORDING's values,
+# not the X6's calibration.
+link:
+  bench_pose_xyz: [0.0, 0.0, 0.15]
+camera:
+  mount_xyz: [0.20, 0.0, 0.013]
+  mount_pitch_down_deg: 0.77
+  mount_roll_deg: -0.70
+lidar:
+  mount_xyz: [0.0, 0.0, -0.034]
+  mount_roll_deg: -179.53
+  mount_pitch_deg: -0.28
+  mount_yaw_deg: 0.0         # not measured for this recording (its depth does not overlap the LiDAR's walls)
+geofence:
+  min_alt_m: 0.1             # the stand-in pose is on the ground
+flight:
+  altitude_m: 1.5

@@ -1,0 +1,57 @@
+image_width: 640
+image_height: 480
+frame_id: realsense_depth_optical_frame
+camera_matrix:
+  rows: 3
+  cols: 3
+  data:
+  - 391.29888916015625
+  - 0.0
+  - 320.2808837890625
+  - 0.0
+  - 391.29888916015625
+  - 243.84725952148438
+  - 0.0
+  - 0.0
+  - 1.0
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data:
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+projection_matrix:
+  rows: 3
+  cols: 4
+  data:
+  - 391.29888916015625
+  - 0.0
+  - 320.2808837890625
+  - 0.0
+  - 0.0
+  - 391.29888916015625
+  - 243.84725952148438
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  - 0.0
+captured_from: the drone console's realsense2_camera
+captured_at: 2026-11-05 13:28:19 EST

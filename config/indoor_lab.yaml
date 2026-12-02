@@ -1,0 +1,17 @@
+# Indoor profile (the lab): small fence, low and slow, short depth range. Use with  --config config/indoor_lab.yaml
+# The lab is cluttered: with the X6's 0.9 m keep-out radius most of it is no-fly space on the map (that is correct).
+flight:
+  altitude_m: 1.2
+  max_speed_m_s: 0.3
+  max_yaw_rate_deg_s: 20.0
+  lookahead_m: 0.8
+  standoff_m: 1.6
+geofence:
+  radius_m: 4.0
+  min_alt_m: 0.6
+  max_alt_m: 2.0          # stay well below the ~3 m ceiling (the forward camera does not see it)
+camera:
+  max_depth_m: 6.0
+map:
+  size_xy_m: 20.0
+  band_above_m: 0.6

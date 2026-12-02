@@ -1,0 +1,8 @@
+# 3D accuracy test (scripts/molmo_skills_eval.py --only accuracy --scene config/scenes/<this file>):
+# put each object in front of the parked drone and measure, with a tape, the distance from the RealSense's
+# front glass straight ahead to the object's front surface. Use objects Molmo2 can name unambiguously.
+# The test reports how far the depth at the point Molmo2 picks is from your measurement.
+targets:
+  - {name: "orange traffic cone", distance_m: 2.00}
+  - {name: "cardboard box", distance_m: 3.50}
+  - {name: "backpack", distance_m: 5.00}

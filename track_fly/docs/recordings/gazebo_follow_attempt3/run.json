@@ -1,0 +1,21 @@
+{
+  "kind": "Gazebo rendered RGB-D plus real ONNX person perception",
+  "model": "/tmp/track-fly-models/yolov8n.onnx",
+  "partition": "track_fly_b85e1865151a",
+  "model_sha256": "9b452c7e54956b16056925293b64c69ee26f38f081354dc6a7ee32faf9a407af",
+  "world_sha256": "e0aca892358180a15d41e76d743803da134e80942339d12c9f26148b29459b0e",
+  "executed_world_sha256": "f9c08acb606de14323b84628da2633bfbe62bfafce6fbac3c1cf86f65bb99a99",
+  "actor_truth_plugin_dir": "/tmp/track-fly-actor-truth-build",
+  "super_revision": "2ad3419c127a617c6d7df6925e81a14175a9c096",
+  "following": true,
+  "gui": true,
+  "ros_domain_id": "199",
+  "duration_wall_s": 90.0,
+  "python": "/tmp/track-fly-gazebo-ros/bin/python",
+  "selection_index": 0,
+  "limitations": [
+    "simulation ground-truth camera pose and ideal body velocity actuator",
+    "2-D simulation map/step checks do not certify complete trajectories",
+    "no PX4 or physical drone in this demo"
+  ]
+}

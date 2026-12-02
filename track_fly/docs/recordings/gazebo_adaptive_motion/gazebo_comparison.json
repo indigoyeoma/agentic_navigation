@@ -1,0 +1,345 @@
+{
+  "schema": "track_fly.gazebo_motion_comparison.v1",
+  "baseline": {
+    "directory": "/tmp/track-fly-motion-baseline51",
+    "configuration": {
+      "course": "spacious",
+      "standoff_m": 5.0,
+      "person_input": "rgb",
+      "person_observation_source": "rgb_ground_plane",
+      "rgb_motion": null,
+      "human_designed_peak_m_s": 0.702,
+      "drone_speed_cap_m_s": 1.2,
+      "nominal_body_height_m": 1.7,
+      "body_altitude_bounds_m": [
+        1.0,
+        3.0
+      ],
+      "visibility_aware": true,
+      "exact_map": true,
+      "free_rays": true,
+      "rog_miss_probability": 0.2,
+      "planar_height": true,
+      "measured_state_replan": true,
+      "model_sha256": "9b452c7e54956b16056925293b64c69ee26f38f081354dc6a7ee32faf9a407af",
+      "executed_world_sha256": "46eebd6a728fee06f42d082b2f002bda5ba93d8c99afa8727d9aa0e1922c8662",
+      "drone_model_sha256": "749ce8f8b65be68389d92d8957a26a778885770d2cff60c0108da4357ca60ebe",
+      "super_binary_sha256": "1fc32c7d00129123d3bce3e3ea86a89ab03cbb8790ab4cd7397a4eaaee83ac18",
+      "ray_relay_sha256": "fad873d1b8a74da20824231c54eacaccb319055b97e18d0ada460a78569dbd89",
+      "gui": false,
+      "rviz": false,
+      "record_rog_map": true
+    },
+    "motion_predictor_source_sha256": "e48134ea71087f91efd5b0f24b3c968b3c6dcfc91620f4a27966f375f46171c2",
+    "recorded_wall_duration_s": 180.01649257203098,
+    "source_time_coverage": {
+      "odometry_ground_truth": {
+        "sample_count": 3545,
+        "start_ns": 2950000000,
+        "end_ns": 180150000000,
+        "span_s": 177.20000000000002,
+        "max_gap_s": 0.05,
+        "duplicate_stamp_count": 0
+      },
+      "actor_pose_evaluation": {
+        "sample_count": 3545,
+        "start_ns": 2954000000,
+        "end_ns": 180154000000,
+        "span_s": 177.20000000000002,
+        "max_gap_s": 0.05,
+        "duplicate_stamp_count": 0
+      },
+      "images": {
+        "sample_count": 2642,
+        "start_ns": 3036000000,
+        "end_ns": 180114000000,
+        "span_s": 177.078,
+        "max_gap_s": 0.133,
+        "duplicate_stamp_count": 0
+      },
+      "targets": {
+        "sample_count": 1773,
+        "start_ns": 2925000000,
+        "end_ns": 180100000000,
+        "span_s": 177.175,
+        "max_gap_s": 0.10300000000000001,
+        "duplicate_stamp_count": 0
+      },
+      "super_commands": {
+        "sample_count": 3364,
+        "start_ns": 5425000000,
+        "end_ns": 40971000000,
+        "span_s": 35.546,
+        "max_gap_s": 2.266,
+        "duplicate_stamp_count": 0
+      }
+    },
+    "selected_window": {
+      "start_ns": 3036000000,
+      "end_ns": 180150000000,
+      "duration_s": 177.114,
+      "heartbeat_hold_s": 0.30000000000000004,
+      "state_fraction_of_selected_window": {
+        "unselected": 0.0003613491875289362,
+        "acquiring": 0.0011292162110279255,
+        "tracking": 0.19083189358266428,
+        "predicted": 0.011862416296848357,
+        "lost": 0.7958151247219305,
+        "unknown": 0.0
+      },
+      "heartbeat_max_gap_s": 0.10300000000000001,
+      "reported_distinct_observations": 338,
+      "max_reported_observation_gap_s": 142.99200000000002
+    },
+    "gap_m": {
+      "median": 6.015245356073776,
+      "p95": 11.423967174599637,
+      "min": 2.7602879699027025,
+      "max": 12.006762805997353,
+      "paired_sample_count": 3545,
+      "unpaired_drone_sample_count": 0,
+      "max_pair_skew_ns": 4000000
+    },
+    "sampled_path_length_m": 18.321134701556055,
+    "minimum_sampled_pillar_clearance_m": 0.649375939612528,
+    "controller": {
+      "report_count": 189,
+      "planning_ms_report_weighted": {
+        "sample_count": 186,
+        "p50": 0.0495119602419436,
+        "p95": 132.54888699157164,
+        "max": 291.45116702420637
+      },
+      "expired_plan_report_count": 0,
+      "reason_report_counts": {
+        "selected target lost; holding for reacquisition": 139,
+        "bounded Gazebo-only sample": 33,
+        "waiting for matching SUPER trajectory generation": 5,
+        "holding for new goal, committed curve and measured stop": 5,
+        "SUPER sample unavailable; holding for recovery": 3,
+        "goal missing or stale; holding for recovery": 2,
+        "odom missing or stale": 1,
+        "target missing or stale": 1
+      },
+      "hold_reason_report_counts": {
+        "selected target lost; holding for reacquisition": 139,
+        "waiting for matching SUPER trajectory generation": 5,
+        "holding for new goal, committed curve and measured stop": 5,
+        "SUPER sample unavailable; holding for recovery": 3,
+        "goal missing or stale; holding for recovery": 2,
+        "odom missing or stale": 1,
+        "target missing or stale": 1
+      },
+      "first_hold_after_reported_motion": {
+        "reported_at_ns": 30246000000,
+        "reason": "waiting for matching SUPER trajectory generation"
+      },
+      "first_fault_report": null,
+      "weighting": "Each recorded status report counts once; repeated latest planning values count again. Counts are not distinct planning events or time fractions. Report stamps are recorder simulation receipt times."
+    },
+    "published_reference_vs_measured": {
+      "position_error_m": {
+        "sample_count": 3364,
+        "p50": 0.03714295465391673,
+        "p95": 0.4508783266550464,
+        "max": 0.9894031466997418
+      },
+      "unpaired_command_count": 0,
+      "max_pair_skew_ns": 25000000,
+      "pair_tolerance_ns": 100000000,
+      "basis": "Nearest timestamped body odometry plus rotated (0,0,0.1)m LiDAR mount. All published references count, including while motion is held; this does not establish execution."
+    },
+    "limitations": [
+      "Discrete recorded samples only; no continuous clearance claim.",
+      "Path length connects recorded odometry samples and can miss intervening motion.",
+      "Distance percentiles weight paired samples equally, not time.",
+      "State fractions assume each heartbeat holds for at most 0.3 s; longer gaps are unknown.",
+      "Tracker status fractions are reported states, not proof of person visibility, identity, or following.",
+      "Observation gaps use only timestamps reported in recorded heartbeats and can miss unrecorded updates.",
+      "Pillar metric is horizontal and subtracts an assumed drone radius.",
+      "Actor root is renderer-sampled with unknown lag and is not a human body surface."
+    ]
+  },
+  "candidate": {
+    "directory": "/tmp/track-fly-motion-adaptive52",
+    "configuration": {
+      "course": "spacious",
+      "standoff_m": 5.0,
+      "person_input": "rgb",
+      "person_observation_source": "rgb_ground_plane",
+      "rgb_motion": "adaptive",
+      "human_designed_peak_m_s": 0.702,
+      "drone_speed_cap_m_s": 1.2,
+      "nominal_body_height_m": 1.7,
+      "body_altitude_bounds_m": [
+        1.0,
+        3.0
+      ],
+      "visibility_aware": true,
+      "exact_map": true,
+      "free_rays": true,
+      "rog_miss_probability": 0.2,
+      "planar_height": true,
+      "measured_state_replan": true,
+      "model_sha256": "9b452c7e54956b16056925293b64c69ee26f38f081354dc6a7ee32faf9a407af",
+      "executed_world_sha256": "46eebd6a728fee06f42d082b2f002bda5ba93d8c99afa8727d9aa0e1922c8662",
+      "drone_model_sha256": "749ce8f8b65be68389d92d8957a26a778885770d2cff60c0108da4357ca60ebe",
+      "super_binary_sha256": "1fc32c7d00129123d3bce3e3ea86a89ab03cbb8790ab4cd7397a4eaaee83ac18",
+      "ray_relay_sha256": "fad873d1b8a74da20824231c54eacaccb319055b97e18d0ada460a78569dbd89",
+      "gui": false,
+      "rviz": false,
+      "record_rog_map": true
+    },
+    "motion_predictor_source_sha256": "c33328273bb78dc23ca502143222c8f5c81d540bcbc67ac9188289a7480cc80f",
+    "recorded_wall_duration_s": 180.02356943296036,
+    "source_time_coverage": {
+      "odometry_ground_truth": {
+        "sample_count": 3463,
+        "start_ns": 3000000000,
+        "end_ns": 176200000000,
+        "span_s": 173.20000000000002,
+        "max_gap_s": 0.1,
+        "duplicate_stamp_count": 0
+      },
+      "actor_pose_evaluation": {
+        "sample_count": 3463,
+        "start_ns": 3004000000,
+        "end_ns": 176204000000,
+        "span_s": 173.20000000000002,
+        "max_gap_s": 0.1,
+        "duplicate_stamp_count": 0
+      },
+      "images": {
+        "sample_count": 2522,
+        "start_ns": 3036000000,
+        "end_ns": 176154000000,
+        "span_s": 173.11800000000002,
+        "max_gap_s": 0.461,
+        "duplicate_stamp_count": 0
+      },
+      "targets": {
+        "sample_count": 1734,
+        "start_ns": 2974000000,
+        "end_ns": 176201000000,
+        "span_s": 173.227,
+        "max_gap_s": 0.10900000000000001,
+        "duplicate_stamp_count": 0
+      },
+      "super_commands": {
+        "sample_count": 9325,
+        "start_ns": 5439000000,
+        "end_ns": 98727000000,
+        "span_s": 93.28800000000001,
+        "max_gap_s": 0.49800000000000005,
+        "duplicate_stamp_count": 1
+      }
+    },
+    "selected_window": {
+      "start_ns": 3036000000,
+      "end_ns": 176200000000,
+      "duration_s": 173.16400000000002,
+      "heartbeat_hold_s": 0.30000000000000004,
+      "state_fraction_of_selected_window": {
+        "unselected": 0.00036959183202051233,
+        "acquiring": 0.0011549744750641011,
+        "tracking": 0.5266683606292301,
+        "predicted": 0.031761798064262776,
+        "lost": 0.44004527499942253,
+        "unknown": 0.0
+      },
+      "heartbeat_max_gap_s": 0.10900000000000001,
+      "reported_distinct_observations": 905,
+      "max_reported_observation_gap_s": 77.464
+    },
+    "gap_m": {
+      "median": 5.148446187702351,
+      "p95": 7.698804059674956,
+      "min": 2.8923466402285207,
+      "max": 8.201209657018179,
+      "paired_sample_count": 3463,
+      "unpaired_drone_sample_count": 0,
+      "max_pair_skew_ns": 46000000
+    },
+    "sampled_path_length_m": 44.80522615411929,
+    "minimum_sampled_pillar_clearance_m": 0.5380223344139374,
+    "controller": {
+      "report_count": 253,
+      "planning_ms_report_weighted": {
+        "sample_count": 250,
+        "p50": 0.42330147698521614,
+        "p95": 575.714293983765,
+        "max": 664.2120420001447
+      },
+      "expired_plan_report_count": 36,
+      "reason_report_counts": {
+        "bounded Gazebo-only sample": 91,
+        "selected target lost; holding for reacquisition": 79,
+        "goal missing or stale; holding for recovery": 19,
+        "holding for new goal, committed curve and measured stop": 15,
+        "map stale; holding for recovery": 12,
+        "map awaiting fresh input quorum": 12,
+        "waiting for matching SUPER trajectory generation": 10,
+        "waiting for a fresh SUPER-acknowledged goal": 9,
+        "SUPER sample unavailable; holding for recovery": 4,
+        "odom missing or stale": 1,
+        "target missing or stale": 1
+      },
+      "hold_reason_report_counts": {
+        "selected target lost; holding for reacquisition": 79,
+        "goal missing or stale; holding for recovery": 19,
+        "holding for new goal, committed curve and measured stop": 15,
+        "map stale; holding for recovery": 12,
+        "map awaiting fresh input quorum": 12,
+        "waiting for matching SUPER trajectory generation": 10,
+        "waiting for a fresh SUPER-acknowledged goal": 9,
+        "SUPER sample unavailable; holding for recovery": 4,
+        "odom missing or stale": 1,
+        "target missing or stale": 1
+      },
+      "first_hold_after_reported_motion": {
+        "reported_at_ns": 4866000000,
+        "reason": "SUPER sample unavailable; holding for recovery"
+      },
+      "first_fault_report": null,
+      "weighting": "Each recorded status report counts once; repeated latest planning values count again. Counts are not distinct planning events or time fractions. Report stamps are recorder simulation receipt times."
+    },
+    "published_reference_vs_measured": {
+      "position_error_m": {
+        "sample_count": 9325,
+        "p50": 0.041185975451666676,
+        "p95": 0.4020196233405233,
+        "max": 1.025260816785907
+      },
+      "unpaired_command_count": 0,
+      "max_pair_skew_ns": 25000000,
+      "pair_tolerance_ns": 100000000,
+      "basis": "Nearest timestamped body odometry plus rotated (0,0,0.1)m LiDAR mount. All published references count, including while motion is held; this does not establish execution."
+    },
+    "limitations": [
+      "Discrete recorded samples only; no continuous clearance claim.",
+      "Path length connects recorded odometry samples and can miss intervening motion.",
+      "Distance percentiles weight paired samples equally, not time.",
+      "State fractions assume each heartbeat holds for at most 0.3 s; longer gaps are unknown.",
+      "Tracker status fractions are reported states, not proof of person visibility, identity, or following.",
+      "Observation gaps use only timestamps reported in recorded heartbeats and can miss unrecorded updates.",
+      "Pillar metric is horizontal and subtracts an assumed drone radius.",
+      "Actor root is renderer-sampled with unknown lag and is not a human body surface."
+    ]
+  },
+  "configuration_differences": {
+    "rgb_motion": {
+      "baseline": null,
+      "candidate": "adaptive"
+    }
+  },
+  "candidate_minus_baseline": {
+    "reported_tracking_fraction": 0.3358364670465658,
+    "reported_lost_fraction": -0.35576984972250797,
+    "median_gap_m": -0.8667991683714247,
+    "p95_gap_m": -3.7251631149246816,
+    "sampled_path_length_m": 26.484091452563234,
+    "minimum_sampled_pillar_clearance_m": -0.11135360519859061,
+    "report_weighted_planning_p95_ms": 443.1654069921933
+  },
+  "comparison_limits": "Runs are summarized over their own recorded windows, not matched route segments. Missing manifest configuration fields are null, not inferred. Different durations, configurations, or timing/load can confound a predictor comparison. No overall improvement or continuous clearance is inferred."
+}

@@ -1,0 +1,84 @@
+--- a/super_planner/src/traj_opt/backup_traj_optimizer_s4.cpp
++++ b/super_planner/src/traj_opt/backup_traj_optimizer_s4.cpp
+@@ -94,6 +94,10 @@
+     const double integralFrac = 1.0 / integralResolution;
+     double pos_penna_log = 0.0;
+     double max_pos_viola_log = 0.0;
++    double diagnostic_max_sfc_residual = -std::numeric_limits<double>::infinity();
++    double diagnostic_max_velocity = 0.0, diagnostic_max_acceleration = 0.0;
++    double diagnostic_max_omega = 0.0, diagnostic_min_thrust = std::numeric_limits<double>::infinity();
++    double diagnostic_max_thrust = -std::numeric_limits<double>::infinity();
+     double vel_penna_log = 0.0;
+     double max_vel_viola_log = 0.0;
+     double acc_penna_log = 0.0;
+@@ -131,6 +135,8 @@
+ 
+             const auto K = hPoly.rows();
+ 
++            diagnostic_max_velocity = std::max(diagnostic_max_velocity, vel.norm());
++            diagnostic_max_acceleration = std::max(diagnostic_max_acceleration, acc.norm());
+             violaVel = vel.squaredNorm() - vmaxSqr;
+             violaAcc = acc.squaredNorm() - amaxSqr;
+             violaJer = jer.squaredNorm() - jmaxSqr;
+@@ -147,6 +153,7 @@
+                 for (int k = 0; k < K; k++) {
+                     outerNormal = hPoly.block<1, 3>(k, 0);
+                     violaPos = outerNormal.dot(pos) + hPoly(k, 3);
++                    diagnostic_max_sfc_residual = std::max(diagnostic_max_sfc_residual, violaPos);
+                     if (gcopter::smoothedL1(violaPos, smoothFactor, violaPosPena, violaPosPenaD)) {
+                         gradPos += weightPos * violaPosPenaD * outerNormal;
+                         pena += weightPos * violaPosPena;
+@@ -175,6 +182,9 @@
+ 
+             if (weightOmg > 0 && weightAccThr > 0) {
+                 flatMap.forward(vel, acc, jer, 0.0, 0.0, thr, quat, omg);
++                diagnostic_max_omega = std::max(diagnostic_max_omega, omg.norm());
++                diagnostic_min_thrust = std::min(diagnostic_min_thrust, thr);
++                diagnostic_max_thrust = std::max(diagnostic_max_thrust, thr);
+                 violaOmg = omg.squaredNorm() - omgmaxSqr;
+                 violaThrust = (thr - thrustMean) * (thr - thrustMean) - thrustSqrRadi;
+ 
+@@ -250,6 +260,12 @@
+     pena_log(5) = 0.0;
+     pena_log(6) = max_omg_viola_log;
+     pena_log(7) = max_thr_viola_log;
++    pena_log(8) = std::isfinite(diagnostic_max_sfc_residual) ? diagnostic_max_sfc_residual : 0.0;
++    pena_log(9) = diagnostic_max_velocity;
++    pena_log(10) = diagnostic_max_acceleration;
++    pena_log(11) = diagnostic_max_omega;
++    pena_log(12) = std::isfinite(diagnostic_min_thrust) ? diagnostic_min_thrust : 0.0;
++    pena_log(13) = std::isfinite(diagnostic_max_thrust) ? diagnostic_max_thrust : 0.0;
+ }
+ 
+ 
+@@ -491,7 +507,7 @@
+     lbfgs_params.g_epsilon = 0.0;
+     lbfgs_params.delta = relCostTol;
+     int ret;
+-    opt_vars.penalty_log.resize(8);
++    opt_vars.penalty_log.resize(14);
+     opt_vars.penalty_log.setZero();
+     opt_vars.iter_num = 0;
+ 
+@@ -533,6 +549,7 @@
+         (cfg_.penna_acc > 0 && opt_vars.penalty_log(3) > cfg_.max_acc * cfg_.penna_margin) ||
+         (cfg_.penna_omg > 0 && opt_vars.penalty_log(6) > cfg_.max_omg * cfg_.penna_margin) ||
+         (cfg_.penna_thr > 0 && opt_vars.penalty_log(7) > cfg_.max_acc * cfg_.penna_margin)) {
++        const int diagnostic_original_ret = ret;
+         ret = -1;
+         if (cfg_.print_optimizer_log) {
+             cout << " -- [BaclOpt] Opt finish, with iter num: " << opt_vars.iter_num << "\n";
+@@ -546,6 +563,13 @@
+             cout << "\tThr: " << opt_vars.penalty_log(7) << endl;
+             cout << "\tTs: " << opt_vars.ts << endl;
+         }
++        ros_ptr_->warn(" -- [BackOpt diagnostic] sfc_max_raw={} pos_logged={} pos_limit={} vel_max={} vel_bound={} vel_sq_violation={} vel_reject={} acc_max={} acc_bound={} acc_sq_violation={} acc_reject={} omega_max={} omega_bound={} omg_sq_violation={} omg_reject={} thrust_min={} thrust_max={} thrust_sq_violation={} thrust_reject={} iters={} ret_before_override={}",
++            opt_vars.penalty_log(8), opt_vars.penalty_log(1), 0.2,
++            opt_vars.penalty_log(9), cfg_.max_vel, opt_vars.penalty_log(2), cfg_.max_vel * cfg_.penna_margin,
++            opt_vars.penalty_log(10), cfg_.max_acc, opt_vars.penalty_log(3), cfg_.max_acc * cfg_.penna_margin,
++            opt_vars.penalty_log(11), cfg_.max_omg, opt_vars.penalty_log(6), cfg_.max_omg * cfg_.penna_margin,
++            opt_vars.penalty_log(12), opt_vars.penalty_log(13), opt_vars.penalty_log(7), cfg_.max_acc * cfg_.penna_margin,
++            opt_vars.iter_num, diagnostic_original_ret);
+         ros_ptr_->warn(" -- [BackOpt] Opt failed, Omg or thr or Pos violation.");
+     }
+ 

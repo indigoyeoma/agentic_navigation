@@ -1,0 +1,302 @@
+{
+  "controller": {
+    "stamp_ns": 17918000000,
+    "data": {
+      "schema": "track_fly.gazebo_follow.status.v1",
+      "reason": "sample exceeds simulation position bound",
+      "first_fault_reason": "sample exceeds simulation position bound",
+      "first_fault_details": {
+        "reason": "sample exceeds simulation position bound",
+        "now_ns": 17917000000,
+        "now_monotonic_s": 284033.284396102,
+        "inputs": {
+          "odom": {
+            "stamp_ns": 17900000000,
+            "received_monotonic_s": 284033.266498161,
+            "source_age_s": 0.017,
+            "wall_age_s": 0.017897940997499973
+          },
+          "velocity": {
+            "stamp_ns": 17900000000,
+            "received_monotonic_s": 284033.266504082,
+            "source_age_s": 0.017,
+            "wall_age_s": 0.017892019997816533
+          },
+          "map": {
+            "stamp_ns": 17800000000,
+            "received_monotonic_s": 284033.220877882,
+            "source_age_s": 0.117,
+            "wall_age_s": 0.0635182200348936
+          },
+          "observation": {
+            "stamp_ns": 17820000000,
+            "received_monotonic_s": 284033.265894682,
+            "source_age_s": 0.097,
+            "wall_age_s": 0.01850142003968358
+          },
+          "target": {
+            "stamp_ns": 17900000000,
+            "received_monotonic_s": 284033.265906555,
+            "source_age_s": 0.017,
+            "wall_age_s": 0.018489547015633434
+          },
+          "goal": {
+            "stamp_ns": 17867000000,
+            "received_monotonic_s": 284033.235981255,
+            "source_age_s": 0.05,
+            "wall_age_s": 0.048414846998639405
+          },
+          "curve": {
+            "stamp_ns": 17709000000,
+            "received_monotonic_s": 284033.071927457,
+            "source_age_s": 0.20800000000000002,
+            "wall_age_s": 0.2124686450115405
+          },
+          "sample": {
+            "stamp_ns": 17910000000,
+            "received_monotonic_s": 284033.277705126,
+            "source_age_s": 0.007,
+            "wall_age_s": 0.006690976035315543
+          }
+        }
+      },
+      "first_blocked_step": null,
+      "scan_received": 151,
+      "cloud_received": 151,
+      "unmatched_drops": 0,
+      "tf_waits": 0,
+      "map_errors": 0,
+      "map_updates": 151,
+      "accepted_returns": 59,
+      "clear_only_rays": 301,
+      "free_cells": 23867,
+      "occupied_cells": 40,
+      "total_free_cells": 28046,
+      "total_occupied_cells": 73,
+      "target_cell": "FREE",
+      "goal_count": 50,
+      "planning": "goal published",
+      "viewpoint_visibility": "observed_free",
+      "target_status": "tracking",
+      "target_reason": "tracking confirmed person",
+      "viewpoint_diagnostics": {
+        "reason": "candidate selected",
+        "current_target": [
+          10.781842069767812,
+          3.5230230321463574
+        ],
+        "forecast_target": [
+          11.322307487058977,
+          3.483863944029971
+        ],
+        "forecast_velocity": [
+          0.432372333832932,
+          -0.03132727049310891
+        ],
+        "horizon_s": 1.25,
+        "sight_clearance_m": 0.2,
+        "candidates_sampled": 96,
+        "reachable_candidates": 2,
+        "route_valid_candidates": 2,
+        "visibility_rejected": 0,
+        "direct_candidates": 2,
+        "direct_route_selected": true,
+        "candidate_cost_m": 3.11352408430101,
+        "visibility": "observed_free",
+        "forecast_unknown_assumed": false,
+        "target_surface_unknown_assumed": false,
+        "current_surface_forecast_assumed": false,
+        "route_visibility_score": 0.0,
+        "route_blocked_samples": 0,
+        "route_unknown_samples": 0,
+        "route_first_possible_view_s": 0.0,
+        "route_clipped_samples": 0,
+        "route_score_cost_m": 3.11352408430101,
+        "route_current_surface_forecast_enabled": true,
+        "standoff_radii_m": [
+          2.3,
+          2.4,
+          2.5
+        ],
+        "standoff_selected_m": 2.4,
+        "standoff_excluded_radii": 0,
+        "trailing_heading_rad": -0.07232799402364054,
+        "trailing_alignment": 1.0,
+        "trailing_penalty_m": 0.0,
+        "score_pruned_candidates": 94,
+        "person_clearance_m": 1.0941124078196542,
+        "standoff_center": [
+          11.214214403600744,
+          3.4916957616532485
+        ]
+      },
+      "mapping_ms": 35.94824700849131,
+      "planning_ms": 0.27272000443190336,
+      "map_gate_source_ns": 17800000000,
+      "map_gate_source_age_s": 0.067,
+      "map_prepare_ms": 36.42766398843378,
+      "cloud_conversion_ms": 7.968535996042192,
+      "odom_association": {
+        "basis": "exact",
+        "scan_stamp_ns": 17800000000,
+        "before_stamp_ns": 17800000000,
+        "after_stamp_ns": 17800000000,
+        "weight_after": 0.0
+      },
+      "odom_waits": 0,
+      "poly_received": 98,
+      "poly_rejected": 0,
+      "poly_inspected": 70,
+      "commit_received": 98,
+      "commit_rejected": 0,
+      "commit_generation": 98,
+      "commit_goal_stamp_ns": 17564000000,
+      "visibility_snapshots": 148,
+      "visibility_snapshot_rejected": 0,
+      "visibility_obstacles": 73,
+      "visibility_truncated": false,
+      "visibility_velocity_capped": false,
+      "ray_hits": 4970,
+      "ray_free_only": 6910,
+      "ray_invalid": 0,
+      "trajectory_visibility": {
+        "samples": [
+          {
+            "stamp_ns": 17767000000,
+            "camera": [
+              7.840619223827175,
+              3.547753785418028,
+              1.8860833566412996
+            ],
+            "target": [
+              10.772235856932081,
+              3.521332619933269,
+              1.0
+            ],
+            "sight": "observed_free",
+            "fov": "inside_center"
+          },
+          {
+            "stamp_ns": 18017000000,
+            "camera": [
+              8.00341321034945,
+              3.732742564714024,
+              1.8734878770683323
+            ],
+            "target": [
+              10.87267347522362,
+              3.515597471289273,
+              1.0
+            ],
+            "sight": "observed_free",
+            "fov": "inside_center"
+          },
+          {
+            "stamp_ns": 18267000000,
+            "camera": [
+              8.16749066717829,
+              3.9074686000927095,
+              1.854414272246463
+            ],
+            "target": [
+              10.97311109351516,
+              3.509862322645277,
+              1.0
+            ],
+            "sight": "observed_free",
+            "fov": "inside_center"
+          },
+          {
+            "stamp_ns": 18517000000,
+            "camera": [
+              8.334422072184106,
+              4.063084412804984,
+              1.829578567664005
+            ],
+            "target": [
+              11.0735487118067,
+              3.504127174001281,
+              1.0
+            ],
+            "sight": "observed_free",
+            "fov": "inside_center"
+          },
+          {
+            "stamp_ns": 18767000000,
+            "camera": [
+              8.503051530706228,
+              4.1911791445735,
+              1.8017561020768975
+            ],
+            "target": [
+              11.173986330098238,
+              3.498392025357285,
+              1.0
+            ],
+            "sight": "observed_free",
+            "fov": "inside_center"
+          },
+          {
+            "stamp_ns": 19017000000,
+            "camera": [
+              8.670633158607853,
+              4.284562983534005,
+              1.7746477035281691
+            ],
+            "target": [
+              11.274423948389778,
+              3.4926568767132893,
+              1.0
+            ],
+            "sight": "observed_free",
+            "fov": "inside_center"
+          }
+        ],
+        "trajectory_stamp_ns": 17709000000,
+        "target_stamp_ns": 17700000000,
+        "map_stamp_ns": 17700000000,
+        "assumptions": []
+      },
+      "visibility_ms": 0.3844490274786949
+    }
+  },
+  "nearest_odometry": {
+    "stamp_ns": 17900000000,
+    "frame": "track_fly_world",
+    "child_frame": "base_link",
+    "position": [
+      5.772918449020922,
+      3.1468044183594475,
+      1.880413574518633
+    ],
+    "rotation_xyzw": [
+      1.4849863875352573e-20,
+      -1.5997465048830898e-20,
+      0.03309027191148706,
+      0.9994523670014613
+    ],
+    "linear_velocity": [
+      0.2911454484928538,
+      0.07348429795740652,
+      -0.002614696506419989
+    ],
+    "angular_velocity": [
+      9.057571886221497e-34,
+      -5.059610451713248e-21,
+      -0.6101540487927322
+    ]
+  },
+  "nearest_command": {
+    "stamp_ns": 17910000000,
+    "received_ns": 17910000000,
+    "position": [
+      7.714182474597113,
+      3.667579585802975,
+      1.979612948995215
+    ],
+    "frame": "world",
+    "yaw": -0.06006654135239774,
+    "flag": 1,
+    "trajectory_id": 98
+  }
+}

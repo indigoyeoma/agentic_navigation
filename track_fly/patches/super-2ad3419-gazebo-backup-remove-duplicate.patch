@@ -1,0 +1,29 @@
+--- a/super_planner/src/super_core/super_planner.cpp
++++ b/super_planner/src/super_core/super_planner.cpp
+@@ -1057,7 +1057,6 @@
+         TimeConsuming t_back_opt("t_back_opt", false);
+         double opt_ts = heu_ts;
+         Trajectory temp_pos_traj;
+-        auto sfc0 = back_traj_info.getSFC();
+         bool temp_ret = back_traj_opt_->optimize(ref_exp_traj.posTraj(),
+                                                  t0,
+                                                  te,
+@@ -1077,18 +1076,6 @@
+             latest_replan.setBackupCondition(init_ts, init_times, init_ps,
+                                              t0, te,
+                                              back_traj_info.getSFC());
+-            Trajectory traj;
+-            double out_ts;
+-            back_traj_opt_->optimize(ref_exp_traj.posTraj(),
+-                                     t0,
+-                                     te,
+-                                     init_ts,
+-                                     sfc0,
+-                                     init_times,
+-                                     init_ps,
+-                                     traj,
+-                                     out_ts
+-            );
+ 
+         }
+ 

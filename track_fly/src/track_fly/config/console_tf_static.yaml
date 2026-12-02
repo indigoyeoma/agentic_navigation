@@ -1,0 +1,146 @@
+captured_from: lab console, /mavros
+captured_at: 2026-11-05 12:42:21 EST
+transforms:
+- parent: base_link
+  child: front_camera
+  translation_m:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- parent: base_link
+  child: livox_frame
+  translation_m:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- parent: realsense_link
+  child: realsense_accel_frame
+  translation_m:
+  - -0.011739999987185001
+  - -0.005520000122487545
+  - 0.005100000184029341
+  rotation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- parent: realsense_accel_frame
+  child: realsense_accel_optical_frame
+  translation_m:
+  - 0.0
+  - -0.0
+  - -0.0
+  rotation_xyzw:
+  - -0.5
+  - 0.4999999999999999
+  - -0.5
+  - 0.5000000000000001
+- parent: realsense_link
+  child: realsense_color_frame
+  translation_m:
+  - -0.00039422407280653715
+  - 0.014991242438554764
+  - -5.832912938785739e-05
+  rotation_xyzw:
+  - -0.0007084410171955827
+  - 0.001766908448189497
+  - 0.005647375714033842
+  - 0.9999822378158569
+- parent: realsense_color_frame
+  child: realsense_color_optical_frame
+  translation_m:
+  - 0.0
+  - -0.0
+  - -0.0
+  rotation_xyzw:
+  - -0.5
+  - 0.4999999999999999
+  - -0.5
+  - 0.5000000000000001
+- parent: realsense_link
+  child: realsense_depth_frame
+  translation_m:
+  - 0.0
+  - -0.0
+  - -0.0
+  rotation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- parent: realsense_depth_frame
+  child: realsense_depth_optical_frame
+  translation_m:
+  - 0.0
+  - -0.0
+  - -0.0
+  rotation_xyzw:
+  - -0.5
+  - 0.4999999999999999
+  - -0.5
+  - 0.5000000000000001
+- parent: realsense_link
+  child: realsense_gyro_frame
+  translation_m:
+  - -0.011739999987185001
+  - -0.005520000122487545
+  - 0.005100000184029341
+  rotation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- parent: realsense_gyro_frame
+  child: realsense_gyro_optical_frame
+  translation_m:
+  - 0.0
+  - -0.0
+  - -0.0
+  rotation_xyzw:
+  - -0.5
+  - 0.4999999999999999
+  - -0.5
+  - 0.5000000000000001
+- parent: realsense_gyro_frame
+  child: realsense_imu_frame
+  translation_m:
+  - 0.0
+  - -0.0
+  - -0.0
+  rotation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- parent: realsense_imu_frame
+  child: realsense_imu_optical_frame
+  translation_m:
+  - 0.0
+  - -0.0
+  - -0.0
+  rotation_xyzw:
+  - -0.5
+  - 0.4999999999999999
+  - -0.5
+  - 0.5000000000000001
+- parent: base_link
+  child: realsense_link
+  translation_m:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0

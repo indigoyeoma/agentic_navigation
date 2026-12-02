@@ -1,0 +1,144 @@
+--- a/rog_map/include/rog_map/prob_map.h
++++ b/rog_map/include/rog_map/prob_map.h
+@@ -99,6 +99,10 @@
+ 
+         void updateProbMap(const PointCloud &cloud, const Pose &pose);
+ 
++        // Opt-in: -1 intensity is a verified clear endpoint, not a hit.
++        // Configure before map updates begin.
++        void setFreeOnlyRays(bool enabled);
++
+     protected:
+         rog_map::Config cfg_;
+         InfMap::Ptr inf_map_;
+@@ -108,6 +112,7 @@
+         std::vector<float> occupancy_buffer_;
+ 
+         bool map_empty_{true};
++        bool free_only_rays_{false};
+         struct RaycastData {
+             raycaster::RayCaster raycaster;
+             std::queue<Vec3i> update_cache_id_g;
+--- a/rog_map/src/rog_map/prob_map.cpp
++++ b/rog_map/src/rog_map/prob_map.cpp
+@@ -305,7 +305,21 @@
+     }
+ }
+ 
++void ProbMap::setFreeOnlyRays(bool enabled) {
++    if (enabled && (!cfg_.raycasting_en || cfg_.intensity_thresh > 0 || cfg_.point_filt_num != 1))
++        throw std::invalid_argument("free-only rays require raycasting, nonpositive intensity threshold and no point subsampling");
++    free_only_rays_ = enabled;
++}
++
+ void ProbMap::updateProbMap(const PointCloud& cloud, const Pose& pose) {
++    // Fail the complete input before touching any occupancy state. The ROS
++    // producer is checked earlier, but other direct callers also reach here.
++    if (free_only_rays_) {
++        for (const auto &p : cloud) {
++            if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z) ||
++                !std::isfinite(p.intensity) || (p.intensity != 0.f && p.intensity != -1.f)) return;
++        }
++    }
+     TimeConsuming tc("updateMap", false);
+     const Vec3f& pos = pose.first;
+     time_consuming_[4] = cloud.size();
+@@ -720,7 +734,7 @@
+             continue;
+         }
+ 
+-        bool update_hit{true};
++        bool update_hit = !(free_only_rays_ && pcl_p.intensity == -1.f);
+         // 1.3) filter for virtual ceil and ground
+         if (p.z() > cfg_.virtual_ceil_height) {
+             update_hit = false;
+--- a/rog_map/include/rog_map_ros/rog_map_ros2.hpp
++++ b/rog_map/include/rog_map_ros/rog_map_ros2.hpp
+@@ -45,6 +45,7 @@
+ #include <visualization_msgs/msg/marker_array.hpp>
+ #include <sensor_msgs/msg/point_field.hpp>
+ #include <rog_map_ros/track_fly_exact_sync.hpp>
++#include <rog_map_ros/track_fly_free_ray_input.hpp>
+ #include <algorithm>
+ #include <array>
+ #include <chrono>
+@@ -66,6 +67,7 @@
+         // world-from-lidar odometry must carry the identical source timestamp.
+         using ExactSync = track_fly_rog::ExactSync<sensor_msgs::msg::PointCloud2::ConstSharedPtr, Pose>;
+         std::unique_ptr<ExactSync> exact_sync_;
++        bool free_only_rays_enabled_{false};
+         int64_t last_exact_odom_ns_{0};
+         int64_t exact_cloud_receipt_ns_{0}, exact_odom_receipt_ns_{0}, exact_stamp_ns_{0};
+         static constexpr int64_t exact_max_age_ns_ = 250000000;
+@@ -216,7 +218,8 @@
+ 
+         void cloudCallback(const sensor_msgs::msg::PointCloud2::SharedPtr cloud_msg) {
+             if (exact_sync_) {
+-                if (!exactCloudValid(*cloud_msg)) return;
++                if (!exactCloudValid(*cloud_msg) ||
++                    (free_only_rays_enabled_ && !track_fly_rog::validFreeRayCloud(*cloud_msg))) return;
+                 const auto source = exactStamp(cloud_msg->header.stamp);
+                 exactEnqueue(exact_sync_->pushCloud(source, nh_->get_clock()->now().nanoseconds(),
+                                                    steadyNs(), cloud_msg));
+@@ -467,6 +470,12 @@
+                 exact_sync_ = std::make_unique<ExactSync>(32, exact_max_age_ns_);
+                 RCLCPP_WARN(nh_->get_logger(), "ROG exact-stamp world/lidar pairing enabled");
+             }
++            if (!nh_->has_parameter("track_fly_rog_free_rays"))
++                nh_->declare_parameter<bool>("track_fly_rog_free_rays", false);
++            free_only_rays_enabled_ = nh_->get_parameter("track_fly_rog_free_rays").as_bool();
++            if (free_only_rays_enabled_ && !exact_sync_)
++                throw std::invalid_argument("ROG free-only rays require exact-stamp synchronization");
++            setFreeOnlyRays(free_only_rays_enabled_);
+             // 创建 TransformBroadcaster
+             br_map_ego_ = std::make_shared<tf2_ros::TransformBroadcaster>(nh_);
+ 
+--- /dev/null
++++ b/rog_map/include/rog_map_ros/track_fly_free_ray_input.hpp
+@@ -0,0 +1,46 @@
++#pragma once
++// Contract for the opt-in simulation producer: world XYZI float32, where
++// intensity is exactly 0 (hit) or -1 (verified free-only endpoint).
++#include <sensor_msgs/msg/point_cloud2.hpp>
++#include <sensor_msgs/msg/point_field.hpp>
++#include <array>
++#include <cmath>
++#include <cstdint>
++#include <cstring>
++
++namespace track_fly_rog {
++inline bool validFreeRayCloud(const sensor_msgs::msg::PointCloud2 &msg) {
++    if (msg.is_bigendian || !msg.width || !msg.height ||
++        static_cast<uint64_t>(msg.width)*msg.height > 100000 ||
++        msg.point_step < 16 || msg.point_step > 256 ||
++        static_cast<uint64_t>(msg.width)*msg.point_step > msg.row_step ||
++        static_cast<uint64_t>(msg.row_step)*msg.height > 32000000 ||
++        static_cast<uint64_t>(msg.row_step)*msg.height != msg.data.size()) return false;
++    std::array<int64_t, 4> offsets{-1, -1, -1, -1};
++    for (const auto &field : msg.fields) {
++        int k = field.name == "x" ? 0 : field.name == "y" ? 1 : field.name == "z" ? 2 :
++                field.name == "intensity" ? 3 : -1;
++        if (k < 0) continue;
++        if (offsets[k] != -1 || field.datatype != sensor_msgs::msg::PointField::FLOAT32 ||
++            field.count != 1 || static_cast<uint64_t>(field.offset)+sizeof(float) > msg.point_step) return false;
++        offsets[k] = field.offset;
++    }
++    for (int i=0; i<4; ++i) {
++        if (offsets[i] < 0) return false;
++        for (int j=0; j<i; ++j) if (std::abs(offsets[i]-offsets[j]) < 4) return false;
++    }
++    for (uint32_t row=0; row<msg.height; ++row) {
++        for (uint32_t col=0; col<msg.width; ++col) {
++            const std::size_t base = static_cast<std::size_t>(row)*msg.row_step +
++                                     static_cast<std::size_t>(col)*msg.point_step;
++            std::array<float,4> values{};
++            for (int i=0; i<4; ++i) {
++                std::memcpy(&values[i], msg.data.data()+base+offsets[i], sizeof(float));
++                if (!std::isfinite(values[i])) return false;
++            }
++            if (values[3] != 0.f && values[3] != -1.f) return false;
++        }
++    }
++    return true;
++}
++}

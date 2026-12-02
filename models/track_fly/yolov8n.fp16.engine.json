@@ -1,0 +1,26 @@
+{
+  "schema": "track_fly.trt_engine.v1",
+  "model_file": "yolov8n.onnx",
+  "model_sha256": "a19486955e11442a7d69c920b1bdb4d900fb449d25a65cb5d315860ef74ab2d3",
+  "precision": "fp16",
+  "tensorrt_version": "10.3.0",
+  "input_name": "images",
+  "input_shape": [
+    1,
+    3,
+    640,
+    640
+  ],
+  "output_name": "output0",
+  "output_shape": [
+    1,
+    84,
+    8400
+  ],
+  "engine_bytes": 9266580,
+  "engine_sha256": "1e580dcc2e7c071ecb7e42803f34e06c51ec722efca6d60d6c29337e8a429ff6",
+  "built_utc": "2026-11-05T05:40:17+00:00",
+  "build_seconds": 434.1,
+  "machine": "aarch64",
+  "note": "Engine is specific to this device and TensorRT version."
+}

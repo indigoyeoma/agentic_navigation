@@ -1,0 +1,58 @@
+# FAST-LIO2 (hku-mars/FAST_LIO, ROS2 branch, patched: docs/lio.md) for the Livox MID-360 on the Aurelia X6.
+# Started by shadow.launch.py (lio:=shadow or vehicle:=lio), which sets the two topics below.
+#
+# Nothing here depends on how the sensor is mounted: FAST-LIO works in the frame of the MID-360's own IMU,
+# and the LiDAR-to-IMU offset is inside the sensor housing. The mount (upside down, yaw 88 deg) is applied
+# afterwards by lio_adapter from vehicle_mounts.yaml.
+/**:
+    ros__parameters:
+        feature_extract_enable: false
+        point_filter_num: 2            # every 2nd valid return (the scan is voxel-filtered next)
+        max_iteration: 3
+        filter_size_surf: 0.5          # m, voxel of one scan
+        filter_size_map: 0.5           # m, voxel of the map
+        cube_side_length: 1000.0
+        runtime_pos_log_enable: false  # true: per-scan debug files in the FAST_LIO source tree (Log/)
+        map_file_path: ""
+
+        common:
+            lid_topic: "/livox/lidar"  # livox_ros_driver2, xfer_format 0 (PointCloud2 with per-point time)
+            imu_topic: "/livox/imu"    # the MID-360's built-in IMU, 200 Hz, acceleration in g
+            time_sync_en: false        # the LiDAR and its IMU share one clock
+            time_offset_lidar_to_imu: 0.0
+            imu_queue: 400             # IMU samples kept while a scan is processed (2 s)
+            imu_reliable: true         # false for a best-effort IMU publisher
+
+        preprocess:
+            lidar_type: 5              # 5: the Livox driver's PointCloud2 with its real per-point times
+            scan_line: 4               # MID-360
+            blind: 1.0                 # m; returns nearer than this are the airframe (arms, legs, propellers)
+            timestamp_unit: 3
+            scan_rate: 10
+
+        mapping:
+            acc_cov: 0.1
+            gyr_cov: 0.1
+            b_acc_cov: 0.0001
+            b_gyr_cov: 0.0001
+            fov_degree: 360.0
+            det_range: 100.0
+            extrinsic_est_en: false    # the offset below is the manufacturer's; nothing to estimate
+            extrinsic_T: [ -0.011, -0.02329, 0.04412 ]   # LiDAR origin in the IMU frame (MID-360 manual)
+            extrinsic_R: [ 1., 0., 0.,
+                           0., 1., 0.,
+                           0., 0., 1. ]
+
+        publish:
+            path_en: false             # the path message grows without bound
+            effect_map_en: false
+            map_en: false
+            scan_publish_en: false     # true: /cloud_registered, the scan in the LIO frame (for RViz)
+            dense_publish_en: false
+            scan_bodyframe_pub_en: false
+            tf_en: false               # lio_adapter publishes the pose the stack uses
+            status_en: true            # the per-scan status line lio_adapter reads
+
+        pcd_save:
+            pcd_save_en: false
+            interval: -1

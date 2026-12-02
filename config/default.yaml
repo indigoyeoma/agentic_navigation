@@ -1,0 +1,157 @@
+# agentic_nav configuration (defaults). Units: meters, seconds, degrees, unless a key says otherwise.
+# Frames: world = ENU with the origin at the flight controller's home/EKF origin (what MAVROS
+# /mavros/local_position/pose reports); body = FLU (x forward, y left, z up); camera = optical
+# (x right, y down, z forward). Override any key with  --set section.key=value  on the command line,
+# or pass a second YAML with --config (keys given there replace these).
+
+camera:
+  width: 640
+  height: 480
+  fps: 30
+  # Where the RealSense sits on the drone, from the flight controller's body origin (FLU, m) and
+  # how it is turned (deg). pitch_down_deg > 0 tilts the camera toward the ground. MEASURE THESE on
+  # the X6 before trusting distances in flight: a 5 deg pitch error moves a goal 0.35 m at 4 m range.
+  mount_xyz: [0.20, 0.0, -0.05]
+  mount_roll_deg: -1.2          # measured 2026-11-05 on the parked drone (scripts/calibrate_floor.py, assumes it stands level)
+  mount_pitch_down_deg: 0.8     # same measurement (2026-11-04: 0.85); re-measure on level ground before flying
+  mount_yaw_deg: 0.0
+  min_depth_m: 0.3
+  max_depth_m: 8.0              # D435i depth error grows ~ z^2 (about 2% at 4 m); beyond 8 m it is not used
+  # --source ros: read the RealSense from a running realsense2_camera node instead of opening it (on the drone the
+  # console container owns the camera and publishes it: role 'realsense' in namespace 'mavros', align_depth on).
+  ros_color_topic: /mavros/realsense/color/image_raw
+  ros_depth_topic: /mavros/realsense/aligned_depth_to_color/image_raw
+  ros_info_topic: /mavros/realsense/color/camera_info
+  ros_transport: compressed     # JPEG colour + PNG depth (image_transport): survives UDP with default socket buffers.
+                                # raw: uncompressed, needs net.core.rmem_max raised (sudo_setup.sh --udp-buffers)
+  ros_width: 640                # frames wider than this are scaled down (1280x720 -> 640x360); never up
+
+vlm:
+  backend: qwen                 # qwen: Qwen3.8-27B on llama.cpp (bash scripts/qwen_server.sh 27b);
+                                # molmo: the Molmo2-ER vLLM server (then set url to http://127.0.0.1:8092)
+  url: http://127.0.0.1:8082    # that backend's server
+  molmo_url: http://127.0.0.1:8092   # the Molmo2 server, for the Molmo2-only scripts
+  decide_width_px: 1120         # qwen: width the agent's decision image is shrunk to (805 prompt tokens, 12 s a choice
+                                # on the 27B; the full 1938 px is 1779 tokens and 19 s, with the same choices)
+  thought_chars: 90             # qwen: longest "thought" in a tool choice (0.13 s per output token on the 27B)
+  point_mode: fast              # stop generating at the end of the coordinates (see Molmo_testing/server/README)
+  acquire_max_crops: 0          # 0 = the model default (8 crops of the frame): best for small/far targets
+  verify_max_crops: 2           # re-checks during the approach: 2 crops = 1.15 s vs 1.44 s, same point as 8 crops 83% (lab test)
+  verify_period_s: 2.0          # how often the target is re-confirmed while flying to it
+  confirmations: 2              # consistent sightings needed before a goal is accepted
+  confirm_tol_m: 0.6            # two sightings agree if their 3D points are within this distance
+  yes_no_check: true            # before accepting a goal, also ask "Is there a <target>? yes/no" (~1.1 s);
+                                # a pointing hallucination repeats on near-identical frames, a "no" catches it
+  reacquire_tol_m: 1.2          # a re-check within this distance of the goal refreshes it
+  goal_ttl_s: 8.0               # a goal not re-confirmed for this long stops the approach (hover + search)
+  max_target_range_m: 8.0       # sightings farther than this have no 3D point (depth too noisy): bearing only
+  timeout_s: 20.0
+  far_bearing_tol_deg: 4.0      # two bearing-only sightings (target beyond depth range) agree within this angle
+  far_reacquire_deg: 10.0       # a re-check during a bearing approach is used if it lies within this angle
+
+detector:
+  enabled: true
+  engine: models/yolo26s_480x640_fp16.engine   # scripts/export_yolo.py; slightly slower than yolo26n but finds the lab's chairs (26n: almost nothing); results/bench_detector.json
+  conf: 0.35
+  iou: 0.5
+  max_det: 100
+  track_buffer: 30              # frames a lost track is kept (ByteTrack)
+  history_s: 4.0                # how far back detections are kept to match a (slower) Molmo answer to a track
+
+map:
+  resolution_m: 0.10
+  size_xy_m: 40.0               # rolling window centred on the drone
+  z_min_m: -1.0                 # vertical extent of the 3D map, world frame
+  z_max_m: 6.0
+  ground_z_m: 0.0               # ground height in the world frame (home = 0 on flat ground)
+  obstacle_min_height_m: 0.30   # anything lower than this above the ground is treated as ground
+  band_below_m: 1.0             # obstacles that matter for flight: from drone_z - band_below ...
+  band_above_m: 0.8             # ... to drone_z + band_above
+  integrate_hz: 10.0
+  pixel_stride: 4               # depth pixels used per ray (4 -> 160 x 120 rays per frame)
+  hit_logodds: 0.85
+  miss_logodds: -0.25
+  min_logodds: -2.0
+  max_logodds: 3.5
+  occupied_logodds: 0.6
+
+planner:
+  robot_radius_m: 0.55          # Aurelia X6 half-span incl. props (~1.1 m tip to tip); measure
+  safety_margin_m: 0.35         # added to the radius: cells closer than radius+margin are forbidden
+  soft_margin_m: 1.0            # the costmap's soft zone beyond the forbidden one (drawn on the console)
+  escape_radius_m: 1.0          # the vehicle may be inside the inflated zone (e.g. next to a wall): its free region
+                                # (reachable_mask) then starts with the keep-out cells within this distance
+  # There is no route planner here: every way to a place is planned by SUPER in Track Fly (section "super",
+  # agentic_nav/super_goal.py); this map is what the gate, the reflex and the agent's move checks query.
+
+flight:
+  altitude_m: 1.5               # mission altitude above home
+  max_speed_m_s: 0.5            # speed for this stack's time estimates; SUPER's (Track Fly's max_speed_m_s) is 0.5 too
+  max_yaw_rate_deg_s: 30.0
+  yaw_first_deg: 25.0           # turn toward the direction of travel before moving (the camera sees ahead)
+  lookahead_m: 1.2
+  standoff_m: 2.0               # hover this far (horizontally) from the target
+  arrive_tol_m: 0.35
+  arrive_yaw_tol_deg: 12.0
+  setpoint_hz: 10.0
+  takeoff_alt_tol_m: 0.25
+
+geofence:
+  radius_m: 12.0                # horizontal, around home
+  min_alt_m: 0.8
+  max_alt_m: 4.0
+
+safety:
+  pose_timeout_s: 0.5
+  camera_timeout_s: 0.5
+  map_timeout_s: 1.0
+  min_clearance_m: 0.75         # hold if the segment to the next setpoint passes closer than this to an obstacle (robot radius + 0.2)
+  still_radius_m: 0.15          # a step this short needs no fresh camera/map (a hold, a turn in place; on stale data it holds exactly in place); obstacles and people are checked for any step
+  latency_s: 0.3                # reaction time before braking starts; with max_decel_m_s2 it gives the stopping distance
+  max_decel_m_s2: 1.5           # ... that is added to min_clearance_m at the vehicle's present speed (0.5 m/s: +0.23 m)
+  person_keepout_m: 2.0         # no setpoint may move the vehicle closer than this to a person Track Fly has ranged
+  person_zone_m: 4.0            # within this of a person no step may bring the vehicle closer (it may hold or back away)
+
+mission:
+  require_goal_approval: true   # an operator approves each new goal in the console before the approach
+  search_yaw_step_deg: 40.0     # Molmo2 sees ~69 deg horizontally; 40 deg steps overlap
+  search_settle_s: 1.0
+  shadow_turn_wait_s: 3.0       # shadow mode (nothing turns the drone): look after this long even if it did not turn
+  hold_s: 5.0
+  return_home: false
+  # Targets beyond depth range (outdoors: a car 25 m away): Molmo2's point still gives a direction. After
+  # the same confirmation (2 consistent bearings + yes/no + approval) the drone advances along it in
+  # steps, re-checking on the way, until the target has depth and becomes a normal 3D goal. A step never
+  # goes past the geofence or past where the camera ray meets the ground (the target cannot be farther).
+  far_targets: false             # on in the outdoor profile; indoors a target without depth means bad depth, not distance
+  far_step_m: 4.0               # length of one advance along the bearing (never into space the depth camera has not seen free)
+  far_max_hops: 12              # give up after this many advances without reaching depth range
+
+link:
+  kind: none                    # none (bench, static pose) | mavlink (an autopilot over MAVLink, read) | mavros (the drone, via its NUC) | spine (Track Fly) | replay
+  mode: shadow                  # shadow: compute + log + display only | sitl: an autopilot that proves it is a simulator | live: refused since 30 Nov 2026 (README)
+  url: tcp:127.0.0.1:5760       # mavlink only
+  mavros_ns: /mavros            # mavros only
+  bench_pose_xyz: [0.0, 0.0, 0.93]   # link none: body origin of the parked drone; camera 0.88 m above the floor (scripts/calibrate_floor.py, 2026-11-05)
+  bench_yaw_deg: 90.0                # link none: heading in ENU (90 = north); only matters for the map display
+  # live commanding through MAVROS (README, "Live"); the lab console's MAVROS takes velocity commands only
+  setpoint_interface: auto      # auto: position if MAVROS subscribes to setpoint_position/local, else velocity | position | velocity
+  start_commanding: false       # live: the console's Commanding switch starts OFF (live shows what it would send until pressed)
+  request_rates_hz: 30.0        # ask the autopilot for LOCAL_POSITION_NED + ATTITUDE at this rate (telemetry only; 0 = do not ask)
+  velocity_gain: 1.0            # velocity interface: m/s per m between the vehicle and its setpoint (ArduPilot PSC_POSXY_P = 1)
+  max_speed_m_s: 1.5            # ... horizontal speed cap (the carrot itself moves at flight.max_speed_m_s; the follower up to 1.2)
+  max_climb_m_s: 0.5            # ... vertical speed cap
+  yaw_gain: 2.0                 # ... yaw rate per radian of heading error
+  max_yaw_rate_deg_s: 45.0      # ... yaw rate cap
+  guided_timeout_s: 3.0         # ... the autopilot's GUID_TIMEOUT (X6: 3 s); used by the coast guard below
+  coast_guard: true             # ... cap speeds so that coasting GUID_TIMEOUT after a crash stays clear of obstacles, people, floor
+  stall_brake_s: 0.5            # ... send zero velocity when no setpoint went out for this long while commanding
+
+record:
+  enabled: false
+  hz: 5.0
+  dir: results/recordings
+
+console:
+  port: 8096
+  host: 127.0.0.1               # 0.0.0.0 = also reachable from other machines (with the printed access token)

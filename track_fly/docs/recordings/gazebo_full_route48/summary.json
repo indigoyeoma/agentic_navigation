@@ -1,0 +1,38 @@
+{
+  "wall_duration_s": 180.01242094597546,
+  "ros_domain_id": "207",
+  "source": "actual Gazebo bridged rendered images and running ROS detector/person-observation/tracker",
+  "measurements_topic": "/track_fly/gazebo_mono/measurements",
+  "target_status_counts": {
+    "unselected": 3,
+    "acquiring": 1,
+    "tracking": 1729,
+    "rejected_super_polynomial": 8,
+    "predicted": 34
+  },
+  "image_count": 2594,
+  "detection_batches": 2573,
+  "measurement_batches": 2514,
+  "overview_frames": 1587,
+  "video_fps": {
+    "camera": 15.0,
+    "overview": 10.0
+  },
+  "vehicle_displacement_m": 8.356010405672086,
+  "nonzero_velocity_commands": 2316,
+  "super_command_samples": 13006,
+  "actor_pose_samples": 3532,
+  "observed_map_frames": 322,
+  "selection": {
+    "schema": "track_fly.selection.v1",
+    "stamp_ns": 2904000000,
+    "index": 0
+  },
+  "snapshot": "perception.jpg",
+  "limitations": [
+    "simulation ground-truth camera pose",
+    "single rendered actor",
+    "actor pose sampled from renderer; renderer latency unknown",
+    "ideal Gazebo velocity actuator; no flight validation"
+  ]
+}

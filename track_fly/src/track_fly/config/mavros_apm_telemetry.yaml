@@ -1,0 +1,57 @@
+# MAVROS for ArduPilot, TELEMETRY ONLY.
+#
+# The allow-list below is the whole point of this file: with it, MAVROS does
+# not load the plugins that can arm, change mode, send setpoints, override RC,
+# write parameters or upload missions/fences, so those topics and services do
+# not exist on the ROS graph. Do not add `command`, `setpoint_*`, `rc_io`,
+# `manual_control`, `param`, `waypoint`, `geofence`, `rallypoint`,
+# `actuator_control` or `guided_target` here.
+/**:
+  ros__parameters:
+    # Not 255: ArduPilot's GCS failsafe watches heartbeats from SYSID_MYGCS
+    # (255 by default). A companion that looked like the ground station could
+    # trigger or mask that failsafe when it starts or stops.
+    system_id: 1
+    component_id: 191            # MAV_COMP_ID_ONBOARD_COMPUTER
+    target_system_id: 1
+    target_component_id: 1
+    plugin_denylist: ['*']
+    plugin_allowlist:
+      - sys_status               # heartbeat state, battery
+      - sys_time                 # TIMESYNC so telemetry stamps are in companion time
+      - imu                      # attitude used by local_position
+      - local_position           # EKF local position (ENU after MAVROS conversion)
+      - global_position          # GPS fix quality
+
+/**/sys:
+  ros__parameters:
+    heartbeat_rate: 1.0
+    heartbeat_mav_type: "ONBOARD_CONTROLLER"
+    conn_timeout: 10.0
+    disable_diag: false
+
+/**/time:
+  ros__parameters:
+    time_ref_source: "fcu"
+    timesync_mode: MAVLINK
+    timesync_avg_alpha: 0.6
+    timesync_rate: 10.0          # TIMESYNC request/response only; changes nothing on the autopilot
+    system_time_rate: 0.0        # never set the autopilot's clock from the companion
+
+/**/imu:
+  ros__parameters:
+    frame_id: "base_link"
+
+/**/local_position:
+  ros__parameters:
+    frame_id: "odom"
+    tf.send: false               # the Track Fly adapter publishes validated TF instead
+    tf.frame_id: "odom"
+    tf.child_frame_id: "base_link"
+    tf.send_fcu: false
+
+/**/global_position:
+  ros__parameters:
+    frame_id: "odom"
+    child_frame_id: "base_link"
+    tf.send: false

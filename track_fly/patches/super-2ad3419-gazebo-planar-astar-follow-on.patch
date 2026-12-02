@@ -1,0 +1,264 @@
+--- /dev/null
++++ b/super_planner/include/path_search/track_fly_planar_slab.hpp
+@@ -0,0 +1,21 @@
++#pragma once
++#include <cmath>
++#include <stdexcept>
++namespace path_search {
++struct PlanarSlab {
++    bool enabled{false};
++    double minimum{0.}, maximum{0.};
++    void enable(double lo, double hi) {
++        if (!std::isfinite(lo) || !std::isfinite(hi) || lo >= hi)
++            throw std::invalid_argument("invalid planar A* slab");
++        minimum = lo; maximum = hi; enabled = true;
++    }
++    bool contains(double z) const {
++        return !enabled || (std::isfinite(z) && z >= minimum-1e-9 && z <= maximum+1e-9);
++    }
++    template<typename Points> bool containsPath(const Points &points) const {
++        for (const auto &p : points) if (!contains(p.z())) return false;
++        return true;
++    }
++};
++}
+--- a/super_planner/include/path_search/astar.h
++++ b/super_planner/include/path_search/astar.h
+@@ -1,3 +1,4 @@
++#include <path_search/track_fly_planar_slab.hpp>
+ /**
+ * This file is part of SUPER
+ *
+@@ -113,6 +114,14 @@
+ 
+ 
+ 
++        PlanarSlab planar_slab_;
++        bool planar_slab_rejected_{false};
++        bool slabValid(double z) { if (!planar_slab_.contains(z)) { planar_slab_rejected_ = true; return false; } return true; }
++        bool slabPathValid(const rog_map::vec_Vec3f &path) {
++            if (!planar_slab_.containsPath(path)) { planar_slab_rejected_ = true; return false; }
++            return true;
++        }
++
+         double getHeu(GridNodePtr node1, GridNodePtr node2, int type = DIAG) const;
+ 
+          int getLocalIndexHash(const rog_map::Vec3i &id_in) const;
+@@ -144,6 +153,9 @@
+ 
+         typedef std::shared_ptr<Astar> Ptr;
+ 
++        void enablePlanarSlab(double lo, double hi) { planar_slab_.enable(lo, hi); }
++        bool planarSlabRejected() const { return planar_slab_rejected_; }
++
+         void setVisualProcessEn(const bool &en);
+ 
+         void setFineInfNeighbors(const int & neighbor_step);
+--- a/super_planner/src/super_core/astar.cpp
++++ b/super_planner/src/super_core/astar.cpp
+@@ -233,6 +233,12 @@
+     RET_CODE Astar::pointToPointPathSearch(const rog_map::Vec3f &start_pt, const rog_map::Vec3f &end_pt,
+                                            const int &flag, const double &searching_horizon,
+                                            rog_map::vec_Vec3f &out_path, const double &time_out) {
++        planar_slab_rejected_ = false;
++        out_path.clear();
++        if (!slabValid(start_pt.z()) || !slabValid(end_pt.z())) {
++            ros_ptr_->warn(" -- [A*] Planar search input lies outside the flight slab");
++            return INIT_ERROR;
++        }
+         RET_CODE setup_ret = setup(start_pt, end_pt, flag, searching_horizon);
+         if (setup_ret != SUCCESS) {
+             return setup_ret;
+@@ -304,8 +310,19 @@
+                                      1);
+         }
+         rog_map::Vec3i start_idx, end_idx;
++        if (!slabValid(local_start_pt.z()) || !slabValid(local_end_pt.z())) {
++            ros_ptr_->warn(" -- [A*] Snapped search endpoint outside planar slab");
++            return INIT_ERROR;
++        }
+         posToGlobalIndex(local_start_pt, start_idx);
+         posToGlobalIndex(local_end_pt, end_idx);
++        rog_map::Vec3f slab_start_center, slab_end_center;
++        globalIndexToPos(start_idx, slab_start_center);
++        globalIndexToPos(end_idx, slab_end_center);
++        if (!slabValid(slab_start_center.z()) || !slabValid(slab_end_center.z())) {
++            ros_ptr_->warn(" -- [A*] Quantized search endpoint outside planar slab");
++            return INIT_ERROR;
++        }
+         if (cfg_.visual_process) {
+             ros_ptr_->vizAstarPoints(local_start_pt, Color::Orange(), "local_start_pt", 0.3, 1);
+             ros_ptr_->vizAstarPoints(local_end_pt, Color::Green(), "local_end_pt", 0.3, 1);
+@@ -386,6 +403,10 @@
+                     node_path.push_back(temp_ptr);
+                 }
+                 ConvertNodePathToPointPath(node_path, out_path);
++                if (!slabPathValid(out_path)) {
++                    ros_ptr_->warn(" -- [A*] Returned path outside planar slab");
++                    return INIT_ERROR;
++                }
+                 return REACH_GOAL;
+             }
+ 
+@@ -403,6 +424,10 @@
+                     node_path.push_back(startPtr);
+                 }
+                 ConvertNodePathToPointPath(node_path, out_path);
++                if (!slabPathValid(out_path)) {
++                    ros_ptr_->warn(" -- [A*] Returned path outside planar slab");
++                    return INIT_ERROR;
++                }
+                 return REACH_HORIZON;
+             }
+ 
+@@ -426,6 +451,7 @@
+                         neighborIdx(1) = (current->id_g)(1) + dy;
+                         neighborIdx(2) = (current->id_g)(2) + dz;
+                         globalIndexToPos(neighborIdx, neighborPos);
++                        if (!planar_slab_.contains(neighborPos.z())) continue;
+ 
+                         if (!insideLocalMap(neighborIdx)) {
+                             continue;
+@@ -540,6 +566,10 @@
+                 node_path.push_back(startPtr);
+             }
+             ConvertNodePathToPointPath(node_path, out_path);
++                if (!slabPathValid(out_path)) {
++                    ros_ptr_->warn(" -- [A*] Returned path outside planar slab");
++                    return INIT_ERROR;
++                }
+             cout << rog_map::BLUE << "Frontier queue: " << frontier_queue.size() << endl;
+             return REACH_HORIZON;
+         }
+@@ -548,7 +578,13 @@
+     }
+ 
+     RET_CODE Astar::escapePathSearch(const rog_map::Vec3f &start_pt, const int flag, rog_map::vec_Vec3f &out_path) {
+-        Vec3f tmp;
++        planar_slab_rejected_ = false;
++        out_path.clear();
++        if (!slabValid(start_pt.z())) {
++            ros_ptr_->warn(" -- [A*] Escape input outside planar slab");
++            return INIT_ERROR;
++        }
++        Vec3f tmp = start_pt;
+         RET_CODE setup_ret = setup(start_pt, tmp, flag, 999);
+         if (setup_ret != SUCCESS) {
+             return setup_ret;
+@@ -576,7 +612,17 @@
+         }
+ 
+         rog_map::Vec3i start_idx;
++        if (!slabValid(local_start_pt.z())) {
++            ros_ptr_->warn(" -- [A*] Snapped escape endpoint outside planar slab");
++            return INIT_ERROR;
++        }
+         posToGlobalIndex(local_start_pt, start_idx);
++        rog_map::Vec3f slab_start_center;
++        globalIndexToPos(start_idx, slab_start_center);
++        if (!slabValid(slab_start_center.z())) {
++            ros_ptr_->warn(" -- [A*] Quantized escape endpoint outside planar slab");
++            return INIT_ERROR;
++        }
+ 
+         GridNodePtr startPtr = grid_node_buffer_[getLocalIndexHash(start_idx)];
+         std::priority_queue<GridNodePtr, std::vector<GridNodePtr>, NodeComparator> open_set;
+@@ -618,6 +664,10 @@
+             if (md_.unknown_as_occ && cur_inf_type != OCCUPIED && cur_inf_type != UNKNOWN) {
+                 retrievePath(current, node_path);
+                 ConvertNodePathToPointPath(node_path, out_path);
++                if (!slabPathValid(out_path)) {
++                    ros_ptr_->warn(" -- [A*] Returned path outside planar slab");
++                    return INIT_ERROR;
++                }
+ //                double time_2 = ros_ptr_->getSimTime();
+                 //                    printf("\033[34m Escape: A star iter:%d, time:%.3f ms\033[0m\n", num_iter, (time_2 - time_1).toSec() * 1000);
+                 return REACH_HORIZON;
+@@ -626,6 +676,10 @@
+             if (md_.unknown_as_free && cur_inf_type != OCCUPIED) {
+                 retrievePath(current, node_path);
+                 ConvertNodePathToPointPath(node_path, out_path);
++                if (!slabPathValid(out_path)) {
++                    ros_ptr_->warn(" -- [A*] Returned path outside planar slab");
++                    return INIT_ERROR;
++                }
+ //                double time_2 = ros_ptr_->getSimTime();
+                 //                    printf("\033[34m Escape: A star iter:%d, time:%.3f ms\033[0m\n", num_iter, (time_2 - time_1).toSec() * 1000);
+                 return REACH_HORIZON;
+@@ -645,6 +699,7 @@
+                         neighborIdx(1) = (current->id_g)(1) + dy;
+                         neighborIdx(2) = (current->id_g)(2) + dz;
+                         globalIndexToPos(neighborIdx, neighborPos);
++                        if (!planar_slab_.contains(neighborPos.z())) continue;
+                         if (!map_ptr_->insideLocalMap(neighborPos) ||
+                             !insideLocalMap(neighborIdx)) {
+                             continue;
+--- a/super_planner/include/super_core/super_planner.h
++++ b/super_planner/include/super_core/super_planner.h
+@@ -160,6 +160,7 @@
+                 throw std::invalid_argument("invalid Gazebo LiDAR height slice or optimization margin");
+             track_fly_planar_min_ = lo; track_fly_planar_max_ = hi;
+             track_fly_planar_margin_ = margin; track_fly_planar_enabled_ = true;
++            astar_ptr_->enablePlanarSlab(lo + margin, hi - margin);
+         }
+ 
+ 
+--- a/super_planner/src/super_core/super_planner.cpp
++++ b/super_planner/src/super_core/super_planner.cpp
+@@ -779,6 +779,16 @@
+             }
+         }
+ 
++        if (track_fly_planar_enabled_) {
++            const double lo = track_fly_planar_min_ + track_fly_planar_margin_;
++            const double hi = track_fly_planar_max_ - track_fly_planar_margin_;
++            for (const auto &point : guide_path) {
++                if (!point.allFinite() || point.z() < lo-1e-9 || point.z() > hi+1e-9) {
++                    ros_ptr_->warn(" -- [SUPER] Guide path endpoint outside planar optimization slab");
++                    return FAILED;
++                }
++            }
++        }
+         const bool connected_goal = (guide_path.back().head(2) - gi_.goal_p.head(2)).norm() < cfg_.resolution * 2;
+         out_exp_traj_info.setGoalConnectedFlag(connected_goal);
+ 
+@@ -820,6 +830,18 @@
+             pos_fina_state.col(0) = gi_.goal_p;
+         }
+ 
++        // The near-goal branch above can substitute the optimizer tail
++        // after guide-path validation; certify both actual endpoint states.
++        if (track_fly_planar_enabled_) {
++            path_search::PlanarSlab slab;
++            slab.enable(track_fly_planar_min_ + track_fly_planar_margin_,
++                        track_fly_planar_max_ - track_fly_planar_margin_);
++            if (!pos_init_state.col(0).allFinite() || !pos_fina_state.col(0).allFinite() ||
++                !slab.contains(pos_init_state(2, 0)) || !slab.contains(pos_fina_state(2, 0))) {
++                ros_ptr_->warn(" -- [SUPER] Optimizer endpoint outside planar optimization slab");
++                return FAILED;
++            }
++        }
+         // optimize and update exp traj
+         bool temp_ret;
+         Trajectory out_traj;
+@@ -1289,13 +1311,18 @@
+         RET_CODE ret_code = astar_ptr_->pointToPointPathSearch(temp_start_point, goal, flag, temp_plannning_horizon,
+                                                                path);
+ 
+-        if(ret_code == INIT_ERROR){
++        // An in-band continuous pose can quantize outside the slab on the
++        // coarse inflated grid; retry on the finer probability grid while
++        // retaining its original inflated-neighbor collision checks.
++        const bool slab_retry = track_fly_planar_enabled_ && ret_code == INIT_ERROR &&
++                                astar_ptr_->planarSlabRejected();
++        if(ret_code == INIT_ERROR && !slab_retry){
+             gi_.goal_valid = false;
+             return false;
+         }
+         //add may23, if failed on inf map, use prob map try again
+ 
+-        if (ret_code == NO_PATH) {
++        if (ret_code == NO_PATH || slab_retry) {
+             flag = ON_PROB_MAP | (cfg_.frontend_in_known_free ? UNKNOWN_AS_OCCUPIED : UNKNOWN_AS_FREE) |
+                    USE_INF_NEIGHBOR;
+             fmt::print(fg(fmt::color::indian_red) | fmt::emphasis::bold,

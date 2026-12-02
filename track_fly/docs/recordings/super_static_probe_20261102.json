@@ -1,0 +1,22 @@
+{
+  "kind": "static synthetic SUPER ROS 2 I/O smoke test",
+  "upstream_revision": "2ad3419c127a617c6d7df6925e81a14175a9c096",
+  "source_log": "super_static_probe_20261102.log",
+  "source_log_sha256": "d977b49a29426cab28df7c2ca232d9e8d4802ca38579e0c93b1ed05c9abc87f3",
+  "executed_temporary_script_sha256": "f9e41b846166ab39b7d10170a2ce9b99cf6d23deb396932e67f7edce165c761a",
+  "subscriber_console_observation": {
+    "ros_domain": 164,
+    "topic_prefix": "/track_fly_probe_p2662171",
+    "synthetic_world_cloud_points": 5986,
+    "reported_command_count": 1093,
+    "reported_first_command_frame": "world",
+    "reported_first_command_flag": 1
+  },
+  "provenance": "Subscriber count and first sample are copied from the prior command tool output; the per-command trace and subscriber console were not saved. The separate source_log contains SUPER process output, including planning success and FOLLOW_TRAJ, but does not independently prove the subscriber count.",
+  "limitations": [
+    "Stationary synthetic odometry and a static point-cloud room; no moving person or closed loop",
+    "No physical drone, PX4, real LiDAR, obstacle avoidance assessment, or trajectory safety validation",
+    "SUPER log contains repeated No odom messages and later replan messages; the recording does not establish safe stale-odometry behavior",
+    "The saved reproduction script was adapted after this run for configurable paths and stronger isolation and has not been run end-to-end"
+  ]
+}

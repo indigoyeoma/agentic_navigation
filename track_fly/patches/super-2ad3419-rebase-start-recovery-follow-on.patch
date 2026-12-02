@@ -1,0 +1,81 @@
+diff --git a/super_planner/src/super_core/super_planner.cpp b/super_planner/src/super_core/super_planner.cpp
+index 9e9046d..2f3a6d4 100755
+--- a/super_planner/src/super_core/super_planner.cpp
++++ b/super_planner/src/super_core/super_planner.cpp
+@@ -1,3 +1,4 @@
++#include <cstdio>
+ #include <cmath>
+ /**
+ * This file is part of SUPER
+@@ -122,14 +123,64 @@ namespace super_planner {
+         /// 1) First, shift the start_point to free space.
+         Vec3f local_star_pt;
+         if (measured_start) {
+-            if (!measured_start->allFinite() ||
+-                map_ptr_->getGridType(*measured_start) != GridType::KNOWN_FREE ||
+-                map_ptr_->isOccupiedInflate(*measured_start)) {
+-                ros_ptr_->warn(" -- [SUPER] measured rebase start is not observed free");
+-                return FAILED;
++            const auto usable = [&](const Vec3f& p) {
++                return p.allFinite() && map_ptr_->getGridType(p) == GridType::KNOWN_FREE &&
++                       !map_ptr_->isOccupiedInflate(p);
++            };
++            Vec3f start = *measured_start;
++            if (!usable(start)) {
++                // Say which condition failed: the cure differs (an unobserved
++                // sensor voxel versus stale occupancy near the vehicle).
++                std::string why = "not finite";
++                if (start.allFinite()) {
++                    const GridType type = map_ptr_->getGridType(start);
++                    why = type == GridType::OCCUPIED ? "occupied" :
++                          type == GridType::UNKNOWN ? "unknown" : "known free";
++                    if (map_ptr_->isOccupiedInflate(start)) why += ", inside inflated occupancy";
++                }
++                char where[96];
++                std::snprintf(where, sizeof(where), " at (%.2f, %.2f, %.2f)", start.x(), start.y(), start.z());
++                // Upstream SUPER snaps an unusable start to a nearby free cell;
++                // the measured rebase had replaced that with a hard failure,
++                // which never resolves when the vehicle hovers within the
++                // inflation of returns its LiDAR cannot clear (ROG-Map does not
++                // raycast the first metres around the sensor). Use the nearest
++                // known-free, non-inflated cell within a small radius instead;
++                // the Track Fly gate requires the way from the vehicle onto the
++                // new curve to be observed free before following it.
++                constexpr double kSnapRadius = 0.6;
++                const double step = map_ptr_->getResolution();
++                bool found = false;
++                double best = kSnapRadius * kSnapRadius;
++                Vec3f best_p = start;
++                if (start.allFinite() && step > 0.) {
++                    const int n = int(std::ceil(kSnapRadius / step));
++                    for (int ix = -n; ix <= n; ++ix) {
++                        for (int iy = -n; iy <= n; ++iy) {
++                            for (int iz = -n; iz <= n; ++iz) {
++                                const Vec3f d(ix * step, iy * step, iz * step);
++                                const double d2 = d.squaredNorm();
++                                if (d2 > best || (found && d2 == best)) continue;
++                                const Vec3f p = start + d;
++                                if (track_fly_planar_enabled_ &&
++                                    (p.z() < track_fly_planar_min_ || p.z() > track_fly_planar_max_)) continue;
++                                if (usable(p)) { best = d2; best_p = p; found = true; }
++                            }
++                        }
++                    }
++                }
++                if (!found) {
++                    ros_ptr_->warn(std::string(" -- [SUPER] measured rebase start is not observed free: ") + why + where +
++                                   "; no usable cell within 0.6 m");
++                    return FAILED;
++                }
++                char moved[64];
++                std::snprintf(moved, sizeof(moved), "; starting %.2f m away", std::sqrt(best));
++                ros_ptr_->warn(std::string(" -- [SUPER] measured rebase start is not observed free: ") + why + where + moved);
++                start = best_p;
+             }
+-            local_star_pt = *measured_start;
+-            robot_state_.p = *measured_start;
++            local_star_pt = start;
++            robot_state_.p = start;
+             robot_state_.v.setZero();
+         } else if (!map_ptr_->getNearestCellNot(GridType::OCCUPIED, robot_state_.p, local_star_pt, 3.0)) {
+             ros_ptr_->error(

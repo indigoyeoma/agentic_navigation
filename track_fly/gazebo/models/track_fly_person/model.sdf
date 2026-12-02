@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- The world instantiates an animated actor using this asset's mesh. -->
+  <model name="track_fly_person_assets"><static>true</static><link name="empty"/></model>
+</sdf>

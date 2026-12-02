@@ -1,0 +1,74 @@
+{
+  "scope": "workstation CPU single-image compatibility probe; not Nano, accuracy, or flight validation",
+  "platform": "Linux-6.17.0-29-generic-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "versions": {
+    "ultralytics": "8.3.40",
+    "torch": "2.7.0+cu128",
+    "onnx": "1.19.1",
+    "onnxruntime": "1.20.1",
+    "opencv": "4.11.0"
+  },
+  "weights_sha256": "1f47a78bf100391c2a140b7ac73a1caae18c32779be7d310658112f7ac9aa78a",
+  "onnx_sha256": "4554de5f09f13c2aa652412b03b75de8f641c61ed940644a7726df13f808e0b6",
+  "image_sha256": "c02019c4979c191eb739ddd944445ef408dad5679acab6fd520ef9d434bfbc63",
+  "image_size_wh": [
+    810,
+    1080
+  ],
+  "input_shape": [
+    1,
+    3,
+    640,
+    640
+  ],
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "intra_op_threads": 1,
+  "warmup_runs": 3,
+  "timed_runs": 30,
+  "max_raw_absolute_difference": 0.001312255859375,
+  "detections": [
+    {
+      "box": [
+        51.06880044937134,
+        399.5472707748413,
+        246.7195372581482,
+        905.1017847061157
+      ],
+      "confidence": 0.9119863510131836
+    },
+    {
+      "box": [
+        224.09800958633423,
+        407.6267023086548,
+        348.71976613998413,
+        858.3431310653687
+      ],
+      "confidence": 0.8675537109375
+    },
+    {
+      "box": [
+        667.4935913085938,
+        398.03226470947266,
+        809.2705764770508,
+        877.1660842895508
+      ],
+      "confidence": 0.8418751358985901
+    },
+    {
+      "box": [
+        0.4378330707550049,
+        554.7294731140137,
+        72.23384356498718,
+        875.4557189941406
+      ],
+      "confidence": 0.5559307336807251
+    }
+  ],
+  "end_to_end_ms": {
+    "p50": 202.33079149999998,
+    "p95": 202.86892835
+  }
+}

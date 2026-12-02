@@ -1,0 +1,35 @@
+diff --git a/super_planner/Apps/fsm_node_ros2.cpp b/super_planner/Apps/fsm_node_ros2.cpp
+index 0d02cdf..463d55a 100755
+--- a/super_planner/Apps/fsm_node_ros2.cpp
++++ b/super_planner/Apps/fsm_node_ros2.cpp
+@@ -54,28 +54,8 @@ int main(int argc, char** argv) {
+     // 创建节点（替换ROS1的NodeHandle）
+     auto node = std::make_shared<rclcpp::Node>("fsm_node");
+ 
+-    // 检查是否使用仿真时间
+-    while (rclcpp::ok()) {
+-        bool use_sim_time;
+-
+-        // 获取参数
+-        if (node->get_parameter("use_sim_time", use_sim_time)) {
+-            if (!use_sim_time) {
+-                // 如果 use_sim_time 为 false，打印信息并退出循环
+-                std::cout << " -- [Bench] Use sim time is false, begin replay." << std::endl;
+-                break;
+-            } else {
+-                // 如果 use_sim_time 为 true，设置为 false
+-                node->set_parameter(rclcpp::Parameter("use_sim_time", false));
+-            }
+-        } else {
+-            // 如果参数不存在，设置为 false
+-            node->set_parameter(rclcpp::Parameter("use_sim_time", false));
+-        }
+-
+-        // 休眠 1 秒
+-        std::this_thread::sleep_for(std::chrono::seconds(1));
+-    }
++    // Respect the node clock selected by the ROS use_sim_time parameter.
++    // Simulation /clock must be supplied by the isolated simulator.
+ 
+     // 初始化FSM
+ 

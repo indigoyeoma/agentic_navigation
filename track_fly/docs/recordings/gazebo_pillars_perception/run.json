@@ -1,0 +1,13 @@
+{
+  "kind": "Gazebo rendered RGB-D plus real ONNX person perception; stationary rig",
+  "model": "/tmp/track-fly-models/yolov8n.onnx",
+  "partition": "track_fly_e5fa4f6124c5",
+  "ros_domain_id": "208",
+  "duration_wall_s": 40.0,
+  "python": "/tmp/track-fly-gazebo-ros/bin/python",
+  "selection_index": 0,
+  "limitations": [
+    "simulation ground-truth camera pose",
+    "no following controller, SUPER or PX4 in this stage"
+  ]
+}

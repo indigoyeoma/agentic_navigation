@@ -1,0 +1,196 @@
+--- a/super_planner/include/data_structure/cmd_traj.h
++++ b/super_planner/include/data_structure/cmd_traj.h
+@@ -25,6 +25,11 @@
+ #ifndef CMD_TRAJ_H
+ #define CMD_TRAJ_H
+ 
++#include <cstdint>
++#include <limits>
++#include <mutex>
++#include <stdexcept>
++
+ #include <data_structure/exp_traj.h>
+ #include <data_structure/backup_traj.h>
+ #include <data_structure/base/trajectory.h>
+@@ -38,6 +43,13 @@
+     class CmdTraj{
+         /* The update and query lock */
+         std::mutex mtx_;
++        // Access only while mtx_ is held; 0 means no committed trajectory.
++        uint32_t generation_{0};
++
++        void requireNextGeneration() const {
++            if (generation_ == std::numeric_limits<uint32_t>::max())
++                throw std::overflow_error("committed trajectory generation exhausted");
++        }
+ 
+         /* The optimized positional trajectory */
+         Trajectory pos_traj_{};
+@@ -87,16 +99,21 @@
+         }
+ 
+ 
++        // Caller must hold the committed-trajectory lock.
++        uint32_t generation() const { return generation_; }
++
+         bool setTrajectory(const ExpTraj&exp_traj,
+             const BackupTraj & backup_traj) {
+             LOCK_G
++            requireNextGeneration();
+             Trajectory tmp_pos_traj, tmp_yaw_traj;
+-            backup_traj_start_TT_ = backup_traj.getStartTT();
+-            if (!exp_traj.getPartialTrajectoryByTrajectoryTime(0, backup_traj_start_TT_,
++            const double new_backup_start = backup_traj.getStartTT();
++            if (!exp_traj.getPartialTrajectoryByTrajectoryTime(0, new_backup_start,
+                                                                tmp_pos_traj, tmp_yaw_traj)) {
+                 fmt::print(fg(fmt::color::indian_red)," -- [SUPER] in [PlanFromRest] getPartialTrajectoryByTime failed.\n");
+                 return false;
+             }
++            backup_traj_start_TT_ = new_backup_start;
+             pos_traj_ = tmp_pos_traj + backup_traj.posTraj();
+             yaw_traj_ = tmp_yaw_traj + backup_traj.yawTraj();
+ 
+@@ -105,11 +122,13 @@
+             flag_empty_ = false;
+             flag_backup_traj_avilibale_ = true;
+             checkFirstPartBackupTraj(exp_traj);
++            ++generation_;
+             return true;
+         }
+ 
+         void setTrajectory(const ExpTraj&exp_traj) {
+             LOCK_G
++            requireNextGeneration();
+             pos_traj_ = exp_traj.posTraj();
+             yaw_traj_ = exp_traj.yawTraj();
+             start_WT_ = pos_traj_.start_WT;
+@@ -117,6 +136,7 @@
+             backup_traj_start_TT_ = 99999999;
+             flag_backup_traj_avilibale_ = false;
+             checkFirstPartBackupTraj(exp_traj);
++            ++generation_;
+         }
+ 
+         bool isTTOnBackupTraj(const double & checkTT) const {
+--- a/super_planner/include/super_core/super_planner.h
++++ b/super_planner/include/super_core/super_planner.h
+@@ -121,17 +121,21 @@
+ 
+         typedef std::shared_ptr<SuperPlanner> Ptr;
+ 
+-        void getOneHeartbeatTime(double &start_WT_pos, bool &traj_finish);
++        void getOneHeartbeatTime(double &start_WT_pos, bool &traj_finish, uint32_t *generation = nullptr);
+ 
+         Trajectory getCommittedPositionTrajectory();
+ 
+         Trajectory getCommittedYawTrajectory();
++
++        // Caller must hold the committed trajectory lock.
++        uint32_t getCommittedGeneration() const { return cmd_traj_info_.generation(); }
+ 
+         void getOneCommandFromTraj(StatePVAJ &pvaj,
+                                    double &yaw,
+                                    double &yaw_dot,
+                                    bool &on_backup_traj,
+-                                   bool &traj_finish);
++                                   bool &traj_finish, uint32_t *generation = nullptr,
++                                   int32_t *sample_sec = nullptr, uint32_t *sample_nsec = nullptr);
+ 
+         void getModuleTimeConsuming(vector<double> &time);
+ 
+--- a/super_planner/src/super_core/super_planner.cpp
++++ b/super_planner/src/super_core/super_planner.cpp
+@@ -124,7 +124,10 @@
+                 ros_ptr_->info(" -- [SUPER] in [PlanFromRest] generateBackupTrajectory SUCCESS.");
+             }
+ 
+-            cmd_traj_info_.setTrajectory(exp_traj_info, back_traj_info);
++            if (!cmd_traj_info_.setTrajectory(exp_traj_info, back_traj_info)) {
++                ros_ptr_->warn(" -- [SUPER] committed backup trajectory construction failed");
++                return FAILED;
++            }
+             last_exp_traj_info_ = exp_traj_info;
+             robot_on_backup_traj_ = false;
+             gi_.new_goal = false;
+@@ -238,7 +241,10 @@
+         }
+ 
+         if (back_ret_code == SUCCESS) {
+-            cmd_traj_info_.setTrajectory(exp_traj_info, back_traj_info);
++            if (!cmd_traj_info_.setTrajectory(exp_traj_info, back_traj_info)) {
++                ros_ptr_->warn(" -- [SUPER] committed backup trajectory construction failed");
++                return FAILED;
++            }
+             last_exp_traj_info_ = exp_traj_info;
+             robot_on_backup_traj_ = false;
+             gi_.new_goal = false;
+@@ -295,7 +301,9 @@
+         return FAILED;
+     }
+ 
+-    void SuperPlanner::getOneHeartbeatTime(double &start_WT_pos, bool &traj_finish) {
++    void SuperPlanner::getOneHeartbeatTime(double &start_WT_pos, bool &traj_finish, uint32_t *generation) {
++        cmd_traj_info_.lock();
++        if (generation) *generation = cmd_traj_info_.generation();
+         double eval_t = (ros_ptr_->getSimTime() - cmd_traj_info_.getStartWallTime());
+         traj_finish = false;
+         double total_dur = cmd_traj_info_.getTotalDuration();
+@@ -309,6 +317,7 @@
+         } else {
+             robot_on_backup_traj_ = false;
+         }
++        cmd_traj_info_.unlock();
+     }
+ 
+     Trajectory SuperPlanner::getCommittedPositionTrajectory() {
+@@ -324,9 +333,16 @@
+                                              double &yaw,
+                                              double &yaw_dot,
+                                              bool &on_backup_traj,
+-                                             bool &traj_finish) {
++                                             bool &traj_finish, uint32_t *generation,
++                                             int32_t *sample_sec, uint32_t *sample_nsec) {
+         cmd_traj_info_.lock();
+-        const double &cur_t = ros_ptr_->getSimTime();
++        int32_t sec;
++        uint32_t nsec;
++        ros_ptr_->getSimTime(sec, nsec);
++        const double cur_t = static_cast<double>(sec) + static_cast<double>(nsec) * 1e-9;
++        if (generation) *generation = cmd_traj_info_.generation();
++        if (sample_sec) *sample_sec = sec;
++        if (sample_nsec) *sample_nsec = nsec;
+         const double &cmd_start_WT = cmd_traj_info_.getStartWallTime();
+ //        const bool &backup_avilibale = cmd_traj_info_.backupTrajAvilibale();
+ //        const double &backup_start_TT = cmd_traj_info_.getBackupTrajStartTT();
+--- a/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
++++ b/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
+@@ -89,7 +89,7 @@
+             ros_ptr_->getSimTime(heartbeat.header.stamp.sec, heartbeat.header.stamp.nanosec);
+             heartbeat.header.frame_id = "world";
+             double swt;
+-            planner_ptr_->getOneHeartbeatTime(swt, traj_finish);
++            planner_ptr_->getOneHeartbeatTime(swt, traj_finish, &heartbeat.trajectory_id);
+             heartbeat.start_wt_pos = swt;
+         }
+ 
+@@ -101,6 +101,7 @@
+             planner_ptr_->lockCommittedTraj();
+             const Trajectory pos_traj = planner_ptr_->getCommittedPositionTrajectory();
+             const Trajectory yaw_traj = planner_ptr_->getCommittedYawTrajectory();
++            cmd_traj.trajectory_id = planner_ptr_->getCommittedGeneration();
+             planner_ptr_->unlockCommittedTraj();
+ 
+             cmd_traj.start_wt_pos = pos_traj.start_WT;
+@@ -143,9 +144,9 @@
+             StatePVAJ pvaj;
+             double yaw, yaw_dot;
+             bool on_backup_traj;
+-            planner_ptr_->getOneCommandFromTraj(pvaj, yaw, yaw_dot, on_backup_traj, traj_finish);
+-//            ros_ptr_->getSimTime(pos_cmd.header.stamp.sec, pos_cmd.header.stamp.nanosec);
+-            ros_ptr_->getSimTime(pos_cmd.header.stamp.sec, pos_cmd.header.stamp.nanosec);
++            planner_ptr_->getOneCommandFromTraj(pvaj, yaw, yaw_dot, on_backup_traj, traj_finish,
++                                                &pos_cmd.trajectory_id, &pos_cmd.header.stamp.sec,
++                                                &pos_cmd.header.stamp.nanosec);
+             pos_cmd.header.frame_id = "world";
+             pos_cmd.position.x = pvaj(0, 0);
+             pos_cmd.position.y = pvaj(1, 0);

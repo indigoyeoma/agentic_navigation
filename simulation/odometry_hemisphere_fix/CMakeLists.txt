@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.16)
+project(rea_odometry_hemisphere LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(gz-sim8 8.11 REQUIRED)
+find_package(gz-plugin2 REQUIRED COMPONENTS register)
+find_package(gz-math7 REQUIRED)
+find_package(gz-transport13 REQUIRED)
+find_package(gz-msgs10 REQUIRED)
+find_package(gz-common5 REQUIRED COMPONENTS profiler)
+set(REA_DEPS gz-sim8::gz-sim8 gz-plugin2::gz-plugin2-register
+  gz-math7::gz-math7 gz-transport13::gz-transport13 gz-msgs10::gz-msgs10
+  gz-common5::gz-common5-profiler)
+add_library(rea_odometry_hemisphere SHARED OdometryPublisher.cc)
+target_link_libraries(rea_odometry_hemisphere PRIVATE ${REA_DEPS})
+target_link_options(rea_odometry_hemisphere PRIVATE -Wl,-z,defs)
+add_executable(odometry_hemisphere_regression odometry_hemisphere_regression.cc)
+target_link_libraries(odometry_hemisphere_regression PRIVATE ${REA_DEPS})
+enable_testing()
+add_test(NAME quaternion_hemisphere_regression COMMAND odometry_hemisphere_regression)
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/dependency_versions.json"
+  "{\"gz_sim\":\"${gz-sim8_VERSION}\",\"gz_math\":\"${gz-math7_VERSION}\"}\n")

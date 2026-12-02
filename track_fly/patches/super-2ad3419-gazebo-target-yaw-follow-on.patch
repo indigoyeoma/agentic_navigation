@@ -1,0 +1,190 @@
+--- a/super_planner/include/traj_opt/yaw_traj_opt.h
++++ b/super_planner/include/traj_opt/yaw_traj_opt.h
+@@ -27,6 +27,7 @@
+ #include <vector>
+ 
+ #include "utils/geometry/geometry_utils.h"
++#include "traj_opt/track_fly_visibility_cost.hpp"
+ #include "traj_opt/config.hpp"
+ #include <utils/optimization/minco.h>
+ 
+@@ -63,7 +64,8 @@
+                       Trajectory &out_traj,
+                       const int & order = 3,
+                       const bool &free_start = false,
+-                      const bool &free_goal = true);
++                      const bool &free_goal = true,
++                      const track_fly_visibility::Snapshot *target_view = nullptr);
+ 
+     };
+ 
+--- a/super_planner/src/traj_opt/yaw_traj_opt.cpp
++++ b/super_planner/src/traj_opt/yaw_traj_opt.cpp
+@@ -22,6 +22,7 @@
+ */
+ 
+ #include "traj_opt/yaw_traj_opt.h"
++#include "traj_opt/track_fly_target_yaw.hpp"
+ #include <utils/optimization/polynomial_interpolation.h>
+ using namespace geometry_utils;
+ namespace traj_opt {
+@@ -105,7 +106,8 @@
+                               Trajectory &out_traj,
+                               const int & order,
+                               const bool &free_start,
+-                              const bool &free_goal) {
++                              const bool &free_goal,
++                              const track_fly_visibility::Snapshot *target_view) {
+         free_goal_ = free_goal;
+         Vec4f init_state = istate_in;
+         Vec4f goal_state = gstate_in;
+@@ -136,10 +138,30 @@
+             goal_state(0) = atan2(dir.y(), dir.x());
+         }
+ 
+-        VecDf times;
+-        getYawTimeAllocation(pos_traj_dur, times);
+-        VecDf way_pts;
+-        getYawWaypointAllocation(init_state, goal_state, way_pts, times, pos_traj);
++        VecDf times, way_pts;
++        if (target_view && target_view->enabled) {
++            // Bounded uniform samples along the position segment. Preserve the
++            // optimizer's initial state, and interpolate unwrapped target yaw.
++            if (!std::isfinite(pos_traj_dur) || pos_traj_dur <= 0. || pos_traj_dur > 60. ||
++                !std::isfinite(yaw_dot_max_) || yaw_dot_max_ <= 0.) return false;
++            const int count = std::max(1, static_cast<int>(std::ceil(pos_traj_dur / .5)));
++            times.resize(count); times.setConstant(pos_traj_dur / count);
++            way_pts.resize(count - 1);
++            double previous = init_state(0);
++            for (int i=1; i<=count; ++i) {
++                const double t = pos_traj_dur * i / count;
++                const auto pos = pos_traj.getPos(t);
++                track_fly_visibility::Vec3 p{pos.x(), pos.y(), pos.z()};
++                double next;
++                if (!track_fly_visibility::targetYaw(*target_view, p, t, previous, next)) return false;
++                if (i < count) way_pts(i-1) = next;
++                else { goal_state.setZero(); goal_state(0) = next; }
++                previous = next;
++            }
++        } else {
++            getYawTimeAllocation(pos_traj_dur, times);
++            getYawWaypointAllocation(init_state, goal_state, way_pts, times, pos_traj);
++        }
+         Trajectory yaw_traj;
+         switch (order) {
+             case 3: {
+@@ -184,6 +206,8 @@
+ //
+ //            yaw_traj.printProfile();
+         double max_yaw_rate = yaw_traj.getMaxVelRate();
++        if (target_view && target_view->enabled &&
++            (!std::isfinite(max_yaw_rate) || max_yaw_rate > yaw_dot_max_ + 1e-6)) return false;
+         if (max_yaw_rate > yaw_dot_max_ + 2.0) {
+             cout << YELLOW << " Yaw rate too large, " << max_yaw_rate << RESET << endl;
+ //                return false;
+--- a/super_planner/src/super_core/super_planner.cpp
++++ b/super_planner/src/super_core/super_planner.cpp
+@@ -844,7 +844,17 @@
+         }
+         Trajectory new_traj, old_traj;
+ 
+-        if (!yaw_traj_opt_->optimize(init_yaw, fina_yaw, out_traj, new_traj, 3, false, free_end)) {
++        // Use the exact frozen input from the position objective, but reject
++        // it if optimization has consumed its freshness window.
++        const double yaw_now = ros_ptr_->getSimTime();
++        if (visibility.enabled && (!std::isfinite(yaw_now) ||
++            yaw_now < visibility.target_stamp_s || yaw_now-visibility.target_stamp_s > .5 ||
++            yaw_now < visibility.map_stamp_s || yaw_now-visibility.map_stamp_s > .5)) {
++            ros_ptr_->warn(" -- [SUPER] target-view input expired before yaw planning");
++            return FAILED;
++        }
++        if (!yaw_traj_opt_->optimize(init_yaw, fina_yaw, out_traj, new_traj, 3, false, free_end,
++                                     visibility.enabled ? &visibility : nullptr)) {
+             ros_ptr_->error(" -- [SUPER] in [generateExpTraj]: YawTrajOpt failed, force return");
+             return FAILED;
+         }
+--- a/super_planner/CMakeLists.txt
++++ b/super_planner/CMakeLists.txt
+@@ -134,3 +134,8 @@
+ 
+ 
+ ament_package()
++
++# Explicitly invoked synthetic regression; does not run a simulator or vehicle.
++add_executable(track_fly_target_yaw_test test/track_fly_target_yaw_test.cpp)
++target_link_libraries(track_fly_target_yaw_test PUBLIC super ${third_party_libs})
++ament_target_dependencies(track_fly_target_yaw_test PUBLIC ${ros_libs})
+--- /dev/null
++++ b/super_planner/include/traj_opt/track_fly_target_yaw.hpp
+@@ -0,0 +1,27 @@
++#pragma once
++// Simulation target-facing yaw helper. Same frozen, registered-world snapshot
++// and frozen world-frame camera offset as the position visibility objective.
++#include <traj_opt/track_fly_visibility_cost.hpp>
++#include <cmath>
++namespace track_fly_visibility {
++inline bool targetYaw(const Snapshot& s, const Vec3& lidar_position, double segment_time,
++                      double previous_yaw, double& yaw) {
++    if (!s.enabled || !s.registered_world || !std::isfinite(segment_time) || segment_time < 0. ||
++        !std::isfinite(previous_yaw) || !std::isfinite(s.trajectory_start_s) ||
++        !std::isfinite(s.target_stamp_s) || !std::isfinite(s.prediction_horizon_s) ||
++        s.prediction_horizon_s <= 0. || s.trajectory_start_s < s.target_stamp_s) return false;
++    double elapsed = s.trajectory_start_s + segment_time - s.target_stamp_s;
++    if (!std::isfinite(elapsed) || elapsed < 0.) return false;
++    double forecast = s.prediction_horizon_s * std::tanh(elapsed / s.prediction_horizon_s);
++    double delta[2];
++    for (int i=0; i<2; ++i) {
++        if (!std::isfinite(s.target[i]) || !std::isfinite(s.velocity[i]) ||
++            !std::isfinite(s.camera_offset_world[i]) || !std::isfinite(lidar_position[i])) return false;
++        delta[i] = s.target[i] + s.velocity[i]*forecast - lidar_position[i] - s.camera_offset_world[i];
++    }
++    if (std::hypot(delta[0], delta[1]) < 0.05) return false;
++    const double raw = std::atan2(delta[1], delta[0]);
++    yaw = previous_yaw + std::remainder(raw - previous_yaw, 2.*M_PI);
++    return std::isfinite(yaw);
++}
++}
+--- /dev/null
++++ b/super_planner/test/track_fly_target_yaw_test.cpp
+@@ -0,0 +1,41 @@
++#include <traj_opt/yaw_traj_opt.h>
++#include <traj_opt/track_fly_target_yaw.hpp>
++#include <cmath>
++#include <iostream>
++#include <stdexcept>
++
++static void require(bool value, const char *message) { if (!value) throw std::runtime_error(message); }
++int main() {
++    using namespace track_fly_visibility;
++    Snapshot s; s.enabled=true; s.registered_world=true; s.target_stamp_s=10.;
++    s.map_stamp_s=10.; s.trajectory_start_s=10.; s.prediction_horizon_s=1.25;
++    s.target={2.,0.,1.}; s.velocity={0.,.2,0.}; s.camera_offset_world={.2,0.,-.1};
++    double at0, at1;
++    require(targetYaw(s, {0.,0.,1.6}, 0., 0., at0), "initial yaw missing");
++    require(targetYaw(s, {0.,0.,1.6}, 1., 0., at1), "forecast yaw missing");
++    const double expected = std::atan2(.2*1.25*std::tanh(1./1.25), 1.8);
++    require(std::abs(at1-expected)<1e-12 && at1>at0, "forecast or camera offset incorrect");
++    s.target={-2.,-.1,1.}; s.velocity={0.,0.,0.};
++    require(targetYaw(s, {0.,0.,1.6}, 0., 3.1, at0) && at0 > 3.1 && at0 < 3.3,
++            "angle wrap took long direction");
++    Eigen::MatrixXd coeff=Eigen::MatrixXd::Zero(3,8); coeff(2,7)=1.6;
++    geometry_utils::Trajectory position({2.}, {coeff}), out;
++    position.start_WT=10.;
++    s.target={2.,0.,1.}; s.velocity={0.,.2,0.};
++    super_utils::Vec4f initial=super_utils::Vec4f::Zero(), goal=initial;
++    traj_opt::YawTrajOpt optimizer(.6);
++    require(optimizer.optimize(initial, goal, position, out, 3, false, false, &s), "reachable target yaw rejected");
++    require(out.getPos(1.)[0] > 0. && out.getPos(2.)[0] > out.getPos(1.)[0], "forecast not reflected in yaw polynomial");
++    require(out.getMaxVelRate() <= .600001, "yaw rate exceeds configured bound");
++    initial[0] = 3.1;
++    s.target={-2.,-.1,1.}; s.velocity={0.,0.,0.};
++    require(optimizer.optimize(initial, goal, position, out, 3, false, false, &s), "wrapped yaw rejected");
++    require(out.getPos(2.)[0] > M_PI && out.getPos(2.)[0] < 3.3, "native polynomial wrapped the long way");
++    initial.setZero();
++    geometry_utils::Trajectory too_short({.5}, {coeff}); too_short.start_WT=10.;
++    s.target={-2.,0.,1.}; s.velocity={0.,0.,0.};
++    require(!optimizer.optimize(initial, goal, too_short, out, 3, false, false, &s), "infeasible yaw rate accepted");
++    s.registered_world=false;
++    require(!targetYaw(s, {0.,0.,1.6}, 0., 0., at0), "unregistered frame accepted");
++    std::cout << "target yaw wrap, forecast, camera offset and rate bound passed\n";
++}

@@ -1,0 +1,52 @@
+--- a/super_planner/src/traj_opt/yaw_traj_opt.cpp
++++ b/super_planner/src/traj_opt/yaw_traj_opt.cpp
+@@ -148,14 +148,28 @@
+             times.resize(count); times.setConstant(pos_traj_dur / count);
+             way_pts.resize(count - 1);
+             double previous = init_state(0);
++            const auto initial_position = pos_traj.getPos(0.);
++            double initial_target_yaw;
++            if (!track_fly_visibility::targetYaw(*target_view,
++                {initial_position.x(), initial_position.y(), initial_position.z()},
++                0., previous, initial_target_yaw)) return false;
++            // Centering immediately at the first 0.5 s waypoint can exceed
++            // the yaw-rate bound even when the full maneuver is feasible.
++            // Ease from the measured yaw/rate into target-facing references.
++            const double turn_time = std::min(pos_traj_dur,
++                std::max(.5, 2.*std::abs(initial_target_yaw-init_state(0))/yaw_dot_max_));
+             for (int i=1; i<=count; ++i) {
+                 const double t = pos_traj_dur * i / count;
+                 const auto pos = pos_traj.getPos(t);
+                 track_fly_visibility::Vec3 p{pos.x(), pos.y(), pos.z()};
+                 double next;
+                 if (!track_fly_visibility::targetYaw(*target_view, p, t, previous, next)) return false;
+-                if (i < count) way_pts(i-1) = next;
+-                else { goal_state.setZero(); goal_state(0) = next; }
++                const double u = std::min(1., t/turn_time);
++                const double blend = u*u*(3.-2.*u);
++                const double initial_reference = init_state(0)+init_state(1)*t;
++                const double reference = initial_reference + blend*(next-initial_reference);
++                if (i < count) way_pts(i-1) = reference;
++                else { goal_state.setZero(); goal_state(0) = reference; }
+                 previous = next;
+             }
+         } else {
+--- a/super_planner/test/track_fly_target_yaw_test.cpp
++++ b/super_planner/test/track_fly_target_yaw_test.cpp
+@@ -27,6 +27,16 @@
+     require(optimizer.optimize(initial, goal, position, out, 3, false, false, &s), "reachable target yaw rejected");
+     require(out.getPos(1.)[0] > 0. && out.getPos(2.)[0] > out.getPos(1.)[0], "forecast not reflected in yaw polynomial");
+     require(out.getMaxVelRate() <= .600001, "yaw rate exceeds configured bound");
++    // A person already visible off-centre needs a gradual acquisition turn,
++    // not exact centring at the first half-second waypoint.
++    s.target={2.,.9,1.}; s.velocity={0.,0.,0.};
++    require(optimizer.optimize(initial, goal, position, out, 3, false, false, &s),
++            "feasible off-centre acquisition rejected");
++    require(out.getMaxVelRate() <= .600001, "acquisition rate exceeds bound");
++    require(std::abs(out.getPos(2.)[0]-std::atan2(.9,1.8))<1e-8,
++            "acquisition failed to centre selected target");
++    require(std::abs(out.getPos(0.)[0])<1e-10 && std::abs(out.getVel(0.)[0])<1e-10,
++            "acquisition changed initial heading or rate");
+     initial[0] = 3.1;
+     s.target={-2.,-.1,1.}; s.velocity={0.,0.,0.};
+     require(optimizer.optimize(initial, goal, position, out, 3, false, false, &s), "wrapped yaw rejected");

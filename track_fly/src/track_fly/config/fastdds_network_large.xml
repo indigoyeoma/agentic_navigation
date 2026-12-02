@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Fast DDS transports for one machine carrying camera images and point clouds.
+
+  ROS 2 Humble's defaults lose megabyte-sized best-effort messages here: the
+  shared-memory segment is 512 kB (one VGA colour image is 922 kB) and the
+  kernel caps UDP receive buffers at 212 kB (net.core.rmem_max), so an image
+  split into fifteen datagrams rarely arrives whole under load. This profile
+  gives every participant a 64 MB shared-memory segment and leaves UDP on all
+  interfaces, for sessions that must talk to other computers or containers.
+
+  Use it INSTEAD of ROS_LOCALHOST_ONLY=1 (that variable installs its own
+  default-sized transports):
+      export FASTRTPS_DEFAULT_PROFILES_FILE=<this file>
+      unset ROS_LOCALHOST_ONLY
+  Every process of the session, including the simulator container, must use it.
+-->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+    <transport_descriptors>
+        <transport_descriptor>
+            <transport_id>track_fly_shm</transport_id>
+            <type>SHM</type>
+            <segment_size>67108864</segment_size>
+            <port_queue_capacity>1024</port_queue_capacity>
+        </transport_descriptor>
+        <transport_descriptor>
+            <transport_id>track_fly_udp</transport_id>
+            <type>UDPv4</type>
+        </transport_descriptor>
+    </transport_descriptors>
+    <participant profile_name="track_fly_network" is_default_profile="true">
+        <rtps>
+            <userTransports>
+                <transport_id>track_fly_shm</transport_id>
+                <transport_id>track_fly_udp</transport_id>
+            </userTransports>
+            <useBuiltinTransports>false</useBuiltinTransports>
+        </rtps>
+    </participant>
+</profiles>

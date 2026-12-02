@@ -1,0 +1,159 @@
+astar:
+  allow_diag: true
+  debug_visualization_en: false
+  heu_type: 2
+  map_voxel_num:
+  - 500
+  - 500
+  - 100
+  visual_process: false
+fsm:
+  click_goal_en: true
+  click_goal_topic: /goal_pose
+  click_height: -5.0
+  click_yaw_en: true
+  cmd_topic: /planning/pos_cmd
+  mpc_cmd_topic: /planning_cmd/poly_traj
+  replan_rate: 15.0
+  timer_en: true
+rog_map:
+  esdf:
+    enable: false
+    local_update_box:
+    - 5
+    - 5
+    - 3
+    resolution: 0.1
+  fix_map_origin:
+  - 0
+  - 0
+  - 1.5
+  frontier_extraction_en: false
+  inflation_resolution: 0.2
+  inflation_step: 3
+  intensity_thresh: -10
+  load_pcd_en: false
+  map_size:
+  - 50
+  - 50
+  - 6
+  map_sliding:
+    enable: true
+    threshold: 0.3
+  point_filt_num: 1
+  raycasting:
+    batch_update_size: 1
+    enable: true
+    local_update_box:
+    - 100
+    - 100
+    - 5
+    p_free: 0.499
+    p_hit: 0.9
+    p_max: 0.98
+    p_min: 0.12
+    p_miss: 0.2
+    p_occ: 0.85
+    ray_range:
+    - 0.5
+    - 12.0
+    unk_thresh: 1.0
+  resolution: 0.1
+  ros_callback:
+    cloud_topic: /cloud_registered
+    enable: true
+    odom_timeout: 2.0
+    odom_topic: /lidar_slam/odom
+  unk_inflation_en: false
+  unk_inflation_step: 1
+  virtual_ceil_height: 3.5
+  virtual_ground_height: -0.1
+  visualization:
+    enable: true
+    frame_id: world
+    frame_rate: 0
+    pub_unknown_map_en: true
+    range:
+    - 8.0
+    - 4.0
+    - 2.0
+    time_rate: 1.0
+    use_dynamic_reconfigure: false
+super_planner:
+  backup_traj_en: true
+  corridor_bound_dis: 1.0
+  corridor_line_max_length: 1.2
+  detailed_log_en: false
+  frontend_in_known_free: true
+  goal_vel_en: false
+  goal_yaw_en: true
+  iris_iter_num: 2
+  mpc_horizon: 15
+  obs_skip_num: 2
+  planning_horizon: 7.0
+  print_log: false
+  receding_dis: 4.0
+  replan_forward_dt: 0.3
+  robot_r: 0.55
+  safe_corridor_line_max_length: 5.0
+  sensing_horizon: -1
+  use_fov_cut: false
+  visual_process: false
+  visualization_en: false
+  yaw_dot_max: 1.5
+  yaw_mode: 2
+traj_opt:
+  backup_traj:
+    block_energy_cost: true
+    energy_cost_type: 4
+    integral_reso: 12
+    opt_accuracy: 1.0e-06
+    penna_acc: 1000000.0
+    penna_jerk: -100000.0
+    penna_max_acc_thr: 100000.0
+    penna_min_acc_thr: 100000.0
+    penna_omg: 100000.0
+    penna_pos: 1000000.0
+    penna_t: 1200.0
+    penna_thr: 100000.0
+    penna_ts: 100000.0
+    penna_vel: 100000.0
+    piece_num: 2
+    pos_constraint_type: 1
+    scale_factor: 1.0
+    smooth_eps: 0.01
+    uniform_time_en: true
+  boundary:
+    max_acc: 1.7999999999999998
+    max_acc_thr: 20.0
+    max_jerk: 9.6
+    max_omg: 2.5
+    max_vel: 1.05
+    min_acc_thr: 6.0
+    penna_margin: 0.05
+  exp_traj:
+    block_energy_cost: false
+    energy_cost_type: 4
+    integral_reso: 15
+    opt_accuracy: 5.0e-06
+    penna_acc: 500000.0
+    penna_attract: 1000.0
+    penna_jerk: -500000.0
+    penna_omg: 500000.0
+    penna_pos: 5000000.0
+    penna_t: 12000.0
+    penna_thr: 100000.0
+    penna_vel: 500000.0
+    pos_constraint_type: 1
+    scale_factor: 1.0
+    smooth_eps: 0.01
+  flatness:
+    cp: 0.001
+    dh: 0.35
+    dv: 0.35
+    grav: 9.81
+    mass: 1.64
+    v_eps: 0.0001
+  switch:
+    print_optimizer_log: false
+    save_log_en: false

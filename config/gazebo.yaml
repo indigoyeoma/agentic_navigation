@@ -1,0 +1,19 @@
+# Gazebo pre-deployment check (scripts/run_gazebo.sh): the simulator is the sensors, nothing else changes.
+# Use with  --config config/gazebo.yaml  (the runner does). The simulated rig is track_fly/gazebo/models/track_fly_drone:
+# its camera sits 0.22 m ahead of the body origin, pitched 16 degrees down (track_fly/src/track_fly/config/
+# gazebo_mounts.yaml); its colour, aligned depth (32FC1, metres) and camera_info come over the bridge under /sim/camera.
+camera:
+  mount_xyz: [0.22, 0.0, 0.0]
+  mount_roll_deg: 0.0
+  mount_pitch_down_deg: 16.0
+  mount_yaw_deg: 0.0
+  ros_color_topic: /sim/camera/color/image_raw
+  ros_depth_topic: /sim/camera/aligned_depth_to_color/image_raw
+  ros_info_topic: /sim/camera/color/camera_info
+  ros_transport: raw            # the bridge publishes raw images, no image_transport
+flight:
+  altitude_m: 1.5               # the rig starts hovering at 1.5 m
+geofence:
+  radius_m: 15.0                # the pillar course is 50 x 36 m; the rig starts near its west end
+map:
+  ground_z_m: 0.0

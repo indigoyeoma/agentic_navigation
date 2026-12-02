@@ -1,0 +1,338 @@
+--- a/rog_map/include/rog_map_ros/rog_map_ros2.hpp
++++ b/rog_map/include/rog_map_ros/rog_map_ros2.hpp
+@@ -43,6 +43,14 @@
+ #include <sensor_msgs/msg/point_cloud2.hpp>
+ #include <tf2_ros/transform_broadcaster.h>
+ #include <visualization_msgs/msg/marker_array.hpp>
++#include <sensor_msgs/msg/point_field.hpp>
++#include <rog_map_ros/track_fly_exact_sync.hpp>
++#include <algorithm>
++#include <array>
++#include <chrono>
++#include <cmath>
++#include <cstdint>
++#include <memory>
+ 
+ #include <rog_map/rog_map.h>
+ #include <super_utils/color_msg_utils.hpp>
+@@ -54,6 +62,89 @@
+     class ROGMapROS : public ROGMap {
+         rclcpp::Node::SharedPtr nh_;
+         std::shared_ptr<tf2_ros::TransformBroadcaster> br_map_ego_;
++        // Disabled by default; explicitly registered world-frame XYZ cloud and
++        // world-from-lidar odometry must carry the identical source timestamp.
++        using ExactSync = track_fly_rog::ExactSync<sensor_msgs::msg::PointCloud2::ConstSharedPtr, Pose>;
++        std::unique_ptr<ExactSync> exact_sync_;
++        int64_t last_exact_odom_ns_{0};
++        int64_t exact_cloud_receipt_ns_{0}, exact_odom_receipt_ns_{0}, exact_stamp_ns_{0};
++        static constexpr int64_t exact_max_age_ns_ = 250000000;
++
++        static int64_t steadyNs() {
++            return std::chrono::duration_cast<std::chrono::nanoseconds>(
++                std::chrono::steady_clock::now().time_since_epoch()).count();
++        }
++        static int64_t exactStamp(const builtin_interfaces::msg::Time &stamp) {
++            if (stamp.sec < 0 || stamp.nanosec >= 1000000000u) return 0;
++            return static_cast<int64_t>(stamp.sec)*1000000000LL + stamp.nanosec;
++        }
++        static bool exactCloudValid(const sensor_msgs::msg::PointCloud2 &msg) {
++            if (msg.header.frame_id != "world" || exactStamp(msg.header.stamp) <= 0 || msg.is_bigendian ||
++                !msg.width || !msg.height || static_cast<uint64_t>(msg.width)*msg.height > 100000 ||
++                msg.point_step < 12 || msg.point_step > 256 ||
++                static_cast<uint64_t>(msg.width)*msg.point_step > msg.row_step ||
++                static_cast<uint64_t>(msg.row_step)*msg.height > 32000000 ||
++                static_cast<uint64_t>(msg.row_step)*msg.height != msg.data.size()) return false;
++            std::array<int64_t, 3> offsets{-1, -1, -1};
++            for (const auto &field : msg.fields) {
++                int k = field.name == "x" ? 0 : field.name == "y" ? 1 : field.name == "z" ? 2 : -1;
++                if (k < 0) continue;
++                if (offsets[k] != -1 || field.datatype != sensor_msgs::msg::PointField::FLOAT32 ||
++                    field.count != 1 || static_cast<uint64_t>(field.offset)+4 > msg.point_step) return false;
++                offsets[k] = field.offset;
++            }
++            for (int i=0; i<3; ++i) {
++                if (offsets[i] < 0) return false;
++                for (int j=0; j<i; ++j) if (std::abs(offsets[i]-offsets[j]) < 4) return false;
++            }
++            return true;
++        }
++        static bool exactOdomValid(const nav_msgs::msg::Odometry &msg, Pose &pose) {
++            if (msg.header.frame_id != "world" || msg.child_frame_id != "lidar" ||
++                exactStamp(msg.header.stamp) <= 0) return false;
++            const auto &p=msg.pose.pose.position; const auto &q=msg.pose.pose.orientation;
++            if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z) ||
++                !std::isfinite(q.x) || !std::isfinite(q.y) || !std::isfinite(q.z) || !std::isfinite(q.w)) return false;
++            const double norm=std::sqrt(q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w);
++            if (!std::isfinite(norm) || std::abs(norm-1.) > 1e-3) return false;
++            pose=std::make_pair(Vec3f(p.x,p.y,p.z), Quatf(q.w,q.x,q.y,q.z));
++            return true;
++        }
++
++        void exactEnqueue(ExactSync::Result result) {
++            if (result.status == track_fly_rog::SyncStatus::clock_fault) {
++                std::lock_guard<std::mutex> lock(rc_.updete_lock);
++                rc_.unfinished_frame_cnt = 0;
++                return;
++            }
++            if (!result.pair) return;
++            auto &paired = *result.pair;
++            const auto now = nh_->get_clock()->now().nanoseconds();
++            const auto steady = steadyNs();
++            if (paired.stamp_ns <= now && now-paired.stamp_ns <= exact_max_age_ns_ &&
++                steady >= paired.odom_received_ns && steady-paired.odom_received_ns <= exact_max_age_ns_ &&
++                paired.stamp_ns > last_exact_odom_ns_) {
++                updateRobotState(paired.odom);
++                last_exact_odom_ns_ = paired.stamp_ns;
++            }
++            PointCloud cloud;
++            try { pcl::fromROSMsg(*paired.cloud, cloud); }
++            catch (const std::exception &e) {
++                RCLCPP_WARN(nh_->get_logger(), "Exact ROG cloud conversion failed: %s", e.what());
++                return;
++            }
++            cloud.erase(std::remove_if(cloud.begin(), cloud.end(), [](const PointType &p) {
++                return !std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z);
++            }), cloud.end());
++            if (cloud.empty()) return;
++            std::lock_guard<std::mutex> lock(rc_.updete_lock);
++            rc_.pc = std::move(cloud);
++            rc_.pc_pose = paired.odom;
++            exact_stamp_ns_ = paired.stamp_ns;
++            exact_cloud_receipt_ns_ = paired.cloud_received_ns;
++            exact_odom_receipt_ns_ = paired.odom_received_ns;
++            rc_.unfinished_frame_cnt = 1;
++        }
+ 
+ 
+         const double getSystemWalltimeNow() override {
+@@ -85,6 +176,21 @@
+         } rc_;
+ 
+         void odomCallback(const nav_msgs::msg::Odometry::SharedPtr odom_msg) {
++            if (exact_sync_) {
++                Pose pose;
++                if (!exactOdomValid(*odom_msg, pose)) return;
++                const auto source = exactStamp(odom_msg->header.stamp);
++                const auto now = nh_->get_clock()->now().nanoseconds();
++                auto result = exact_sync_->pushOdom(source, now, steadyNs(), pose);
++                if ((result.status == track_fly_rog::SyncStatus::queued ||
++                     result.status == track_fly_rog::SyncStatus::paired) &&
++                    source <= now && source > last_exact_odom_ns_) {
++                    updateRobotState(pose);
++                    last_exact_odom_ns_ = source;
++                }
++                exactEnqueue(std::move(result));
++                return;
++            }
+             updateRobotState(std::make_pair(Vec3f(odom_msg->pose.pose.position.x,
+                                                   odom_msg->pose.pose.position.y,
+                                                   odom_msg->pose.pose.position.z),
+@@ -109,6 +215,13 @@
+         }
+ 
+         void cloudCallback(const sensor_msgs::msg::PointCloud2::SharedPtr cloud_msg) {
++            if (exact_sync_) {
++                if (!exactCloudValid(*cloud_msg)) return;
++                const auto source = exactStamp(cloud_msg->header.stamp);
++                exactEnqueue(exact_sync_->pushCloud(source, nh_->get_clock()->now().nanoseconds(),
++                                                   steadyNs(), cloud_msg));
++                return;
++            }
+             if (!robot_state_.rcv) {
+                 std::cout << YELLOW << " -- [ROS] No odom received, skip cloud callback." << RESET << std::endl;
+                 return;
+@@ -129,6 +242,35 @@
+         }
+ 
+         void updateCallback() {
++            if (exact_sync_) {
++                exactEnqueue(exact_sync_->advance(nh_->get_clock()->now().nanoseconds(), steadyNs()));
++                const auto checked_now = nh_->get_clock()->now().nanoseconds();
++                const auto checked_steady = steadyNs();
++                // The clock may catch a future pair here. Conversion inside
++                // exactEnqueue takes time, so read both clocks again below.
++                exactEnqueue(exact_sync_->advance(checked_now, checked_steady));
++                const auto now = nh_->get_clock()->now().nanoseconds();
++                const auto steady = steadyNs();
++                if (now < checked_now || steady < checked_steady) {
++                    exactEnqueue(exact_sync_->advance(now, steady));
++                    return;
++                }
++                PointCloud cloud;
++                Pose pose;
++                {
++                    std::lock_guard<std::mutex> lock(rc_.updete_lock);
++                    if (!rc_.unfinished_frame_cnt) return;
++                    rc_.unfinished_frame_cnt = 0;
++                    if (now < exact_stamp_ns_ || now-exact_stamp_ns_ > exact_max_age_ns_ ||
++                        steady < exact_cloud_receipt_ns_ || steady-exact_cloud_receipt_ns_ > exact_max_age_ns_ ||
++                        steady < exact_odom_receipt_ns_ || steady-exact_odom_receipt_ns_ > exact_max_age_ns_) return;
++                    cloud = std::move(rc_.pc);
++                    pose = rc_.pc_pose;
++                }
++                updateProbMap(cloud, pose);
++                writeTimeConsumingToLog(time_log_file_);
++                return;
++            }
+             if (map_empty_) {
+                 static double last_print_t = nh_->get_clock()->now().seconds();
+                 double cur_t = nh_->get_clock()->now().seconds();
+@@ -319,6 +461,12 @@
+                                   .durability_volatile());
+ 
+             cfg_ = rog_map::Config(cfg_path);
++            if (!nh_->has_parameter("track_fly_rog_exact_sync"))
++                nh_->declare_parameter<bool>("track_fly_rog_exact_sync", false);
++            if (nh_->get_parameter("track_fly_rog_exact_sync").as_bool()) {
++                exact_sync_ = std::make_unique<ExactSync>(32, exact_max_age_ns_);
++                RCLCPP_WARN(nh_->get_logger(), "ROG exact-stamp world/lidar pairing enabled");
++            }
+             // 创建 TransformBroadcaster
+             br_map_ego_ = std::make_shared<tf2_ros::TransformBroadcaster>(nh_);
+ 
+@@ -355,7 +503,8 @@
+ 
+             if (cfg_.ros_callback_en) {
+                 rc_.odom_me_cbk_group = nh_->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+-                rc_.cloud_me_cbk_group = nh_->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
++                rc_.cloud_me_cbk_group = exact_sync_ ? rc_.odom_me_cbk_group :
++                    nh_->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+                 rclcpp::SubscriptionOptions so;
+                 so.callback_group = rc_.odom_me_cbk_group;
+                 rc_.odom_sub = nh_->create_subscription<nav_msgs::msg::Odometry>(
+@@ -363,7 +512,8 @@
+                 so.callback_group = rc_.cloud_me_cbk_group;
+                 rc_.cloud_sub = nh_->create_subscription<sensor_msgs::msg::PointCloud2>(
+                     cfg_.cloud_topic, qos, std::bind(&ROGMapROS::cloudCallback, this, std::placeholders::_1), so);
+-                rc_.update_cbk_group = nh_->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
++                rc_.update_cbk_group = exact_sync_ ? rc_.odom_me_cbk_group :
++                    nh_->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+                 rc_.update_timer = nh_->create_wall_timer(
+                     std::chrono::milliseconds(1), // 0.001秒，即1毫秒
+                     std::bind(&ROGMapROS::updateCallback, this),
+--- /dev/null
++++ b/rog_map/include/rog_map_ros/track_fly_exact_sync.hpp
+@@ -0,0 +1,123 @@
++#pragma once
++// Header-only pairing primitive for read-only ROG inputs. Caller validates
++// frames, payload contents and serializes the resulting map transaction.
++#include <cstddef>
++#include <cstdint>
++#include <map>
++#include <mutex>
++#include <optional>
++#include <stdexcept>
++#include <utility>
++
++namespace track_fly_rog {
++enum class SyncStatus { queued, paired, duplicate, expired, stale, future,
++                        out_of_order, invalid_clock, clock_fault };
++
++template<class Cloud, class Odom> class ExactSync {
++ public:
++  struct Pair {
++    int64_t stamp_ns;
++    int64_t cloud_received_ns;
++    int64_t odom_received_ns;
++    Cloud cloud;
++    Odom odom;
++  };
++  struct Result { SyncStatus status; std::optional<Pair> pair{}; };
++
++  explicit ExactSync(std::size_t max_odom = 8, int64_t max_age_ns = 250000000,
++                     int64_t max_future_ns = 100000000)
++      : max_odom_(max_odom), max_age_(max_age_ns), max_future_(max_future_ns) {
++    if (max_odom == 0 || max_odom > 64 || max_age_ns <= 0 ||
++        max_age_ns > 1000000000 || max_future_ns < 0 || max_future_ns > 100000000)
++      throw std::invalid_argument("invalid exact synchronization bounds");
++  }
++
++  Result pushCloud(int64_t stamp, int64_t now, int64_t steady, Cloud cloud) {
++    std::lock_guard<std::mutex> lock(mutex_);
++    if (auto error = checkClock(now, steady)) return {*error};
++    expire(now, steady);
++    if (auto error = checkStamp(stamp, now)) return {*error};
++    if (stamp == last_cloud_) return {SyncStatus::duplicate};
++    if (stamp < last_cloud_ || stamp <= last_paired_) return {SyncStatus::out_of_order};
++    last_cloud_ = stamp;
++    pending_ = TimedCloud{stamp, steady, std::move(cloud)};
++    return pairIfReady(now);
++  }
++
++  Result pushOdom(int64_t stamp, int64_t now, int64_t steady, Odom odom) {
++    std::lock_guard<std::mutex> lock(mutex_);
++    if (auto error = checkClock(now, steady)) return {*error};
++    expire(now, steady);
++    if (auto error = checkStamp(stamp, now)) return {*error};
++    if (stamp <= last_paired_) return {SyncStatus::out_of_order};
++    if (odoms_.count(stamp)) return {SyncStatus::duplicate};
++    odoms_.emplace(stamp, TimedOdom{steady, std::move(odom)});
++    while (odoms_.size() > max_odom_) odoms_.erase(odoms_.begin());
++    return pairIfReady(now);
++  }
++
++  Result advance(int64_t now, int64_t steady) {
++    std::lock_guard<std::mutex> lock(mutex_);
++    if (auto error = checkClock(now, steady)) return {*error};
++    const bool expired = expire(now, steady);
++    auto result = pairIfReady(now);
++    if (result.status == SyncStatus::queued && expired) result.status = SyncStatus::expired;
++    return result;
++  }
++
++ private:
++  struct TimedOdom { int64_t received; Odom value; };
++  struct TimedCloud { int64_t stamp; int64_t received; Cloud value; };
++
++  std::optional<SyncStatus> checkClock(int64_t now, int64_t steady) {
++    if (clock_fault_) return SyncStatus::clock_fault;
++    if (now <= 0 || steady < 0) {
++      if (!last_now_ && !have_steady_) return SyncStatus::invalid_clock;
++      clock_fault_ = true; pending_.reset(); odoms_.clear();
++      return SyncStatus::clock_fault;
++    }
++    if ((last_now_ && now < last_now_) || (have_steady_ && steady < last_steady_)) {
++      clock_fault_ = true; pending_.reset(); odoms_.clear();
++      return SyncStatus::clock_fault;
++    }
++    last_now_ = now; last_steady_ = steady; have_steady_ = true;
++    return {};
++  }
++  std::optional<SyncStatus> checkStamp(int64_t stamp, int64_t now) const {
++    if (stamp <= 0) return SyncStatus::stale;
++    // Subtraction is performed only in the nonnegative direction.
++    if (stamp > now && stamp-now > max_future_) return SyncStatus::future;
++    if (stamp <= now && now-stamp > max_age_) return SyncStatus::stale;
++    return {};
++  }
++  bool expire(int64_t now, int64_t steady) {
++    auto old = [&](int64_t stamp, int64_t received) {
++      return (stamp <= now && now-stamp > max_age_) || steady-received > max_age_;
++    };
++    bool cloud_expired = pending_ && old(pending_->stamp, pending_->received);
++    if (cloud_expired) pending_.reset();
++    for (auto it = odoms_.begin(); it != odoms_.end();) {
++      if (old(it->first, it->second.received)) it = odoms_.erase(it); else ++it;
++    }
++    return cloud_expired;
++  }
++  Result pairIfReady(int64_t now) {
++    if (!pending_ || pending_->stamp > now) return {SyncStatus::queued};
++    auto odom = odoms_.find(pending_->stamp);
++    if (odom == odoms_.end()) return {SyncStatus::queued};
++    Pair pair{pending_->stamp, pending_->received, odom->second.received,
++              std::move(pending_->value), std::move(odom->second.value)};
++    pending_.reset(); last_paired_ = pair.stamp_ns;
++    // A map update can never be followed by an older pairing.
++    odoms_.erase(odoms_.begin(), odoms_.upper_bound(last_paired_));
++    return {SyncStatus::paired, std::move(pair)};
++  }
++  const std::size_t max_odom_;
++  const int64_t max_age_, max_future_;
++  std::mutex mutex_;
++  std::map<int64_t, TimedOdom> odoms_;
++  std::optional<TimedCloud> pending_;
++  int64_t last_cloud_{0}, last_paired_{0}, last_now_{0}, last_steady_{0};
++  bool have_steady_{false}, clock_fault_{false};
++};
++}  // namespace track_fly_rog

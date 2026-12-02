@@ -1,0 +1,368 @@
+--- a/super_planner/include/data_structure/cmd_traj.h
++++ b/super_planner/include/data_structure/cmd_traj.h
+@@ -45,6 +45,7 @@
+         std::mutex mtx_;
+         // Access only while mtx_ is held; 0 means no committed trajectory.
+         uint32_t generation_{0};
++        uint64_t goal_token_{0}, commit_stamp_ns_{0};
+ 
+         void requireNextGeneration() const {
+             if (generation_ == std::numeric_limits<uint32_t>::max())
+@@ -101,9 +102,12 @@
+ 
+         // Caller must hold the committed-trajectory lock.
+         uint32_t generation() const { return generation_; }
++        uint64_t goalToken() const { return goal_token_; }
++        uint64_t commitStampNs() const { return commit_stamp_ns_; }
+ 
+         bool setTrajectory(const ExpTraj&exp_traj,
+-            const BackupTraj & backup_traj) {
++            const BackupTraj & backup_traj, uint64_t goal_token = 0,
++                           uint64_t commit_stamp_ns = 0) {
+             LOCK_G
+             requireNextGeneration();
+             Trajectory tmp_pos_traj, tmp_yaw_traj;
+@@ -122,11 +126,14 @@
+             flag_empty_ = false;
+             flag_backup_traj_avilibale_ = true;
+             checkFirstPartBackupTraj(exp_traj);
++            goal_token_ = goal_token;
++            commit_stamp_ns_ = commit_stamp_ns;
+             ++generation_;
+             return true;
+         }
+ 
+-        void setTrajectory(const ExpTraj&exp_traj) {
++        void setTrajectory(const ExpTraj&exp_traj, uint64_t goal_token = 0,
++                           uint64_t commit_stamp_ns = 0) {
+             LOCK_G
+             requireNextGeneration();
+             pos_traj_ = exp_traj.posTraj();
+@@ -136,6 +143,8 @@
+             backup_traj_start_TT_ = 99999999;
+             flag_backup_traj_avilibale_ = false;
+             checkFirstPartBackupTraj(exp_traj);
++            goal_token_ = goal_token;
++            commit_stamp_ns_ = commit_stamp_ns;
+             ++generation_;
+         }
+ 
+--- a/super_planner/include/fsm/fsm.h
++++ b/super_planner/include/fsm/fsm.h
+@@ -64,7 +64,8 @@
+         bool started_{false}, plan_from_rest_{false};
+ 
+         struct GoalInfo {
+-            bool new_goal;
++            bool new_goal{false};
++            uint64_t token{0};
+             Vec3f goal_p;
+             double goal_yaw;
+         } gi_;
+@@ -158,7 +159,7 @@
+ 
+         bool closeToGoal(const double &thresh_dis);
+ 
+-        void setGoalPosiAndYaw(const Vec3f &p, const Quatf &q);
++        bool setGoalPosiAndYaw(const Vec3f &p, const Quatf &q);
+ 
+         void ChangeState(const string &call_func, const MACHINE_STATE &new_state);
+ 
+--- a/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
++++ b/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
+@@ -34,6 +34,7 @@
+ #include <ros_interface/ros2/ros2_interface.hpp>
+ #include "geometry_msgs/msg/pose_stamped.hpp"
+ #include "nav_msgs/msg/path.hpp"
++#include "std_msgs/msg/u_int64_multi_array.hpp"
+ #include "nav_msgs/msg/odometry.hpp"
+ #include "mars_quadrotor_msgs/msg/position_command.hpp"
+ #include "mars_quadrotor_msgs/msg/polynomial_trajectory.hpp"
+@@ -46,6 +47,8 @@
+         rclcpp::Publisher<mars_quadrotor_msgs::msg::PositionCommand>::SharedPtr cmd_pub_;
+         rclcpp::Publisher<mars_quadrotor_msgs::msg::PolynomialTrajectory>::SharedPtr mpc_cmd_pub_;
+         rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr path_pub_;
++        rclcpp::Publisher<std_msgs::msg::UInt64MultiArray>::SharedPtr commit_pub_;
++        uint64_t last_goal_stamp_ns_{0};
+         rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr goal_sub_;
+ 
+         rclcpp::TimerBase::SharedPtr execution_timer_, replan_timer_, cmd_timer_;
+@@ -80,8 +83,10 @@
+ 
+         void publishPolyTraj() override {
+             mars_quadrotor_msgs::msg::PolynomialTrajectory cmd_traj;
+-            getCommittedTrajectory(cmd_traj);
++            std_msgs::msg::UInt64MultiArray commit;
++            getCommittedTrajectory(cmd_traj, &commit);
+             mpc_cmd_pub_->publish(cmd_traj);
++            if (commit.data[1] != 0 && commit.data[2] != 0) commit_pub_->publish(commit);
+         }
+ 
+         void getOneHeartBeatMsg(mars_quadrotor_msgs::msg::PolynomialTrajectory &heartbeat, bool &traj_finish) {
+@@ -93,7 +98,8 @@
+             heartbeat.start_wt_pos = swt;
+         }
+ 
+-        void getCommittedTrajectory(mars_quadrotor_msgs::msg::PolynomialTrajectory &cmd_traj) {
++        void getCommittedTrajectory(mars_quadrotor_msgs::msg::PolynomialTrajectory &cmd_traj,
++                                    std_msgs::msg::UInt64MultiArray *commit = nullptr) {
+             ros_ptr_->getSimTime(cmd_traj.header.stamp.sec, cmd_traj.header.stamp.nanosec);
+             cmd_traj.header.frame_id = "world";
+             cmd_traj.type = mars_quadrotor_msgs::msg::PolynomialTrajectory::POSITION_TRAJ |
+@@ -102,6 +108,8 @@
+             const Trajectory pos_traj = planner_ptr_->getCommittedPositionTrajectory();
+             const Trajectory yaw_traj = planner_ptr_->getCommittedYawTrajectory();
+             cmd_traj.trajectory_id = planner_ptr_->getCommittedGeneration();
++            if (commit) commit->data = {1, cmd_traj.trajectory_id,
++                planner_ptr_->getCommittedGoalToken(), planner_ptr_->getCommittedStampNs()};
+             planner_ptr_->unlockCommittedTraj();
+ 
+             cmd_traj.start_wt_pos = pos_traj.start_WT;
+@@ -276,10 +284,21 @@
+         }
+ 
+         void goalCallback(const geometry_msgs::msg::PoseStamped::SharedPtr msg) {
++            // Every FSM callback shares one mutually exclusive callback group.
++            // Thus this input and token cannot change during optimize/commit.
++            const auto &stamp = msg->header.stamp;
++            if (msg->header.frame_id != "world" || stamp.sec < 0 || stamp.nanosec >= 1000000000u) return;
++            const uint64_t token = static_cast<uint64_t>(stamp.sec) * 1000000000ull + stamp.nanosec;
++            const int64_t now_ns = nh_->get_clock()->now().nanoseconds();
++            if (token == 0 || token <= last_goal_stamp_ns_ || now_ns <= 0 ||
++                token > static_cast<uint64_t>(now_ns) || static_cast<uint64_t>(now_ns) - token > 1000000000ull) return;
++            last_goal_stamp_ns_ = token;
+             super_utils::Vec3f goal_p = Vec3f{msg->pose.position.x, msg->pose.position.y, msg->pose.position.z};
+             super_utils::Quatf goal_q = super_utils::Quatf{msg->pose.orientation.w, msg->pose.orientation.x,
+                                                            msg->pose.orientation.y, msg->pose.orientation.z};
+-            setGoalPosiAndYaw(goal_p, goal_q);
++            if (!goal_p.allFinite() || !goal_q.coeffs().allFinite() ||
++                std::abs(goal_q.norm() - 1.0) > 1e-3) return;
++            if (setGoalPosiAndYaw(goal_p, goal_q)) gi_.token = token;
+         }
+ 
+         void init(const rclcpp::Node::SharedPtr nh, const std::string &cfg_path) {
+@@ -301,10 +320,16 @@
+                                                                                                  qos);
+             path_pub_ = nh_->create_publisher<nav_msgs::msg::Path>("fsm/path", qos);
+ 
++            commit_pub_ = nh_->create_publisher<std_msgs::msg::UInt64MultiArray>(
++                "/planning_cmd/trajectory_commit", qos);
++            // Serialize all FSM state, input and optimization callbacks. Mapping
++            // callbacks remain independent. The command watchdog must tolerate
++            // the bounded optimization latency or stop the external actuator.
++            exec_cbk_group_ = nh_->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+             int cmd_cnt = 0;
+ 
+             if (cfg_.click_goal_en) {
+-                goal_cbk_group_ = nh_->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
++                goal_cbk_group_ = exec_cbk_group_;
+                 rclcpp::SubscriptionOptions so;
+                 so.callback_group = goal_cbk_group_;
+                 goal_sub_ = nh_->create_subscription<geometry_msgs::msg::PoseStamped>(
+@@ -322,14 +347,13 @@
+             }
+ 
+             if (cfg_.timer_en) {
+-                exec_cbk_group_ = nh_->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+                 execution_timer_ = nh_->create_wall_timer(
+                         std::chrono::milliseconds(10),
+                         std::bind(&FsmRos2::mainFsmTimerCallback, this),
+                         exec_cbk_group_
+                 );
+ 
+-                cmd_cbk_group_ = nh_->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
++                cmd_cbk_group_ = exec_cbk_group_;
+                 cmd_timer_ = nh_->create_wall_timer(
+                         std::chrono::milliseconds(10),
+                         std::bind(&FsmRos2::pubCmdTimerCallback, this),
+--- a/super_planner/include/super_core/super_planner.h
++++ b/super_planner/include/super_core/super_planner.h
+@@ -129,6 +129,8 @@
+ 
+         // Caller must hold the committed trajectory lock.
+         uint32_t getCommittedGeneration() const { return cmd_traj_info_.generation(); }
++        uint64_t getCommittedGoalToken() const { return cmd_traj_info_.goalToken(); }
++        uint64_t getCommittedStampNs() const { return cmd_traj_info_.commitStampNs(); }
+ 
+         void getOneCommandFromTraj(StatePVAJ &pvaj,
+                                    double &yaw,
+@@ -142,14 +144,19 @@
+         /* Tow type of replan strategy */
+         RET_CODE PlanFromRest(const Vec3f &goal_p,
+                               const double &goal_yaw,
+-                              const bool &new_goal);
++                              const bool &new_goal, uint64_t goal_token = 0);
+ 
+         RET_CODE
+         ReplanOnce(const Vec3f &goal_p,
+                    const double &goal_yaw,
+-                   const bool &new_goal);
++                   const bool &new_goal, uint64_t goal_token = 0);
+ 
+     private:
++        uint64_t commitClockNs() const {
++            int32_t sec; uint32_t nsec;
++            ros_ptr_->getSimTime(sec, nsec);
++            return sec < 0 ? 0 : static_cast<uint64_t>(sec) * 1000000000ull + nsec;
++        }
+         RET_CODE generateExpTraj(ExpTraj &last_exp_traj_info,
+                                  ExpTraj &out_exp_traj_info);
+ 
+--- a/super_planner/src/super_core/fsm.cpp
++++ b/super_planner/src/super_core/fsm.cpp
+@@ -65,7 +65,7 @@
+ 
+         TimeConsuming replan_once_time("replan_once_time", false);
+ 
+-        RET_CODE ret_code = planner_ptr_->ReplanOnce(gi_.goal_p, gi_.goal_yaw, gi_.new_goal);
++        RET_CODE ret_code = planner_ptr_->ReplanOnce(gi_.goal_p, gi_.goal_yaw, gi_.new_goal, gi_.token);
+         if (ret_code == FAILED) {
+ //            cout << YELLOW << " -- [Fsm] ReplanOnce failed." << RESET << endl;
+         } else { cout << GREEN << " -- [Fsm] ReplanOnce succeed." << RESET << endl; }
+@@ -137,7 +137,7 @@
+                     finish_plan = true;
+                     return;
+                 }
+-                int retcode = planner_ptr_->PlanFromRest(gi_.goal_p, gi_.goal_yaw, gi_.new_goal);
++                int retcode = planner_ptr_->PlanFromRest(gi_.goal_p, gi_.goal_yaw, gi_.new_goal, gi_.token);
+                 if (!planner_ptr_->goalValid()) {
+                     cout << YELLOW << " -- [Fsm] Goal is invalid, skip this goal." << RESET << endl;
+                     ChangeState("MainFsmCallback", WAIT_GOAL);
+@@ -182,26 +182,28 @@
+         return dis < thresh_dis;
+     }
+ 
+-    void Fsm::setGoalPosiAndYaw(const Vec3f &p, const Quatf &q) {
++    bool Fsm::setGoalPosiAndYaw(const Vec3f &p, const Quatf &q) {
+ 
+         auto click_point = p;
++        Vec3f accepted_goal;
+         if (cfg_.click_height > -5) {
+             click_point.z() = cfg_.click_height;
+         }
+ 
+-        if (planner_ptr_->getMap()->getNearestInfCellNot(GridType::OCCUPIED, click_point, gi_.goal_p, 3.0)) {
+-            cout << GREEN << " -- [Fsm] Get goal at " << RESET << gi_.goal_p.transpose() << endl;
++        if (planner_ptr_->getMap()->getNearestInfCellNot(GridType::OCCUPIED, click_point, accepted_goal, 3.0)) {
++            cout << GREEN << " -- [Fsm] Get goal at " << RESET << accepted_goal.transpose() << endl;
+         } else {
+             fmt::print(fg(fmt::color::indian_red), "Goal is deeply occupied, skip this goal.\n");
+-            return;
+-        }
+-
+-        if ((robot_state_.p - gi_.goal_p).norm() <
++            return false;
++        }
++
++        if ((robot_state_.p - accepted_goal).norm() <
+             0.1) {
+             //                print(fg(color::gray), " -- [Rviz] Too close to goal, skip this target.\n");
+-            return;
+-        }
+-
++            return false;
++        }
++
++        gi_.goal_p = accepted_goal;
+         if (cfg_.click_yaw_en) {
+             if (std::isnan(q.w()) || std::isnan(q.x()) || std::isnan(q.y()) || std::isnan(q.z())) {
+                 gi_.goal_yaw = NAN;
+@@ -209,18 +211,19 @@
+                                gi_.goal_p.x(), gi_.goal_p.y(), gi_.goal_p.z());
+             } else {
+                 gi_.goal_yaw = geometry_utils::get_yaw_from_quaternion(q);
+-                cout << GREEN << " -- [Fsm] Receive click goal at: [" << gi_.goal_p.transpose() << "]; goal yaw: "
++                cout << GREEN << " -- [Fsm] Receive click goal at: [" << accepted_goal.transpose() << "]; goal yaw: "
+                      << gi_.goal_yaw * 57.3 << " deg" << RESET << endl;
+             }
+ 
+         } else {
+             gi_.goal_yaw = NAN;
+-            cout << GREEN << " -- [Fsm] Receive click goal at: [" << gi_.goal_p.transpose() << "]; goal yaw disabled"
++            cout << GREEN << " -- [Fsm] Receive click goal at: [" << accepted_goal.transpose() << "]; goal yaw disabled"
+                  << RESET << endl;
+         }
+ 
+         started_ = true;
+         gi_.new_goal = true;
++        return true;
+     }
+ 
+     void Fsm::ChangeState(const string &call_func, const MACHINE_STATE &new_state) {
+--- a/super_planner/src/super_core/super_planner.cpp
++++ b/super_planner/src/super_core/super_planner.cpp
+@@ -69,7 +69,7 @@
+     RET_CODE
+     SuperPlanner::PlanFromRest(const Vec3f &goal_p,
+                                const double &goal_yaw,
+-                               const bool &new_goal) {
++                               const bool &new_goal, uint64_t goal_token) {
+         std::lock_guard<std::mutex> guard(replan_lock_);
+         latest_replan.reset();
+         latest_replan.setGoal(goal_p, goal_yaw, robot_state_);
+@@ -124,7 +124,8 @@
+                 ros_ptr_->info(" -- [SUPER] in [PlanFromRest] generateBackupTrajectory SUCCESS.");
+             }
+ 
+-            if (!cmd_traj_info_.setTrajectory(exp_traj_info, back_traj_info)) {
++            if (!cmd_traj_info_.setTrajectory(exp_traj_info, back_traj_info, goal_token,
++                    commitClockNs())) {
+                 ros_ptr_->warn(" -- [SUPER] committed backup trajectory construction failed");
+                 return FAILED;
+             }
+@@ -146,7 +147,8 @@
+                 ros_ptr_->info(" -- [SUPER] in [PlanFromRest] generateBackupTrajectory Finish or NO_NEED.");
+             }
+             robot_on_backup_traj_ = false;
+-            cmd_traj_info_.setTrajectory(exp_traj_info);
++            cmd_traj_info_.setTrajectory(exp_traj_info, goal_token,
++                    commitClockNs());
+             last_exp_traj_info_ = exp_traj_info;
+             gi_.new_goal = false;
+ 
+@@ -168,7 +170,7 @@
+     RET_CODE
+     SuperPlanner::ReplanOnce(const Vec3f &goal_p,
+                              const double &goal_yaw,
+-                             const bool &new_goal) {
++                             const bool &new_goal, uint64_t goal_token) {
+         TimeConsuming replan_total_t("ReplanOnce", false);
+         std::lock_guard<std::mutex> guard(replan_lock_);
+ 
+@@ -210,6 +212,8 @@
+                 ros_ptr_->info(" -- [SUPER] in [ReplanOnce]: Replan a new exp traj success.");
+             }
+         } else if (exp_ret_code == NO_NEED) {
++            // Reused geometry cannot acknowledge a newly accepted goal.
++            if (new_goal) return NEW_TRAJ;
+             if (cfg_.print_log)
+                 ros_ptr_->info(" -- [SUPER] in [ReplanOnce]: No need to replan a new exp traj, use last one.");
+         }
+@@ -241,7 +245,8 @@
+         }
+ 
+         if (back_ret_code == SUCCESS) {
+-            if (!cmd_traj_info_.setTrajectory(exp_traj_info, back_traj_info)) {
++            if (!cmd_traj_info_.setTrajectory(exp_traj_info, back_traj_info, goal_token,
++                    commitClockNs())) {
+                 ros_ptr_->warn(" -- [SUPER] committed backup trajectory construction failed");
+                 return FAILED;
+             }
+@@ -261,6 +266,7 @@
+                 ros_ptr_->info(" -- [SUPER] in [ReplanOnce]: Replan a new back traj success, all replan success.");
+             return SUCCESS;
+         } else if (back_ret_code == NO_NEED) {
++            if (new_goal) return NEW_TRAJ;
+             // 这次生成backup轨迹的点没有意义,
+             robot_on_backup_traj_ = false;
+             last_exp_traj_info_ = exp_traj_info;
+@@ -280,7 +286,8 @@
+             return SUCCESS;
+         } else if (back_ret_code == FINISH) {
+             // Which means the exp traj is all in known free, no need for backup traj
+-            cmd_traj_info_.setTrajectory(exp_traj_info);
++            cmd_traj_info_.setTrajectory(exp_traj_info, goal_token,
++                    commitClockNs());
+             last_exp_traj_info_ = exp_traj_info;
+             robot_on_backup_traj_ = false;
+             gi_.new_goal = false;

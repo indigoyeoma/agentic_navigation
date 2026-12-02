@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Navigation Console</title>
+<style>
+:root { --bg:#0f1215; --panel:#191e24; --panel2:#11161b; --line:#2a323b; --text:#e6e9ec; --muted:#97a2ac;
+        --accent:#4ea1ff; --ok:#3fbf6f; --warn:#e3a33b; --bad:#e5534b; --info:#7aa7d6; --route:#2fd3ff; --you:#c58cff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; }
+header { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 14px; border-bottom:1px solid var(--line);
+         position:sticky; top:0; background:var(--bg); z-index:5; }
+header h1 { font-size:16px; margin:0 6px 0 0; }
+#banner { font-weight:700; letter-spacing:.03em; padding:4px 12px; border-radius:6px; background:#25303b; }
+#banner.shadow { background:#1d4d2e; color:#bff0cf; } #banner.sitl { background:#123d63; color:#cfe6ff; }
+#banner.live { background:#7a1f1b; color:#ffd9d6; animation:pulse 1.2s infinite; }
+@keyframes pulse { 50% { opacity:.65; } }
+.pill { padding:2px 9px; border-radius:999px; background:var(--panel); border:1px solid var(--line); color:var(--muted); font-size:12px; white-space:nowrap; }
+.pill.ok { color:var(--ok); border-color:#2d6a44; } .pill.warn { color:var(--warn); border-color:#7a5a22; }
+.pill.bad { color:var(--bad); border-color:#7a2f2b; } .pill.busy { color:var(--route); border-color:#1f5f78; }
+main { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(300px,0.9fr); gap:12px; padding:12px 14px; }
+@media (max-width:1400px) { main { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .wide { grid-column:1 / -1; } }
+/* phone: one column, cards in the order an operator needs them (the columns dissolve into the grid) */
+@media (max-width:860px) { main { grid-template-columns:1fr; padding:10px; } header { position:static; } main > .col { display:contents; }
+  #c-action { order:1; } #c-mission { order:2; } #c-view { order:3; } #askcard { order:4; } #c-map { order:5; }
+  #c-actlog { order:6; } #c-events { order:7; } #c-charts { order:8; } #c-preflight { order:9; } #c-details { order:10; } }
+.col { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px; min-width:0; }
+.card h2 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.card h2 .sp { flex:1; }
+img.view { width:100%; height:auto; display:block; border-radius:4px; background:#000; }
+label { display:block; color:var(--muted); font-size:12px; margin:8px 0 3px; }
+input, select { width:100%; padding:6px 8px; background:#0b0e11; color:var(--text); border:1px solid var(--line); border-radius:5px; font:inherit; }
+input:focus { outline:2px solid #2a6fc4; outline-offset:-1px; }
+.row { display:flex; gap:8px; } .row > * { flex:1; min-width:0; }
+button { padding:7px 12px; border-radius:5px; border:1px solid var(--line); background:#25303b; color:var(--text); cursor:pointer; font:inherit; }
+button:hover { filter:brightness(1.15); } button:disabled { opacity:.55; cursor:default; filter:none; }
+button.primary { background:#1f5fae; border-color:#2a6fc4; } button.danger { background:#7a2420; border-color:#9b322c; }
+button.approve { background:#22693f; border-color:#2d8550; } button.route { background:#0f5566; border-color:#1d7f96; }
+.buttons { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.tabs { display:flex; gap:4px; flex-wrap:wrap; } .tabs button { padding:2px 9px; font-size:12px; } .tabs button.on { background:#1f5fae; border-color:#2a6fc4; }
+table { width:100%; border-collapse:collapse; font-size:12px; }
+td, th { padding:3px 4px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; text-align:left; }
+#status td:first-child { color:var(--muted); white-space:nowrap; width:38%; }
+.mono { font:12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.log { max-height:260px; overflow:auto; background:var(--panel2); border-radius:5px; padding:6px; }
+.log > div { padding:2px 0; border-bottom:1px solid #1d242b; }
+.note { color:var(--muted); font-size:12px; }
+.tm { color:var(--muted); font-variant-numeric:tabular-nums; }
+.badge { display:inline-block; padding:0 6px; border-radius:4px; font-size:11px; font-weight:600; letter-spacing:.02em; white-space:nowrap; }
+/* status colours of actions */
+.st-SHADOW { background:#1d4d2e; color:#bff0cf; } .st-SENT { background:#7a3b10; color:#ffe1c4; }
+.st-BLOCKED { background:#5c4612; color:#ffe9b0; } .st-DISENGAGED, .st-NONE { background:#333b44; color:#cfd6dc; }
+/* view caption */
+.caption { margin-top:6px; font-size:12px; color:var(--muted); min-height:1.4em; }
+.caption b { color:var(--text); font-weight:600; }
+.legend { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--muted); margin-top:6px; }
+.legend span { white-space:nowrap; }
+.sw { display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:-2px; margin-right:4px; border:1px solid #0006; }
+.sw.line { height:4px; vertical-align:2px; border:0; } .sw.dash { height:0; border:0; border-top:3px dashed; vertical-align:3px; }
+.sw.dot { border-radius:50%; }
+/* ask molmo2 */
+.askrow { display:flex; gap:8px; } .askrow input { flex:1; font-size:15px; padding:8px 10px; } .askrow button { flex:0 0 auto; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 2px; }
+.chips button { padding:2px 9px; font-size:12px; border-radius:999px; background:#1b232b; color:#b9c4ce; }
+.qa { margin-top:10px; border-top:1px solid var(--line); padding-top:10px; }
+.who { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-right:6px; }
+.who.you { color:var(--you); } .who.molmo { color:var(--route); }
+.qline { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+.qtext { font-size:15px; flex:1; min-width:0; overflow-wrap:anywhere; }
+.ahead { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+.headline { font-size:16px; font-weight:600; margin:6px 0 4px; overflow-wrap:anywhere; }
+.headline.plain { font-weight:500; font-size:15px; line-height:1.5; }
+ul.facts { margin:4px 0 6px; padding-left:18px; color:#c9d1d9; font-size:13px; } ul.facts li { margin:1px 0; }
+.b-goto, .b-extract, .b-home, .b-move { background:#0f4554; color:#bdefff; } .b-locate { background:#2b3f63; color:#d3e3ff; }
+.b-clear { background:#3d3460; color:#e2d9ff; } .b-ask { background:#333b44; color:#dde3e8; } .b-clarify { background:#5c4612; color:#ffe9b0; }
+.s-ok { background:#1d4d2e; color:#bff0cf; } .s-pending, .s-queued { background:#123d63; color:#cfe6ff; animation:pulse 1.2s infinite; }
+.s-bad { background:#5c4612; color:#ffe9b0; } .s-err { background:#7a2420; color:#ffd9d6; } .s-gray { background:#333b44; color:#cfd6dc; }
+.steps-title { margin:10px 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+table.steps { font-size:13px; background:var(--panel2); border-radius:5px; overflow:hidden; }
+table.steps th { color:var(--muted); font-weight:500; font-size:11px; text-transform:uppercase; letter-spacing:.04em; background:#151b21; }
+table.steps td.n { width:26px; text-align:center; color:#0b0e11; }
+table.steps td.n span { display:inline-block; min-width:20px; border-radius:10px; background:var(--route); font-weight:700; font-size:11px; }
+table.steps td.dur { white-space:nowrap; color:var(--muted); width:52px; }
+table.steps td.sp { color:#aab6c1; white-space:nowrap; }
+table.steps tr.k-hold td { color:#bff0cf; } table.steps tr.k-search td { color:#ffe9b0; }
+@media (max-width:620px) { table.steps td.sp, table.steps th.sp { display:none; } }
+.analysis { margin:6px 0; font-size:13.5px; line-height:1.45; color:#d7dee5; } .analysis b { display:block; font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+.analysis.why { border-left:3px solid var(--bad); padding-left:8px; }
+.notes { margin-top:6px; display:flex; flex-direction:column; gap:3px; }
+.notes div { font-size:12.5px; color:#e8cf9a; padding-left:16px; text-indent:-16px; } .notes div::before { content:"⚠ "; }
+details.transcript { margin-top:8px; font-size:12px; color:var(--muted); }
+details.transcript summary { cursor:pointer; }
+.tx { background:var(--panel2); border-radius:5px; padding:6px 8px; margin-top:4px; }
+.tx div { margin:3px 0; overflow-wrap:anywhere; } .tx .p { color:#cfe6ff; } .tx .o { color:#bff0cf; }
+.inline-msg { margin-top:8px; font-size:12.5px; } .inline-msg.err { color:#ffb4ae; } .inline-msg.ok { color:#9fe2b6; }
+#history { margin-top:10px; } #history summary { cursor:pointer; color:var(--muted); font-size:12px; }
+.hist { display:grid; grid-template-columns:auto auto minmax(0,1fr); gap:6px; align-items:baseline; width:100%; text-align:left;
+        background:transparent; border:0; border-bottom:1px solid #1d242b; border-radius:0; padding:5px 2px; }
+.hist .q { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .hist .h { grid-column:3; color:var(--muted); font-size:12px;
+        overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hist.sel { background:#16222c; }
+/* action now */
+#act-status { font-weight:700; padding:2px 10px; border-radius:5px; font-size:12px; }
+#act-text { font-size:17px; font-weight:600; margin:6px 0 2px; min-height:2.6em; overflow-wrap:anywhere; }
+#act-sp { margin-bottom:8px; color:#aab6c1; min-height:1.3em; }
+.act-grid { display:grid; grid-template-columns:130px 1fr; gap:10px; align-items:center; }
+.nums { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+.num { background:var(--panel2); border-radius:5px; padding:5px 6px; text-align:center; }
+.num b { display:block; font-size:16px; } .num span { color:var(--muted); font-size:11px; }
+#gatebox { margin-top:8px; font-size:12px; }
+/* action log */
+.alog > div { display:grid; grid-template-columns:auto auto auto minmax(0,1fr); gap:2px 6px; align-items:baseline; padding:3px 0; }
+.alog .dur { color:var(--muted); font-size:11px; min-width:34px; text-align:right; }
+.alog .stt { color:#8fa0ae; font-size:11px; }
+.alog .txt { grid-column:2 / -1; overflow-wrap:anywhere; } .alog .spt { grid-column:2 / -1; color:#7e8b97; font-size:11px; }
+.alog .held .txt { color:#ffb4ae; }
+/* mission */
+.states { display:flex; flex-wrap:wrap; gap:3px; margin:6px 0; }
+.states span { font-size:10.5px; padding:2px 6px; border-radius:4px; background:#232a32; color:#7d8892; }
+.states span.done { background:#1f3a2a; color:#9fd8b3; } .states span.cur { background:#1f5fae; color:#fff; font-weight:700; }
+.states span.abort { background:#7a2420; color:#fff; font-weight:700; }
+#state { font-size:22px; font-weight:700; }
+#approvebox { display:none; margin:8px 0; padding:8px; border:2px solid #2d8550; border-radius:6px; background:#12271b; }
+/* preflight */
+.pf { display:grid; grid-template-columns:14px 110px minmax(0, 1fr); gap:4px 8px; font-size:12.5px; align-items:baseline; }
+.pf > span { overflow-wrap:anywhere; }
+.dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+.d-ok { background:var(--ok); } .d-warn { background:var(--warn); } .d-fail { background:var(--bad); } .d-info { background:var(--info); }
+.pf .hint { grid-column:3; color:var(--muted); font-size:11px; margin-top:-3px; }
+canvas { width:100%; display:block; background:var(--panel2); border-radius:5px; }
+.clegend { display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--muted); margin-top:4px; }
+.clegend i { display:inline-block; width:12px; height:3px; vertical-align:middle; margin-right:4px; }
+#toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:#7a2420; color:#ffe9e7; padding:8px 14px;
+         border-radius:6px; box-shadow:0 4px 16px #0008; display:none; z-index:20; max-width:90vw; }
+kbd { font:11px ui-monospace, monospace; border:1px solid var(--line); border-bottom-width:2px; border-radius:3px; padding:0 4px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Agentic Navigation</h1>
+  <span id="banner">…</span>
+  <span class="pill" id="p-fc">flight controller</span>
+  <span class="pill" id="p-cam">camera</span>
+  <span class="pill" id="p-vlm">Molmo2</span>
+  <span class="pill" id="p-det">YOLO</span>
+  <span class="pill" id="p-gps">GPS</span>
+  <span class="pill" id="p-bat">battery</span>
+  <span class="pill" id="p-sys">Jetson</span>
+  <span class="pill" id="p-dc" hidden>drone console</span>
+  <span class="pill" id="p-lid" hidden>LiDAR</span>
+</header>
+<main>
+  <div class="col">
+    <section class="card" id="c-view">
+      <h2>View <span class="sp"></span>
+        <span class="tabs"><button id="t-color" class="on">Camera</button><button id="t-depth">Depth</button><button id="t-vlm">What Molmo2 saw</button><button id="t-agent">Agent's view</button></span></h2>
+      <img class="view" id="cam" alt="Camera view with detections, the Molmo2 point, the planned path and the current action">
+      <div class="caption" id="viewcap"></div>
+    </section>
+    <section class="card" id="c-command">
+      <h2>Tell the drone <span class="sp"></span><span class="note" id="cmdstate" style="text-transform:none;letter-spacing:0"></span></h2>
+      <form class="askrow" id="cmdform" autocomplete="off">
+        <input id="cmd" maxlength="300" placeholder="fly to the red car · go through the gate, then to the shed · come back · stop" aria-label="Command">
+        <button class="primary" type="submit">Go</button>
+      </form>
+      <div class="note">One sentence becomes one skill: go to an object, follow an instruction step by step, survey, return, hold. (Following a person is yolo_fast_livo_UAV's, not offered here.) Every mission still asks for your approval where it is set to, and passes the same gate.</div>
+    </section>
+    <section class="card" id="c-pilot" style="display:none">
+      <h2>Pilot: what the model was given and wrote <span class="sp"></span><span class="note" id="pilotstate" style="text-transform:none;letter-spacing:0"></span></h2>
+      <div class="note">Each round: the two images exactly as sent (camera, heading-up map), the model's thought, the pose it wrote (orange arrow on the map; magenta = heading to end with; green circle = where a long move was cut; red cross = refused) and what came of it. Newest first.</div>
+      <div id="pilot-body"></div>
+    </section>
+    <section class="card" id="c-agent" style="display:none">
+      <h2 id="agent-title">Agent</h2>
+      <div id="agent-body"></div>
+    </section>
+    <section class="card" id="askcard">
+      <h2>Ask Molmo2 <span class="sp"></span><span class="note" id="askstate"></span></h2>
+      <form class="askrow" id="askform" autocomplete="off">
+        <input id="question" placeholder="Ask about the view, e.g. How do I get to the chair?" maxlength="500" aria-label="Question for Molmo2">
+        <button class="primary" id="ask" type="submit">Ask</button>
+      </form>
+      <div class="chips" id="chips">
+        <button type="button">How do I get to the chair?</button>
+        <button type="button">Where is the person?</button>
+        <button type="button">Is the path ahead clear?</button>
+        <button type="button">What is in front of me?</button>
+        <button type="button">How many chairs are there?</button>
+        <button type="button">Fly 2 m forward</button>
+      </div>
+      <div class="note">Navigation questions (“how do I get to…”, “where is…”, “fly 2 m left”) are answered with the exact
+        commands: Molmo2 finds the target, the map checks the way, SUPER flies it. <kbd>/</kbd> jumps here.</div>
+      <div id="answerbox"></div>
+      <details id="history" hidden><summary>Earlier questions (<span id="nhist">0</span>)</summary><div id="histlist"></div></details>
+    </section>
+    <section class="card" id="c-charts">
+      <h2>Live charts (last 2 min)</h2>
+      <canvas id="chart" height="190"></canvas>
+      <div class="clegend" id="legend"></div>
+    </section>
+  </div>
+  <div class="col">
+    <section class="card" id="c-map">
+      <h2>Map, north up <span class="sp"></span>
+        <span class="tabs" id="spans"><button data-s="10">10 m</button><button data-s="20" class="on">20 m</button><button data-s="40">40 m</button><button data-s="70">70 m</button></span></h2>
+      <img class="view" id="map" alt="Top-down obstacle map with the planned path, goal, setpoint and drone">
+      <div class="legend">
+        <span><i class="sw" style="background:#141414"></i>obstacle</span>
+        <span><i class="sw" style="background:#e69696"></i>keep-out zone</span>
+        <span><i class="sw" style="background:#e1e1e1"></i>seen free</span>
+        <span><i class="sw" style="background:#464646"></i>not seen yet</span>
+        <span><i class="sw line" style="background:#e63ce6"></i>mission path</span>
+        <span><i class="sw dash" style="border-color:#0096be"></i>your question's route (numbers = commands)</span>
+        <span><i class="sw dot" style="background:#0078ff"></i>setpoint + heading</span>
+        <span><i class="sw line" style="background:#ffc800"></i>flown track</span>
+        <span><i class="sw dot" style="background:#ff7800"></i>drone</span>
+        <span><i class="sw line" style="background:#ff8c00"></i>geofence (H = home)</span>
+      </div>
+    </section>
+    <section class="card" id="c-actlog">
+      <h2>Action log <span class="sp"></span><span class="note" style="text-transform:none;letter-spacing:0">what it would command, one row per phase</span></h2>
+      <div class="log alog" id="actlog"></div>
+    </section>
+    <section class="card" id="c-events">
+      <h2>Mission events</h2>
+      <div class="log mono" id="events"></div>
+    </section>
+  </div>
+  <div class="col wide">
+    <section class="card" id="c-action">
+      <h2>Action now <span class="sp"></span><span id="act-status" class="st-NONE">IDLE</span></h2>
+      <div id="act-text">No mission running.</div>
+      <div id="act-sp" class="mono"></div>
+      <div id="livecmd" class="mono"></div>
+      <div id="livebox" style="display:none; margin:6px 0"><button id="livetoggle">Commanding OFF · press to send to the drone</button>
+        <span class="note">Setpoints reach the autopilot only while this is ON and the drone is armed and in GUIDED; the pilot's mode switch always wins.</span></div>
+      <div class="act-grid">
+        <canvas id="dial" width="260" height="260" style="width:130px;height:130px"></canvas>
+        <div>
+          <div class="nums">
+            <div class="num"><b id="n-fwd">–</b><span>forward m</span></div>
+            <div class="num"><b id="n-left">–</b><span>left m</span></div>
+            <div class="num"><b id="n-up">–</b><span>up m</span></div>
+            <div class="num"><b id="n-turn">–</b><span>turn °</span></div>
+          </div>
+          <div id="gatebox" class="note"></div>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="c-mission">
+      <h2>Mission</h2>
+      <div id="state">IDLE</div>
+      <div class="states" id="states"></div>
+      <div class="note" id="statenote">Start a mission below, or ask Molmo2 for a route and fly it.</div>
+      <div id="approvebox">
+        <div><b>Molmo2 found the target.</b> Check the green cross on the camera and the path on the map.</div>
+        <div class="buttons"><button class="approve" id="approve">Approve goal</button><button class="danger" id="reject">Reject</button></div>
+      </div>
+      <label for="mtype">Mission</label>
+      <select id="mtype">
+        <option value="goto_object">Go to an object (Molmo2 finds it)</option>
+        <option value="goto_point">Go to a point (no VLM)</option>
+        <option value="survey">Survey: turn and describe</option>
+        <option value="instruction">Follow an instruction (Molmo2 calls tools)</option>
+        <option value="pilot">Pilot: the model looks and writes the next pose (SUPER flies it)</option>
+      </select>
+      <div id="f-target"><label for="target" id="l-target">Target</label><input id="target" value="chair" maxlength="120"></div>
+      <div id="f-instruction" style="display:none"><label for="instruction">Instruction</label><input id="instruction" maxlength="300" placeholder="go through the doorway, then fly to the yellow box"></div>
+      <div id="f-point" style="display:none"><label>Point from home (m): east, north</label>
+        <div class="row"><input id="px" type="number" step="0.1" value="3" aria-label="east"><input id="py" type="number" step="0.1" value="0" aria-label="north"></div></div>
+      <div class="row">
+        <div><label for="standoff">Stand-off (m)</label><input id="standoff" type="number" step="0.1" min="1.2" value="2.0"></div>
+        <div><label for="alt">Altitude (m)</label><input id="alt" type="number" step="0.1" value="1.5"></div>
+      </div>
+      <label><input type="checkbox" id="approval" checked style="width:auto"> Ask me to approve each goal</label>
+      <label><input type="checkbox" id="rth" style="width:auto"> Return home afterwards</label>
+      <div class="buttons"><button class="primary" id="start">Start</button><button class="danger" id="stop">Stop</button><button id="homehere" title="Anchor the geofence at the vehicle's position now">Home here</button></div>
+    </section>
+    <section class="card" id="c-preflight">
+      <h2>Preflight <span class="sp"></span><span class="note" id="pfsum"></span></h2>
+      <div class="pf" id="preflight"></div>
+    </section>
+    <section class="card" id="c-details">
+      <h2>Details <span class="sp"></span><a href="/api/report.html" target="_blank" rel="noopener" style="color:var(--accent);text-transform:none;letter-spacing:0">Report (this run)</a></h2>
+      <table id="status"></table>
+      <h2 style="margin-top:12px">Flight controller messages</h2>
+      <div class="log mono" id="fcmsg" style="max-height:120px"></div>
+    </section>
+  </div>
+</main>
+<div id="toast" role="alert"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STATES_BY_TYPE = {follow_person: ["INIT","TAKEOFF","SELECT","WAIT_APPROVAL","FOLLOW","DONE"],
+  instruction: ["INIT","TAKEOFF","LOOK","THINK","WAIT_APPROVAL","MOVE","HOLD","RETURN","LAND","DONE"],
+  pilot: ["INIT","TAKEOFF","OBSERVE","THINK","MOVE","TURN","HOLD","DONE"]};
+const STATES_DEFAULT = ["INIT","TAKEOFF","SEARCH","CONFIRM","WAIT_APPROVAL","APPROACH","HOLD","RETURN","LAND","DONE"];
+const store = { get(k, d) { try { const v = localStorage.getItem("hn." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem("hn." + k, JSON.stringify(v)); } catch (e) {} } };
+let view = store.get("view", "color"), span = store.get("span", 20), S = null;
+let viewAsk = null;            // the operator question whose frame the Molmo2 view shows (null: the newest Molmo2 answer)
+let selAsk = null;             // the answer shown in the Ask card (null: the newest)
+const mine = new Set();        // questions asked from this page (their answer switches the view to it)
+let shownSig = "", toastT = null;
+function pill(id, text, cls) { const e = $(id); e.textContent = text; e.className = "pill " + (cls || ""); }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = "none", 5000); }
+async function post(path, body) {
+  const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body || {})});
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+const n2 = (v, d=2) => (v === null || v === undefined || Number.isNaN(v)) ? "–" : Number(v).toFixed(d);
+function fmt(v) { return (v === null || v === undefined) ? "–" : (Array.isArray(v) ? v.map(x => typeof x === "number" ? x.toFixed(2) : x).join(", ") : v); }
+const tstr = (t) => new Date(t * 1000).toLocaleTimeString([], {hour12:false});
+const dstr = (s) => s < 1 ? "" : (s < 90 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`);
+const spstr = (p) => p ? `x ${n2(p.x ?? p.east)} · y ${n2(p.y ?? p.north)} · z ${n2(p.z ?? p.up)} · yaw ${n2(p.yaw_deg, 0)}°` : "";
+
+// ---------------------------------------------------------------- controls
+$("mtype").onchange = () => { const t = $("mtype").value;
+  $("f-target").style.display = (t === "goto_object" || t === "follow_person") ? "" : "none";
+  $("l-target").textContent = t === "follow_person" ? "Who (empty: click the person on the camera)" : "Target";
+  if (t === "follow_person" && $("target").value === "chair") $("target").value = "";
+  $("f-instruction").style.display = (t === "instruction" || t === "pilot") ? "" : "none";
+  $("f-point").style.display = t === "goto_point" ? "" : "none"; };
+$("cmdform").onsubmit = async (e) => { e.preventDefault(); const text = $("cmd").value.trim(); if (!text) return;
+  $("cmdstate").textContent = "…";
+  try { const r = await post("/api/command", {text, altitude_m: parseFloat($("alt").value) || null, require_approval: $("approval").checked});
+    $("cmdstate").textContent = `${r.route.skill}${r.route.target ? ": " + r.route.target : ""} (${r.route.why})`; $("cmd").value = "";
+  } catch (err) { $("cmdstate").textContent = ""; toast(err.message); } };
+$("livetoggle").onclick = async () => {
+  const C = S && S.link && S.link.command; const on = !(C && C.commanding);
+  if (on && !confirm("Send agentic_nav's setpoints to the drone? They go out only while it is armed and in GUIDED, and the gate is open.")) return;
+  try { const r = await post("/api/commanding", {on}); toast(r.commanding ? "commanding ON" : "commanding OFF: nothing is sent"); } catch (e) { toast(e.message); } };
+$("homehere").onclick = async () => { try { const r = await post("/api/home"); toast("geofence anchored at " + fmt(r.home)); } catch (e) { toast(e.message); } };
+// follow_person: a click on the camera picks the person under it
+$("cam").onclick = async (ev) => {
+  const m = S && S.mission; if (!m || m.spec.type !== "follow_person" || view !== "color" || !["SELECT","WAIT_APPROVAL"].includes(m.state)) return;
+  const img = $("cam"), box = img.getBoundingClientRect();
+  const u = (ev.clientX - box.left) * img.naturalWidth / box.width, v = (ev.clientY - box.top) * img.naturalHeight / box.height;
+  try { await post("/api/follow/select", {u, v}); } catch (e) { toast(e.message); } };
+function setTab(v, ask) {
+  view = v; viewAsk = (v === "vlm") ? (ask ?? null) : null; store.set("view", v);
+  for (const k of ["color","depth","vlm","agent"]) $("t-" + k).className = (k === v ? "on" : "");
+  caption(); kick();
+}
+$("t-color").onclick = () => setTab("color"); $("t-depth").onclick = () => setTab("depth"); $("t-vlm").onclick = () => setTab("vlm");
+$("t-agent").onclick = () => setTab("agent");
+for (const b of $("spans").querySelectorAll("button")) {
+  if (+b.dataset.s === span) for (const o of $("spans").querySelectorAll("button")) o.className = (o === b ? "on" : "");
+  b.onclick = () => { span = +b.dataset.s; store.set("span", span);
+    for (const o of $("spans").querySelectorAll("button")) o.className = (o === b ? "on" : ""); };
+}
+$("start").onclick = async () => {
+  const t = $("mtype").value;
+  const body = {type:t, standoff_m:parseFloat($("standoff").value), altitude_m:parseFloat($("alt").value),
+                require_approval:$("approval").checked, return_home:$("rth").checked};
+  if (t === "goto_object" || t === "follow_person") body.target = $("target").value.trim();
+  if (t === "instruction" || t === "pilot") body.instruction = $("instruction").value.trim();
+  if (t === "goto_point") body.point_xy = [parseFloat($("px").value), parseFloat($("py").value)];
+  try { await post("/api/mission/start", body); } catch (e) { toast(e.message); }
+};
+$("stop").onclick = async () => { try { await post("/api/mission/stop"); } catch (e) { toast(e.message); } };
+$("approve").onclick = async () => { try { await post("/api/mission/approve", {ok:true}); } catch (e) { toast(e.message); } };
+$("reject").onclick = async () => { try { await post("/api/mission/approve", {ok:false}); } catch (e) { toast(e.message); } };
+
+// ---------------------------------------------------------------- ask Molmo2
+async function ask(q) {
+  q = (q || "").trim(); if (!q) return;
+  const body = {question:q};
+  const so = parseFloat($("standoff").value), al = parseFloat($("alt").value);
+  if (Number.isFinite(so)) body.standoff_m = so;
+  if (Number.isFinite(al)) body.altitude_m = al;
+  $("ask").disabled = true;
+  try { const j = await post("/api/ask", body); mine.add(j.id); selAsk = null; shownSig = "";
+        $("question").select(); if (j.answer) renderAsk(j.answer, true); }
+  catch (e) { $("answerbox").innerHTML = `<div class="qa"><div class="inline-msg err">${esc(e.message)}</div></div>`; }
+  finally { $("ask").disabled = false; }
+}
+$("askform").onsubmit = (e) => { e.preventDefault(); ask($("question").value); };
+for (const b of $("chips").querySelectorAll("button")) b.onclick = () => { $("question").value = b.textContent; ask(b.textContent); };
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); $("question").focus(); }
+});
+const INTENT = {goto:"Route", extract:"Route", home:"Route home", move:"Move", locate:"Location", clear:"Path check", ask:"Answer", clarify:"Need more"};
+const STATUS = {ok:["ok","s-ok"], pending:["looking…","s-pending"], queued:["queued","s-queued"], not_found:["not seen","s-bad"],
+                rejected:["not trusted","s-bad"], no_route:["no route","s-bad"], no_depth:["no depth","s-bad"], no_pose:["no pose","s-bad"],
+                clarify:["question","s-gray"], superseded:["replaced","s-gray"], error:["error","s-err"], molmo_off:["Molmo2 off","s-err"],
+                unseen:["guess: unseen space","s-bad"]};
+function renderAsk(r, force) {
+  const box = $("answerbox");
+  if (!r) { box.innerHTML = ""; return; }
+  const sig = [r.id, r.status, r.done_t, selAsk].join("|");
+  if (!force && sig === shownSig) return;
+  shownSig = sig;
+  const open = box.querySelector("details.transcript")?.open;
+  const [stxt, scls] = STATUS[r.status] || [r.status, "s-gray"];
+  const busy = r.status === "pending" || r.status === "queued";
+  const plainHead = r.intent === "ask" || (r.intent === "clear" && !r.corridor);
+  let h = `<div class="qa"><div class="qline"><span class="who you">You</span><span class="qtext">${esc(r.question)}</span>
+    <span class="tm">${tstr(r.t)}</span></div>
+    <div class="ahead"><span class="who molmo">Molmo2</span><span class="badge b-${esc(r.intent)}">${esc(INTENT[r.intent] || r.intent)}</span>
+      <span class="badge ${scls}">${esc(stxt)}</span>${r.model_ms ? `<span class="tm">${(r.model_ms / 1000).toFixed(1)} s</span>` : ""}
+      ${r.phrase && r.intent !== "ask" ? `<span class="note">target: “${esc(r.phrase)}”</span>` : ""}</div>
+    <div class="headline${plainHead ? " plain" : ""}">${esc(busy ? (r.headline || "Molmo2 is looking…") : r.headline)}</div>`;
+  if (r.analysis) h += `<div class="analysis"><b>What Molmo2 sees (image only)</b>${esc(r.analysis)}</div>`;
+  if (r.why) h += `<div class="analysis why"><b>Why there is no route (from the map)</b>${esc(r.why)}</div>`;
+  if (r.facts && r.facts.length) h += `<ul class="facts">${r.facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul>`;
+  if (r.steps && r.steps.length) {
+    h += `<div class="steps-title">${esc(r.route_title || "Commands")}</div><table class="steps"><thead><tr><th>#</th><th>Command</th><th>Time</th>
+      <th class="sp" title="Position + yaw setpoint at the end of the step, local ENU as MAVROS takes it: x east, y north, z up (m), yaw from east, counter-clockwise">GUIDED setpoint (local ENU)</th></tr></thead><tbody>` +
+      r.steps.map(s => `<tr class="k-${esc(s.kind)}"><td class="n"><span>${s.n}</span></td><td>${esc(s.text)}</td>
+        <td class="dur">${s.dur_s === null || s.dur_s === undefined ? "" : (s.dur_s >= 0.5 ? "~" + Math.round(s.dur_s) + " s" : "")}</td>
+        <td class="sp mono">${esc(spstr(s.setpoint))}</td></tr>`).join("") + `</tbody></table>`;
+    const sp = r.speeds || {};
+    if (r.plan && r.plan.ok && r.intent !== "locate") h += `<div class="note" style="margin-top:4px">The stack streams these as GUIDED position + yaw
+      setpoints at ${esc(sp.setpoint_hz ?? 10)} Hz through the safety filter (≤ ${esc(sp.max_speed_m_s ?? "–")} m/s, ≤ ${esc(sp.max_yaw_rate_deg_s ?? "–")}°/s).
+      A mission re-plans as the map grows, so its setpoints can differ a little.</div>`;
+  }
+  if (r.notes && r.notes.length) h += `<div class="notes">${r.notes.map(n => `<div>${esc(n)}</div>`).join("")}</div>`;
+  const btns = [];
+  if (r.mission && !busy) btns.push(`<button class="route" id="flyask">${esc(r.mission.label || "Start mission")}</button>`);
+  if (r.frame && !busy) btns.push(`<button id="showask">Show on image</button>`);   // moves use no image: their route is on the map
+  if (selAsk !== null) btns.push(`<button id="latestask">Back to the newest answer</button>`);
+  if (btns.length) h += `<div class="buttons">${btns.join("")}</div><div class="inline-msg" id="flymsg"></div>`;
+  if (r.molmo && r.molmo.length) {
+    const tot = r.molmo.reduce((a, m) => a + (m.ms || 0), 0);
+    h += `<details class="transcript"${open ? " open" : ""}><summary>What Molmo2 was asked (${r.molmo.length} call${r.molmo.length > 1 ? "s" : ""}, ${(tot / 1000).toFixed(1)} s)</summary><div class="tx mono">` +
+      r.molmo.map(m => `<div class="p">» ${esc(m.prompt)}</div><div class="o">« ${esc(m.output)} <span class="tm">· ${(m.ms / 1000).toFixed(2)} s</span></div>`).join("") + `</div></details>`;
+  }
+  box.innerHTML = h + `</div>`;
+  if ($("flyask")) $("flyask").onclick = () => fly(r);
+  if ($("showask")) $("showask").onclick = () => setTab("vlm", r.id);
+  if ($("latestask")) $("latestask").onclick = () => { selAsk = null; shownSig = ""; renderAsk(S && S.ask ? S.ask.last : null, true); renderHistory(); };
+}
+async function fly(r) {
+  const spec = Object.assign({}, r.mission); delete spec.label;
+  spec.require_approval = $("approval").checked; spec.return_home = $("rth").checked;
+  const msg = $("flymsg");
+  try { await post("/api/mission/start", spec); if (msg) { msg.className = "inline-msg ok";
+      msg.textContent = spec.type === "goto_object" ? "Mission started: it confirms the target, then flies (watch Mission and Action now)." : "Mission started."; } }
+  catch (e) { if (msg) { msg.className = "inline-msg err"; msg.textContent = e.message; } else toast(e.message); }
+}
+async function selectAsk(id) {
+  try { const r = await fetch(`/api/ask?id=${id}`); if (!r.ok) throw new Error("that answer is no longer kept");
+        selAsk = id; renderAsk(await r.json(), true); renderHistory(); setTab("vlm", id); }
+  catch (e) { toast(e.message); }
+}
+let histSig = "";
+function renderHistory() {
+  const a = S && S.ask; const list = (a && a.history) || [];
+  $("history").hidden = !list.length; $("nhist").textContent = list.length;
+  const sig = list.map(x => x.id + x.status).join(",") + "|" + selAsk;
+  if (sig === histSig) return; histSig = sig;
+  $("histlist").innerHTML = list.map(x => `<button class="hist${x.id === selAsk ? " sel" : ""}" data-id="${x.id}"><span class="tm">${tstr(x.t)}</span>
+    <span class="badge b-${esc(x.intent)}">${esc(INTENT[x.intent] || x.intent)}</span><span class="q">${esc(x.question)}</span>
+    <span class="h">${esc(x.headline || "")}</span></button>`).join("");
+  for (const b of $("histlist").querySelectorAll("button")) b.onclick = () => selectAsk(+b.dataset.id);
+}
+
+// ---------------------------------------------------------------- view caption (what the image shows; the words are here, not on it)
+function caption() {
+  const c = $("viewcap");
+  if (view === "color") {
+    c.innerHTML = `<div class="legend" style="margin-top:0"><span><i class="sw" style="border:2px solid #00c8ff;background:none"></i>YOLO track</span>
+      <span><i class="sw" style="border:2px solid #ff0000;background:none"></i>locked target</span>
+      <span><i class="sw dot" style="border:2px solid #ffff00;background:none"></i>latest Molmo2 point</span>
+      <span><i class="sw" style="background:#00ff00;height:3px;vertical-align:2px;border:0"></i>goal (cross)</span>
+      <span><i class="sw line" style="background:#ff50ff"></i>mission path</span><span><i class="sw line" style="background:#00ffff"></i>your question's route</span></div>`;
+    return;
+  }
+  if (view === "depth") { c.textContent = "Depth: blue near → red far (0–8 m); black = no depth."; return; }
+  if (view === "agent") { c.textContent = "The one image the agent's model saw at its last turn: the views taken at this place, the map (heading up, red arrow = the drone, numbered dots = places visited) and, when it asked for one, a recalled earlier view."; return; }
+  const v = S && S.vlm_view;
+  if (viewAsk !== null) {
+    c.innerHTML = `Frame of your question #${viewAsk}. Yellow: the point used (numbered when there are several), red: not trusted; cyan: the route,
+      numbers = commands. <a href="#" id="vlmlatest" style="color:var(--accent)">Show Molmo2's newest look</a>`;
+    $("vlmlatest").onclick = (e) => { e.preventDefault(); setTab("vlm"); };
+    return;
+  }
+  if (!v) { c.textContent = "Molmo2 has not been asked anything yet."; return; }
+  const when = `frame #${v.seq} · ${tstr(v.stamp || v.t)} · ${dstr(v.age_s) ? dstr(v.age_s) + " ago" : "just now"}`;
+  if (v.ask_id !== null && v.ask_id !== undefined) {
+    c.innerHTML = `<b>Your question:</b> “${esc(v.question)}” · ${esc(when)} — the answer is below.`;
+  } else if (v.kind === "locate") {
+    c.innerHTML = `<b>Mission (${esc(v.tag)}) asked:</b> “${esc(v.prompt)}” → ${esc(v.result)} · ${v.model_ms ? (v.model_ms / 1000).toFixed(1) + " s · " : ""}${esc(when)}`;
+  } else {
+    c.innerHTML = `<b>Mission (${esc(v.tag)}) asked:</b> “${esc(v.prompt || v.question)}” → “${esc(v.result || v.answer)}” · ${esc(when)}`;
+  }
+}
+
+// ---------------------------------------------------------------- direction dial (drone view, forward = up)
+function dial(rel, status) {
+  const c = $("dial"), g = c.getContext("2d"), W = c.width, R = W / 2 - 14;
+  g.clearRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2);
+  g.strokeStyle = "#2f3944"; g.lineWidth = 2;
+  for (const r of [R, R * 0.5]) { g.beginPath(); g.arc(0, 0, r, 0, 2 * Math.PI); g.stroke(); }
+  g.fillStyle = "#97a2ac"; g.font = "22px system-ui"; g.textAlign = "center"; g.fillText("fwd", 0, -R + 26);
+  g.fillStyle = "#4ea1ff"; g.beginPath(); g.moveTo(0, -18); g.lineTo(13, 14); g.lineTo(0, 7); g.lineTo(-13, 14); g.closePath(); g.fill();
+  if (rel) {
+    const col = status === "SENT" ? "#ff9a4a" : status === "SHADOW" ? "#3fbf6f" : "#e3a33b";
+    const d = Math.hypot(rel.forward_m, rel.left_m), k = R / Math.max(2.0, d * 1.15);
+    const x = -rel.left_m * k, y = -rel.forward_m * k;
+    if (d > 0.05) { g.strokeStyle = col; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 0); g.lineTo(x, y); g.stroke();
+      const a = Math.atan2(y, x); g.fillStyle = col; g.beginPath(); g.moveTo(x, y);
+      g.lineTo(x - 22 * Math.cos(a - 0.45), y - 22 * Math.sin(a - 0.45)); g.lineTo(x - 22 * Math.cos(a + 0.45), y - 22 * Math.sin(a + 0.45)); g.fill(); }
+    if (Math.abs(rel.turn_deg) >= 3) { const t = -rel.turn_deg * Math.PI / 180; g.strokeStyle = "#c58cff"; g.lineWidth = 6; g.beginPath();
+      g.arc(0, 0, R * 0.78, -Math.PI / 2, -Math.PI / 2 + t, t < 0); g.stroke(); }
+  }
+  g.restore();
+}
+
+// ---------------------------------------------------------------- charts
+const SERIES = [["to goal (m)", "#e05ad8"], ["clearance (m)", "#3fbf6f"], ["setpoint ahead (m)", "#ff9a4a"], ["speed (m/s)", "#4ea1ff"]];
+const hist = []; let lastPose = null;
+$("legend").innerHTML = SERIES.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("");
+function sample(s) {
+  const L = s.link, m = s.mission, now = s.time;
+  let speed = null;
+  if (L.pose) { if (lastPose && now > lastPose.t) { const d = Math.hypot(L.pose.xyz[0] - lastPose.p[0], L.pose.xyz[1] - lastPose.p[1]);
+      speed = d / (now - lastPose.t); } lastPose = {t: now, p: L.pose.xyz}; }
+  hist.push([now, m && m.plan && m.plan.ok ? m.plan.length_m : null, s.safety ? s.safety.clearance_m : null,
+             s.action && s.action.relative ? s.action.relative.distance_m : null, speed]);
+  while (hist.length && now - hist[0][0] > 120) hist.shift();
+}
+function drawChart() {
+  const c = $("chart"), g = c.getContext("2d"); const W = c.width = c.clientWidth * devicePixelRatio, H = c.height = 190 * devicePixelRatio;
+  g.clearRect(0, 0, W, H); if (hist.length < 2) return;
+  const t1 = hist[hist.length - 1][0], t0 = t1 - 120; let ymax = 3;
+  for (const h of hist) for (let i = 1; i <= 4; i++) if (h[i] !== null && h[i] < 60) ymax = Math.max(ymax, h[i]);
+  ymax = Math.ceil(ymax * 1.1); const px = (t) => (t - t0) / 120 * (W - 40) + 34, py = (v) => H - 16 - v / ymax * (H - 28);
+  g.strokeStyle = "#26303a"; g.fillStyle = "#7d8892"; g.font = `${11 * devicePixelRatio}px system-ui`; g.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) { const v = ymax * k / 4, y = py(v); g.beginPath(); g.moveTo(34, y); g.lineTo(W, y); g.stroke(); g.fillText(v.toFixed(1), 2, y + 4); }
+  SERIES.forEach(([n, col], i) => { g.strokeStyle = col; g.lineWidth = 2 * devicePixelRatio; g.beginPath(); let pen = false;
+    for (const h of hist) { const v = h[i + 1]; if (v === null || v === undefined) { pen = false; continue; }
+      const x = px(h[0]), y = py(Math.min(v, ymax)); if (pen) g.lineTo(x, y); else g.moveTo(x, y); pen = true; } g.stroke(); });
+}
+
+// ---------------------------------------------------------------- status
+function render(s) {
+  const L = s.link, m = s.mission, p = s.perception, v = s.vlm, sys = s.system || {}, st = L.state || {}, a = s.action;
+  const b = $("banner");
+  const C = L.command;
+  b.className = L.mode; b.textContent = L.mode === "shadow" ? "SHADOW · nothing is sent to the drone" :
+    L.mode === "sitl" ? "SIMULATOR · commanding the simulated vehicle" :
+    (C && C.live_capable && !C.commanding ? "LIVE · commanding OFF · showing what would be sent" :
+     (s.commanded ? "LIVE · SENDING TO THE DRONE" : "LIVE · gate closed, not sending"));
+  if (C) {
+    const pv = C.preview, rr = C.rate_request, verb = s.commanded ? "sent" : "would send";
+    let txt = "";
+    if (pv && pv.interface === "velocity")
+      txt = `${verb}: velocity E ${n2(pv.v_enu[0])} N ${n2(pv.v_enu[1])} U ${n2(pv.v_enu[2])} m/s, yaw ${n2(pv.yaw_rate_deg_s, 0)}°/s`
+          + (pv.limits && pv.limits.xy !== undefined ? ` · speed cap ${n2(pv.limits.xy)} m/s (${n2(pv.limits.free_m, 1)} m clear, ${n2(pv.limits.coast_s, 1)} s coast)` : "");
+    else if (pv && pv.interface === "position")
+      txt = `${verb}: position ${pv.xyz.map(v => n2(v)).join(", ")}, yaw ${n2(pv.yaw_deg, 0)}°`;
+    else if (C.interface_note) txt = "no setpoint interface: " + C.interface_note;
+    if (C.interface) txt += ` · via ${C.interface_note}`;
+    if (rr && rr.hz) txt += ` · pose ${n2(L.pose_hz, 0)} Hz (asked for ${rr.hz} Hz${rr.error ? ": " + rr.error : ""})`;
+    $("livecmd").textContent = txt;
+    $("livebox").style.display = C.live_capable ? "block" : "none";
+    const t = $("livetoggle");
+    t.textContent = C.commanding ? "Commanding ON · press to stop sending" : "Commanding OFF · press to send to the drone";
+    t.className = C.commanding ? "danger" : "primary";
+  } else { $("livecmd").textContent = ""; $("livebox").style.display = "none"; }
+  pill("p-fc", L.kind === "none" ? "bench (no flight controller)" : `${L.kind}: ${st.connected ? "connected" : "NOT connected"} · ${st.mode || "?"} · ${st.armed ? "ARMED" : "disarmed"}`,
+       L.kind === "none" ? "" : (st.connected ? (st.armed ? "warn" : "ok") : "bad"));
+  pill("p-cam", `${s.camera.source} ${s.camera.fps} fps`, s.camera.state === "ready" ? "ok" : "bad");
+  const now = v && v.now;
+  pill("p-vlm", v ? (v.busy ? (now && now.tag === "console" ? `${v.model || "Molmo2"} · answering you…` : `${v.model || "Molmo2"} · ${now ? now.tag || now.kind : "busy"}…`) : `${v.model || "Molmo2"} idle`)
+       + (v.errors ? ` · ${v.errors} errors` : "") : "Molmo2 off", v ? (v.errors ? "warn" : (v.busy ? "busy" : "ok")) : "warn");
+  pill("p-det", p.detector && p.detector.hz ? `YOLO ${p.detector.hz} Hz · ${p.detector.ms} ms` : "YOLO off", p.detector && p.detector.hz ? "ok" : "warn");
+  const gps = st.gps, ns = st.navsat;
+  pill("p-gps", gps ? `GPS fix ${gps.fix_type} · ${gps.satellites} sats` : (ns ? `GPS status ${ns.status}` : "no GPS"),
+       gps ? (gps.fix_type >= 3 && gps.satellites >= 8 ? "ok" : "warn") : (ns ? (ns.status >= 0 ? "ok" : "warn") : ""));
+  const bat = st.battery; const pct = bat ? (bat.percentage !== undefined ? bat.percentage * 100 : bat.remaining) : null;
+  pill("p-bat", bat ? `battery ${n2(bat.voltage, 1)} V${pct !== null && pct !== undefined ? " · " + n2(pct, 0) + "%" : ""}` : "battery –", bat ? (pct !== null && pct < 40 ? "warn" : "ok") : "");
+  const temps = sys.temps_c ? Object.values(sys.temps_c) : []; const tmax = temps.length ? Math.max(...temps) : null;
+  pill("p-sys", `${sys.power_mode || "?"} · ${sys.mem_available_gib ?? "?"} GiB free${tmax !== null ? " · " + tmax.toFixed(0) + "°C" : ""}`, tmax !== null && tmax > 85 ? "bad" : "");
+  const dc = s.drone_console, li = s.lidar;
+  $("p-dc").hidden = !dc; if (dc) pill("p-dc", dc.pill, dc.pill_class);
+  $("p-lid").hidden = !li;
+  if (li) pill("p-lid", li.clouds ? `LiDAR ${li.hz} Hz · mount ${li.ground.status}` : "LiDAR: no clouds",
+               li.clouds && li.ground.status === "ok" ? "ok" : (li.ground.status === "fail" || !li.clouds ? "bad" : "warn"));
+
+  // action now
+  const stt = a ? a.status : "NONE";
+  $("act-status").className = "st-" + stt;
+  $("act-status").textContent = a ? ({SHADOW:"SHADOW · not sent", SENT:"SENT", BLOCKED:"LIVE · not sent", DISENGAGED:"DISENGAGED"}[a.status] || a.status) : (m ? m.state : "IDLE");
+  $("act-text").textContent = a ? (a.summary || a.text) : (m ? `${m.state}: no setpoint this tick` : "No mission running.");
+  $("act-sp").textContent = a && a.setpoint ? "setpoint " + spstr(a.setpoint) :
+    (m ? "" : (L.mode === "shadow" ? "In shadow mode every action is only computed and shown, never sent." : ""));
+  const r = a && a.relative;
+  $("n-fwd").textContent = r ? n2(r.forward_m, 1) : "–"; $("n-left").textContent = r ? n2(r.left_m, 1) : "–";
+  $("n-up").textContent = r ? n2(r.up_m, 1) : "–"; $("n-turn").textContent = r ? n2(r.turn_deg, 0) : "–";
+  dial(r, a && a.status);
+  // live but not sent (commanding OFF, not armed, not GUIDED, ...): the same "would the drone accept it" line as shadow
+  const pv = a && a.live_gate_preview;
+  const accept = pv ? (pv.ok ? "<b style='color:var(--ok)'>would accept</b> this" : "<b style='color:var(--warn)'>would not get</b> this: " + esc(pv.why)) : "";
+  $("gatebox").innerHTML = a ? (L.mode === "shadow" ? `If it were live, the drone ${accept}.`
+      : a.status === "SENT" ? "Sent to the autopilot."
+      : "Not sent: " + esc(a.gate) + (pv && pv.why !== a.gate ? `<br>With Commanding ON, the drone ${accept}.` : "")) +
+      (s.disengaged ? `<br><b>${esc(s.disengaged)}</b>: nothing more is sent until a new mission starts.` : "") : "";
+
+  // mission
+  const state = m ? m.state : "IDLE";
+  $("state").textContent = state;
+  const STATES = (m && STATES_BY_TYPE[m.spec.type]) || STATES_DEFAULT;
+  const idx = STATES.indexOf(state);
+  $("states").innerHTML = STATES.map((x, i) => `<span class="${idx < 0 ? "" : (i < idx ? "done" : (i === idx ? "cur" : ""))}">${x === "WAIT_APPROVAL" ? "APPROVE" : x}</span>`).join("")
+    + (state === "ABORTED" ? `<span class="abort">ABORTED</span>` : "");
+  let note = "Start a mission below, or ask Molmo2 for a route and fly it.";
+  if (m) { note = m.result ? (m.result.ok ? "Result: " : "Stopped: ") + (m.result.reason || (m.result.distance_to_target_m !== undefined ? `holding ${m.result.distance_to_target_m} m from the target` : JSON.stringify(m.result))) :
+      (m.goal ? `Goal ${fmt(m.goal.target_w)} (${m.goal.source}, confirmed ${m.goal.confirmed_age_s}s ago)` : `${m.spec.type} ${m.spec.target || ""}`);
+    if (m.far && m.far.hops) note += ` · far target: bearing ${m.far.bearing_deg}°, ${m.far.hops} advance(s)`; }
+  if (m && m.follow && !m.result) note = m.follow.person ? `Following person #${m.follow.person.track_id} (${m.follow.person.status}, seen ${m.follow.person.seen_s_ago}s ago)` : `Choosing the person: ${m.follow.select_note}`;
+  if (m && m.agent && !m.result) note = `"${m.agent.instruction}" · step ${m.agent.step} of ${m.agent.max_steps}`;
+  $("statenote").textContent = note;
+  $("approvebox").style.display = (m && m.state === "WAIT_APPROVAL") ? "block" : "none";
+  if (m && m.state === "WAIT_APPROVAL") $("approvebox").firstElementChild.innerHTML =
+    m.follow ? "<b>Is this the person to follow?</b> The yellow box on the camera." :
+    m.agent && m.agent.move ? `<b>The agent wants to fly ${m.agent.move.distance_m} m toward “${esc(m.agent.move.target)}”.</b> Check the path on the camera and the map.` :
+    "<b>Molmo2 found the target.</b> Check the green cross on the camera and the path on the map.";
+  // pilot card
+  const pl = m && m.pilot;
+  $("c-pilot").style.display = pl ? "" : "none";
+  if (pl) {
+    $("pilotstate").textContent = `round ${pl.round} of ${pl.max_rounds} · ${pl.time_left_s} s left · flown ${pl.path_m} m · model ${fmt(pl.stats.model_s_median)} s/round (median)` +
+      (pl.stats.refused ? ` · ${pl.stats.refused} refused` : "") + (pl.stats.retries ? ` · ${pl.stats.retries} retried` : "");
+    const rs = (pl.current ? [Object.assign({}, pl.current, {outcome: m.state === "THINK" ? "the model is thinking…" : (m.state + "…")})] : []).concat(pl.rounds.slice().reverse());
+    const key = JSON.stringify(rs.map(r => [r.round, r.outcome, r.thought]));
+    if (key !== $("pilot-body").dataset.key) {
+      $("pilot-body").dataset.key = key;
+      const have = new Set(pl.images);
+      $("pilot-body").innerHTML = rs.map(r => {
+        const img = (k) => have.has(r.round) ? `<img src="/api/pilot.jpg?round=${r.round}&img=${k}&k=${encodeURIComponent(r.outcome || "")}" style="width:32%;min-width:0;border:1px solid var(--line)" alt="round ${r.round} ${k}">` : "";
+        const pose = r.pose ? `x ${r.pose.x} m, y ${r.pose.y} m, z ${r.pose.z} m, yaw ${r.pose.yaw}°` : (r.done ? `done: ${r.why}` : "–");
+        const goal = r.move ? `world goal ${fmt(r.move.xyz)}, heading ${r.move.yaw_deg}° (${r.move.kind}${r.move.notes.length ? "; " + r.move.notes.join("; ") : ""})` : "";
+        return `<div style="border-top:1px solid var(--line);padding:6px 0"><b>Round ${r.round}</b> <span class="note">${r.model_s != null ? r.model_s + " s in the model" : ""}</span>
+          <div style="display:flex;gap:4px;margin:4px 0">${img("camera")}${img("map")}${img("pose")}</div>
+          <table class='kv'><tr><td>thought</td><td>${esc(r.thought || "")}</td></tr><tr><td>wrote</td><td class="mono">${esc(pose)}</td></tr>` +
+          (goal ? `<tr><td>flown as</td><td>${esc(goal)}</td></tr>` : "") + `<tr><td>outcome</td><td>${esc(r.outcome || "")}</td></tr></table></div>`; }).join("");
+    }
+  }
+  // agent / follow / spine card
+  const ag = m && m.agent, fo = m && m.follow, spn = s.spine, rows = [];
+  if (ag) {
+    rows.push(["instruction", ag.instruction], ["step", `${ag.step} of ${ag.max_steps} · turn ${ag.turns} of ${ag.max_turns} · refused moves ${ag.reselects} of ${ag.max_reselects} · flown ${ag.path_m} m in ${ag.moves} move(s)`]);
+    if (ag.thought) rows.push(["Molmo2 thinks", ag.thought]);
+    if (ag.move) rows.push(["move", `${ag.move.distance_m} m toward “${ag.move.target}” (view ${ag.move.view})` + (ag.move.shortened_m > 0.01 ? `, ${ag.move.shortened_m} m less than asked` : "")]);
+    for (const d of ag.done) rows.push(["done", d]);
+    for (const d of ag.this_step) rows.push(["this step", d]);
+    rows.push(["model", `${ag.stats.model_turns} turns · choose ${fmt(ag.stats.decide_ms_median)} ms · point ${fmt(ag.stats.point_ms_median)} ms · stop checks ${ag.stats.stop_checks} (${ag.stop_rejects} said no) · invalid replies ${ag.stats.invalid}`]);
+  }
+  if (fo) {
+    rows.push(["who", (m.spec.target || "the person you click") + " · " + fo.select_note]);
+    if (fo.person) rows.push(["person", `#${fo.person.track_id} ${fo.person.status} at ${fmt(fo.person.position)} ± ${fo.person.sigma_m} m`]);
+    if (fo.follower) rows.push(["follower", `${fo.follower.state}: ${fo.follower.reason}`]);
+    rows.push(["time", `moving ${fo.stats.moving_s} s · holding ${fo.stats.holding_s} s · searching ${fo.stats.search_s} s` + (fo.lost_s ? ` · LOST ${fo.lost_s} s` : "")]);
+  }
+  if (spn) {
+    rows.push(["pose", `${spn.pose_source || "none"} · ${spn.pose_healthy ? "healthy" : "NOT healthy" + (spn.pose_reasons && spn.pose_reasons.length ? ": " + spn.pose_reasons[0] : "")}` + (spn.resets ? ` · ${spn.resets} estimator reset(s)` : "")]);
+    rows.push(["LiDAR (Track Fly)", `${spn.cloud_hz} Hz world-frame scans · ground ${fmt(spn.ground_z)} m`]);
+    if (spn.lio) { const fl = spn.lio.fast_lio || {}, p = (spn.lio.pose || {}).position;
+      rows.push(["FAST-LIO2", (spn.lio.healthy ? "healthy" : "NOT healthy: " + (spn.lio.reasons || []).join("; ")) +
+        ` · ${fmt(fl.effective_points)} matched points · residual ${fl.residual_mean != null ? (100 * fl.residual_mean).toFixed(1) : "–"} cm · weakest direction ${fl.constraint_points != null ? fl.constraint_points.toFixed(0) : "–"} · ${fl.process_ms != null ? fl.process_ms.toFixed(0) : "–"} ms/scan` +
+        (spn.lio.mode === "primary" ? " · it is the vehicle pose" : " · beside the autopilot")]);
+      if (spn.lio.reference) rows.push(["LIO vs autopilot", JSON.stringify(spn.lio.reference).slice(0, 160)]); }
+    if (!fo) rows.push(["person tracker", spn.tracker_alive ? (spn.target ? `following #${spn.target.track_id} (${spn.target.status})` : "running, nobody selected") : "not running (Agentic Navigation starts Track Fly without YOLO: no people are measured, the gate's person keep-out has nothing to act on)"]);
+  }
+  $("c-agent").style.display = rows.length ? "" : "none";
+  $("agent-title").textContent = ag ? "Agent (Molmo2 calls tools)" : (fo ? "Following a person" : "Track Fly");
+  $("agent-body").innerHTML = "<table class='kv'>" + rows.map(([k, x]) => `<tr><td>${esc(k)}</td><td>${esc(fmt(x))}</td></tr>`).join("") + "</table>";
+
+  // preflight
+  const pf = s.preflight || []; const nfail = pf.filter(x => x.status === "fail").length, nwarn = pf.filter(x => x.status === "warn").length;
+  $("pfsum").textContent = nfail ? `${nfail} failing, ${nwarn} warnings` : (nwarn ? `${nwarn} warnings` : "all good");
+  $("preflight").innerHTML = pf.map(x => `<span class="dot d-${x.status}"></span><span>${esc(x.name)}</span><span>${esc(x.value)}</span>` +
+      (x.hint && x.status !== "ok" ? `<span class="hint">${esc(x.hint)}</span>` : "")).join("");
+
+  // action log: one row per phase, newest first
+  const acts = (s.actions || []).slice().reverse();
+  $("actlog").innerHTML = acts.length ? acts.map((e, i) => `<div class="${e.held ? "held" : ""}"><span class="tm">${tstr(e.t)}</span>
+      <span class="dur">${esc(dstr((e.t_end ?? e.t) - e.t))}</span><span class="badge st-${esc(e.status)}">${esc(e.status)}</span><span class="stt">${esc(e.state)}${i === 0 ? " · now" : ""}</span>
+      <span class="txt">${esc(i === 0 ? (e.summary || e.text) : (e.phase || e.summary || e.text))}</span>${e.setpoint ? `<span class="spt mono">→ ${esc(spstr(e.setpoint))}</span>` : ""}</div>`).join("")
+    : `<div class="note">Nothing yet: actions appear when a mission runs.</div>`;
+  if (m) $("events").innerHTML = m.events.slice().reverse().map(e => `<div><span class="tm">${tstr(e.t)}</span> ${esc(e.msg)}</div>`).join("");
+  $("fcmsg").innerHTML = (L.messages || []).slice().reverse().map(t => `<div>${esc(t)}</div>`).join("") || "<div class='note'>none</div>";
+
+  // ask molmo2
+  const A = s.ask;
+  if (A) {
+    const last = A.last;
+    if (selAsk === null || (last && last.id === selAsk)) renderAsk(last);
+    renderHistory();
+    $("askstate").textContent = v ? (v.waiting && v.waiting.tag === "console" ? "your question is next" : "") : "Molmo2 is off: moves and the map check still work";
+    if (last && mine.has(last.id) && !last.status.match(/^(pending|queued)$/)) {
+      mine.delete(last.id);
+      if ((last.points && last.points.length) || (last.plan && last.plan.ok)) setTab("vlm", last.id);
+    }
+  }
+  if (view === "vlm") caption();
+
+  const vv = s.vlm_view, sp = s.setpoint, sf = s.safety;
+  $("status").innerHTML = [
+    ["pose (ENU m, yaw)", L.pose ? `${fmt(L.pose.xyz)} | ${L.pose.yaw_deg}°` : null],
+    ["pose age / rate", L.kind === "none" ? "bench: fixed pose (no flight controller)" : (L.pose_age_s !== null ? `${L.pose_age_s} s · ${L.pose_hz} Hz` : null)],
+    ["mission setpoint", sp ? `${fmt(sp.xyz)} yaw ${sp.yaw_deg}° ${sp.mode}` : null],
+    ["safety filter", sf ? (sf.held ? "BRAKE: " + sf.reasons.join("; ") : (sf.reasons.length ? sf.reasons.join("; ") : "ok")) : null],
+    ["clearance", sf ? sf.clearance_m : null],
+    ["plan", m && m.plan ? `${m.plan.ok ? "ok" : m.plan.reason} · ${m.plan.length_m} m · ${m.plan.plan_ms} ms` : null],
+    ["rates", `perception ${p.perception.hz} Hz · map ${p.map.hz} Hz (${p.map_last_ms} ms) · control ${p.control.hz} Hz (${p.control.ms} ms)`],
+    ["tracker", p.tracker ? `${p.tracker.tracks} tracks, locked ${fmt(p.tracker.locked_id)}` : null],
+    [(v && v.model) || "Molmo2", v ? `${v.calls} calls (${v.errors} errors)` + (vv ? ` · last: ${vv.kind === "call" ? "your question" : (vv.target || vv.question || vv.kind)} ${vv.model_ms ? Math.round(vv.model_ms) + " ms" : ""}, ${vv.age_s}s ago` : "") : null],
+    ["setpoints", `sent ${L.counts.sent} · not sent ${L.counts.blocked}`],
+    ["run log", s.run_dir],
+  ].map(([k, x]) => `<tr><td>${esc(k)}</td><td>${esc(fmt(x))}</td></tr>`).join("");
+}
+let offline = 0, defaultsSet = false;
+async function refresh() {
+  try { const r = await fetch("/api/status"); if (!r.ok) throw new Error(r.status);
+    S = await r.json(); offline = 0;
+    if (!defaultsSet && S.defaults) { defaultsSet = true;          // the loaded config (indoor / outdoor profile)
+      $("alt").value = S.defaults.altitude_m; $("standoff").value = S.defaults.standoff_m;
+      $("approval").checked = S.defaults.require_approval; $("rth").checked = S.defaults.return_home; }
+    render(S); sample(S); drawChart();
+  } catch (e) { if (++offline > 2) { $("banner").className = "live"; $("banner").textContent = "CONSOLE OFFLINE (stack not reachable)"; } }
+  setTimeout(refresh, 500);
+}
+// images: next request only after the previous one finished (no pile-up on a slow link)
+let camTimer = null;
+function camUrl() { return view === "vlm" ? `/api/vlm.jpg?${viewAsk !== null ? "ask=" + viewAsk + "&" : ""}t=${Date.now()}` :
+  (view === "agent" ? `/api/agent.jpg?t=${Date.now()}` : `/api/frame.jpg?view=${view}&t=${Date.now()}`); }
+function kick() { clearTimeout(camTimer); $("cam").src = camUrl(); }
+$("cam").onload = () => { clearTimeout(camTimer); camTimer = setTimeout(() => { $("cam").src = camUrl(); }, view === "vlm" ? 700 : 200); };
+$("cam").onerror = () => { clearTimeout(camTimer); camTimer = setTimeout(() => { $("cam").src = camUrl(); }, 1000); };
+function loop(el, url, ms) {
+  const next = () => setTimeout(() => { el.src = url(); }, ms);
+  el.onload = next; el.onerror = () => setTimeout(() => { el.src = url(); }, 1000); el.src = url();
+}
+setTab(["color", "depth", "vlm", "agent"].includes(view) ? view : "color");
+// #ask=<id> opens that answer and the frame it was about (a link to share or bookmark)
+function fromHash() { const m = location.hash.match(/^#ask=(\d+)$/); if (m) selectAsk(+m[1]); }
+window.addEventListener("hashchange", fromHash); fromHash();
+loop($("map"), () => `/api/map.png?span=${span}&t=${Date.now()}`, 300);
+refresh();
+</script>
+</body>
+</html>

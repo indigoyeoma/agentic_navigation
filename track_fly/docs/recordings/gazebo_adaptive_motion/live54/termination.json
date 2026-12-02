@@ -1,0 +1,7 @@
+{
+  "requested_wall_duration_s": 200,
+  "recorded_wall_duration_s": 152.89996323600644,
+  "runner_exit": "simulation component exited: gazebo",
+  "completed_manifest_available": false,
+  "last_source_time_s": 151.0
+}

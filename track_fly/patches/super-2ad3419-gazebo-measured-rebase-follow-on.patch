@@ -1,0 +1,250 @@
+--- a/super_planner/include/fsm/fsm.h
++++ b/super_planner/include/fsm/fsm.h
+@@ -44,6 +44,8 @@
+         std::atomic<bool> stop{false};
+         std::atomic<bool> command_active_{false};
+         std::atomic<uint32_t> command_finished_generation_{0};
++        bool measured_rebase_start_valid_{false};
++        Vec3f measured_rebase_start_;
+ 
+ 
+         vector<string> log_time_str{
+--- /dev/null
++++ b/super_planner/include/fsm/track_fly_measured_rebase.hpp
+@@ -0,0 +1,34 @@
++#pragma once
++#include <cmath>
++#include <cstdint>
++namespace track_fly_rebase {
++inline bool deviationExceeds(double dx, double dy, double dz, double threshold) {
++    return std::isfinite(dx) && std::isfinite(dy) && std::isfinite(dz) &&
++           std::isfinite(threshold) && threshold > 0. &&
++           std::sqrt(dx*dx + dy*dy + dz*dz) > threshold;
++}
++// Recovery never renews on repeated data; no wall-clock or simulator truth.
++// Two time bases are involved: `now_ns`/`trigger_ns` are the node clock, while
++// odometry and stop stamps are source stamps that lag it by the mapping
++// latency. Stop evidence is therefore compared with the stamp of the odometry
++// sample that revealed the deviation (`trigger_odom_ns`), never with the node
++// clock: a vehicle already stopped at the trigger produces its next stopped
++// sample with a source stamp earlier than `trigger_ns`, and requiring
++// `stopped_since_ns >= trigger_ns` then waits forever.
++struct State {
++    bool pending{false};
++    uint64_t trigger_ns{0};
++    uint64_t trigger_odom_ns{0};
++    void trigger(uint64_t now_ns, uint64_t odom_ns) {
++        pending = true; trigger_ns = now_ns; trigger_odom_ns = odom_ns;
++    }
++    bool ready(uint64_t now_ns, uint64_t goal_ns, uint64_t odom_ns, double speed,
++               uint64_t stopped_since_ns) const {
++        return pending && now_ns >= trigger_ns && now_ns-trigger_ns >= 350000000ULL &&
++            goal_ns > trigger_ns && goal_ns <= now_ns && odom_ns <= now_ns &&
++            now_ns-odom_ns <= 200000000ULL && std::isfinite(speed) && speed <= .05 &&
++            stopped_since_ns > trigger_odom_ns && stopped_since_ns <= odom_ns &&
++            odom_ns-stopped_since_ns >= 100000000ULL;
++    }
++};
++}
+--- a/super_planner/include/super_core/super_planner.h
++++ b/super_planner/include/super_core/super_planner.h
+@@ -127,6 +127,16 @@
+             cmd_traj_info_.unlock();
+         }
+ 
++        bool committedPositionAt(double source_time, Vec3f &position) {
++            cmd_traj_info_.lock();
++            if (cmd_traj_info_.empty()) { cmd_traj_info_.unlock(); return false; }
++            const double t = source_time - cmd_traj_info_.getStartWallTime();
++            if (!std::isfinite(t) || t < 0.) { cmd_traj_info_.unlock(); return false; }
++            position = cmd_traj_info_.posTraj().getPos(std::min(t, cmd_traj_info_.getTotalDuration()));
++            cmd_traj_info_.unlock();
++            return position.allFinite();
++        }
++
+         bool goalValid() const {
+             return gi_.goal_valid;
+         }
+@@ -184,7 +194,8 @@
+         /* Tow type of replan strategy */
+         RET_CODE PlanFromRest(const Vec3f &goal_p,
+                               const double &goal_yaw,
+-                              const bool &new_goal, uint64_t goal_token = 0);
++                              const bool &new_goal, uint64_t goal_token = 0,
++                              const Vec3f *measured_start = nullptr);
+ 
+         RET_CODE
+         ReplanOnce(const Vec3f &goal_p,
+--- a/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
++++ b/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
+@@ -1,3 +1,4 @@
++#include <fsm/track_fly_measured_rebase.hpp>
+ /**
+ * This file is part of SUPER
+ *
+@@ -68,6 +69,46 @@
+         nav_msgs::msg::Path path;
+ 
+         vector<mars_quadrotor_msgs::msg::PositionCommand> cmd_logs_;
++
++        // All recovery state and its odometry callback share exec_cbk_group_.
++        bool measured_rebase_enabled_{false}, measured_odom_valid_{false};
++        double measured_rebase_threshold_{.75}, measured_speed_{0.};
++        uint64_t measured_odom_stamp_ns_{0}, measured_stop_start_ns_{0};
++        Vec3f measured_position_;
++        track_fly_rebase::State measured_rebase_;
++        rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr measured_odom_sub_;
++        std::mutex cmd_publish_mutex_;
++
++        void measuredOdomCallback(const nav_msgs::msg::Odometry::ConstSharedPtr msg) {
++            const auto &h = msg->header;
++            const auto &p = msg->pose.pose.position;
++            const auto &q = msg->pose.pose.orientation;
++            const auto &v = msg->twist.twist.linear;
++            const auto now = nh_->get_clock()->now().nanoseconds();
++            if (h.stamp.sec < 0 || h.stamp.nanosec >= 1000000000u) {
++                measured_odom_valid_ = false; measured_stop_start_ns_ = 0; return;
++            }
++            const uint64_t stamp = uint64_t(h.stamp.sec)*1000000000ULL + h.stamp.nanosec;
++            const double qnorm = q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w;
++            const double speed = std::sqrt(v.x*v.x+v.y*v.y+v.z*v.z);
++            if (h.frame_id != "world" || msg->child_frame_id != "lidar" || stamp == 0 || now <= 0 ||
++                stamp > uint64_t(now) || uint64_t(now)-stamp > 200000000ULL ||
++                !std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z) ||
++                !std::isfinite(qnorm) || std::abs(qnorm-1.) > .002 || !std::isfinite(speed) ||
++                stamp < measured_odom_stamp_ns_) {
++                measured_odom_valid_ = false; measured_stop_start_ns_ = 0; return;
++            }
++            if (stamp == measured_odom_stamp_ns_) return;
++            if (measured_odom_stamp_ns_ && stamp-measured_odom_stamp_ns_ > 200000000ULL)
++                measured_stop_start_ns_ = 0;
++            measured_odom_stamp_ns_ = stamp;
++            measured_position_ = Vec3f(p.x, p.y, p.z);
++            measured_speed_ = speed;
++            if (speed <= .05) {
++                if (measured_stop_start_ns_ == 0) measured_stop_start_ns_ = stamp;
++            } else measured_stop_start_ns_ = 0;
++            measured_odom_valid_ = true;
++        }
+ 
+         void resetVisualizedPath() override {
+             path.poses.clear();
+@@ -418,6 +459,20 @@
+             // Serialize goal input and optimization. Command publication uses
+             // its own group, locked curve snapshots and atomic completion only.
+             exec_cbk_group_ = nh_->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
++            measured_rebase_enabled_ = nh_->declare_parameter<bool>("track_fly_measured_rebase_enabled", false);
++            measured_rebase_threshold_ = nh_->declare_parameter<double>("track_fly_measured_rebase_threshold_m", .75);
++            if (!std::isfinite(measured_rebase_threshold_) || measured_rebase_threshold_ < .3 ||
++                    measured_rebase_threshold_ > 1.5)
++                throw std::runtime_error("invalid measured rebase deviation threshold");
++            if (measured_rebase_enabled_) {
++                if (!nh_->get_parameter("use_sim_time").as_bool())
++                    throw std::runtime_error("measured rebase requires simulation time");
++                rclcpp::SubscriptionOptions so;
++                so.callback_group = exec_cbk_group_;
++                measured_odom_sub_ = nh_->create_subscription<nav_msgs::msg::Odometry>(
++                    "/track_fly/gazebo_super/odom", rclcpp::SensorDataQoS(),
++                    std::bind(&FsmRos2::measuredOdomCallback, this, std::placeholders::_1), so);
++            }
+             int cmd_cnt = 0;
+ 
+             if (cfg_.click_goal_en) {
+@@ -482,6 +537,7 @@
+         }
+ 
+         void pubCmdTimerCallback() {
++            std::lock_guard<std::mutex> publication_guard(cmd_publish_mutex_);
+             if (stop || !command_active_.load()) return;
+             // Optimization does not hold the committed curve lock. Publish
+             // its most recent immutable command while the next plan computes.
+@@ -501,7 +557,39 @@
+         }
+ 
+         void mainFsmTimerCallback() {
++            if (!measured_rebase_enabled_) { callMainFsmOnce(); return; }
++            const auto now_signed = nh_->get_clock()->now().nanoseconds();
++            if (now_signed <= 0) return;
++            const uint64_t now = uint64_t(now_signed);
++            const bool fresh = measured_odom_valid_ && measured_odom_stamp_ns_ <= now &&
++                               now-measured_odom_stamp_ns_ <= 200000000ULL;
++            if (!measured_rebase_.pending && machine_state_ == FOLLOW_TRAJ && fresh) {
++                Vec3f reference;
++                if (planner_ptr_->committedPositionAt(double(measured_odom_stamp_ns_)*1e-9, reference) &&
++                        track_fly_rebase::deviationExceeds(reference.x()-measured_position_.x(),
++                            reference.y()-measured_position_.y(), reference.z()-measured_position_.z(),
++                            measured_rebase_threshold_)) {
++                    std::lock_guard<std::mutex> publication_guard(cmd_publish_mutex_);
++                    measured_rebase_.trigger(now, measured_odom_stamp_ns_);
++                    measured_stop_start_ns_ = 0;
++                    gi_.new_goal = false;
++                    measured_rebase_start_valid_ = false;
++                    command_finished_generation_.store(0);
++                    ChangeState("measured reference deviation", WAIT_GOAL);
++                    RCLCPP_WARN(nh_->get_logger(), "Measured deviation %.3f m: stopping old curve and awaiting new goal and measured stop", (reference-measured_position_).norm());
++                    return;
++                }
++            }
++            if (measured_rebase_.pending) {
++                if (!fresh || !gi_.new_goal ||
++                        !measured_rebase_.ready(now, gi_.token, measured_odom_stamp_ns_, measured_speed_,
++                                                measured_stop_start_ns_)) return;
++                measured_rebase_start_ = measured_position_;
++                measured_rebase_start_valid_ = true;
++            }
+             callMainFsmOnce();
++            if (measured_rebase_.pending && machine_state_ == FOLLOW_TRAJ && !measured_rebase_start_valid_)
++                measured_rebase_.pending = false;
+         }
+ 
+     };
+--- a/super_planner/src/super_core/fsm.cpp
++++ b/super_planner/src/super_core/fsm.cpp
+@@ -142,7 +142,8 @@
+                     finish_plan = true;
+                     return;
+                 }
+-                int retcode = planner_ptr_->PlanFromRest(gi_.goal_p, gi_.goal_yaw, gi_.new_goal, gi_.token);
++                int retcode = planner_ptr_->PlanFromRest(gi_.goal_p, gi_.goal_yaw, gi_.new_goal, gi_.token,
++                    measured_rebase_start_valid_ ? &measured_rebase_start_ : nullptr);
+                 if (!planner_ptr_->goalValid()) {
+                     cout << YELLOW << " -- [Fsm] Goal is invalid, skip this goal." << RESET << endl;
+                     ChangeState("MainFsmCallback", WAIT_GOAL);
+@@ -150,6 +151,7 @@
+                 }
+                 if (retcode == SUCCESS || retcode == FINISH) {
+                     gi_.new_goal = false;
++                    measured_rebase_start_valid_ = false;
+                     plan_from_rest_ = true;
+                     finish_plan = false;
+                     if (retcode == FINISH) {
+--- a/super_planner/src/super_core/super_planner.cpp
++++ b/super_planner/src/super_core/super_planner.cpp
+@@ -92,7 +92,7 @@
+     RET_CODE
+     SuperPlanner::PlanFromRest(const Vec3f &goal_p,
+                                const double &goal_yaw,
+-                               const bool &new_goal, uint64_t goal_token) {
++                               const bool &new_goal, uint64_t goal_token, const Vec3f *measured_start) {
+         std::lock_guard<std::mutex> guard(replan_lock_);
+         latest_replan.reset();
+         latest_replan.setGoal(goal_p, goal_yaw, robot_state_);
+@@ -121,7 +121,17 @@
+ 
+         /// 1) First, shift the start_point to free space.
+         Vec3f local_star_pt;
+-        if (!map_ptr_->getNearestCellNot(GridType::OCCUPIED, robot_state_.p, local_star_pt, 3.0)) {
++        if (measured_start) {
++            if (!measured_start->allFinite() ||
++                map_ptr_->getGridType(*measured_start) != GridType::KNOWN_FREE ||
++                map_ptr_->isOccupiedInflate(*measured_start)) {
++                ros_ptr_->warn(" -- [SUPER] measured rebase start is not observed free");
++                return FAILED;
++            }
++            local_star_pt = *measured_start;
++            robot_state_.p = *measured_start;
++            robot_state_.v.setZero();
++        } else if (!map_ptr_->getNearestCellNot(GridType::OCCUPIED, robot_state_.p, local_star_pt, 3.0)) {
+             ros_ptr_->error(
+                     " -- [SUPER] in [PlanFromRest] Local start point is deeply occupied, which should not happened.");
+             latest_replan.setRetCode(SUPER_RET_CODE::SUPER_NO_START_POINT);

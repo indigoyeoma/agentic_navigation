@@ -1,0 +1,139 @@
+{
+  "run": "h18_follow, 2026-11-05, Jetson AGX Orin (50 W), Gazebo Harmonic in a container, all Track Fly nodes native (ROS 2 Humble)",
+  "configuration": "scripts/run_gazebo_jetson.sh --duration 150 --physics-step-ms 5 (TensorRT FP16 detector, RGB-only flat-ground ranging, spacious course, human 0.702 m/s, drone cap 1.2 m/s, 5 m stand-off)",
+  "summary": {
+    "wall_duration_s": 150.0874735700054,
+    "ros_domain_id": "100",
+    "source": "actual Gazebo bridged rendered images and running ROS detector/person-observation/tracker",
+    "measurements_topic": "/track_fly/gazebo_mono/measurements",
+    "target_status_counts": {
+      "unselected": 3,
+      "acquiring": 1,
+      "tracking": 1430,
+      "predicted": 37,
+      "lost": 3
+    },
+    "image_count": 2209,
+    "detection_batches": 2209,
+    "measurement_batches": 2209,
+    "overview_frames": 1473,
+    "video_fps": {
+      "camera": 15.0,
+      "overview": 10.0
+    },
+    "vehicle_displacement_m": 12.523818151441457,
+    "nonzero_velocity_commands": 2768,
+    "super_command_samples": 14167,
+    "actor_pose_samples": 2946,
+    "observed_map_frames": 0,
+    "selection": {
+      "schema": "track_fly.selection.v1",
+      "stamp_ns": 8000000000,
+      "index": 0
+    },
+    "snapshot": "perception.jpg",
+    "limitations": [
+      "simulation ground-truth camera pose",
+      "single rendered actor",
+      "actor pose sampled from renderer; renderer latency unknown",
+      "ideal Gazebo velocity actuator; no flight validation"
+    ]
+  },
+  "tracker_timeline": [
+    {
+      "t_s": 7.8,
+      "status": "unselected"
+    },
+    {
+      "t_s": 8.1,
+      "status": "acquiring"
+    },
+    {
+      "t_s": 8.2,
+      "status": "tracking"
+    },
+    {
+      "t_s": 28.8,
+      "status": "predicted"
+    },
+    {
+      "t_s": 29.0,
+      "status": "tracking"
+    },
+    {
+      "t_s": 31.6,
+      "status": "predicted"
+    },
+    {
+      "t_s": 31.8,
+      "status": "tracking"
+    },
+    {
+      "t_s": 88.6,
+      "status": "predicted"
+    },
+    {
+      "t_s": 90.5,
+      "status": "lost"
+    },
+    {
+      "t_s": 90.8,
+      "status": "tracking"
+    },
+    {
+      "t_s": 108.6,
+      "status": "predicted"
+    },
+    {
+      "t_s": 108.8,
+      "status": "tracking"
+    },
+    {
+      "t_s": 120.2,
+      "status": "predicted"
+    },
+    {
+      "t_s": 121.41,
+      "status": "tracking"
+    }
+  ],
+  "person_path_m": 50.73,
+  "rig_path_m": 66.22,
+  "planning_ms": {
+    "median": 30.4,
+    "p90": 112.4,
+    "max": 292.7
+  },
+  "mapping_ms": {
+    "median": 42.6,
+    "p90": 58.5,
+    "max": 112.5
+  },
+  "controller_reasons": {
+    "bounded Gazebo-only sample": 171,
+    "holding translation; facing the selected person": 28,
+    "waiting for a fresh SUPER-acknowledged goal": 10,
+    "goal missing or stale; holding for recovery": 3,
+    "waiting for simulation clock": 2,
+    "SUPER sample unavailable; holding for recovery": 2,
+    "holding for new goal, committed curve and measured stop": 2,
+    "waiting for first target": 1,
+    "waiting for matching SUPER trajectory generation": 1,
+    "selected-person yaw search awaiting measured stop": 1,
+    "bounded selected-person yaw search; holding translation": 1
+  },
+  "shadow_follower_states": {
+    "NO_TARGET": 5,
+    "HOLD": 182,
+    "FOLLOW": 491,
+    "AT_VIEWPOINT": 58
+  },
+  "shadow_commands_sent_to_autopilot": [
+    false
+  ],
+  "notes": [
+    "Simulator truth (actor pose) is used only for this evaluation, never by the follower.",
+    "The same configuration lost the person at 51.8 s in the next run (h19), which started with a load average of 19 from another job on the machine; results depend on CPU availability.",
+    "Ideal velocity-controlled rig and ground-truth odometry: not a flight test."
+  ]
+}

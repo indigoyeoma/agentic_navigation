@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "track-fly"
+version = "0.1.0"
+description = "Building blocks for calibrated person following and obstacle avoidance"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.22,<3"]
+
+[project.optional-dependencies]
+test = ["pytest>=7,<9"]
+
+[tool.setuptools.packages.find]
+where = ["src/track_fly"]
+
+[tool.pytest.ini_options]
+# tests/ holds the repository-level checks of the scripts (including which may speak MAVLink).
+testpaths = ["src/track_fly/test", "tests"]
+pythonpath = ["src/track_fly", "."]

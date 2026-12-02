@@ -1,0 +1,88 @@
+--- a/super_planner/include/traj_opt/track_fly_visibility_snapshot.hpp
++++ b/super_planner/include/traj_opt/track_fly_visibility_snapshot.hpp
+@@ -8,8 +8,11 @@
+ // target xyz, velocity xyz, world-from-lidar camera offset xyz, obstacle count,
+ // truncated flag, then count xyz triples. No payload field authorizes motion.
+ inline bool decodeSnapshot(const std::vector<double>& d, int64_t now_ns,
+-                           Snapshot& result, bool& truncated) {
++                           Snapshot& result, bool& truncated,
++                           double max_target_speed_m_s = .5) {
+     result = Snapshot{}; truncated = false;
++    if (!std::isfinite(max_target_speed_m_s) || max_target_speed_m_s <= 0. ||
++        max_target_speed_m_s > 1.5) return false;
+     if (d.size() < 16 || d.size() > 16+128*3 || d[0] != 1. || now_ns <= 0) return false;
+     for (double x : d) if (!std::isfinite(x)) return false;
+     auto stamp = [](double sec, double ns, int64_t& out) {
+@@ -33,7 +36,7 @@
+         result.camera_offset_world[i]=d[11+i];
+         speed_sq += d[8+i]*d[8+i]; offset_sq += d[11+i]*d[11+i];
+     }
+-    if (speed_sq > .25 || offset_sq > .25) { result=Snapshot{}; return false; }
++    if (speed_sq > max_target_speed_m_s * max_target_speed_m_s || offset_sq > .25) { result=Snapshot{}; return false; }
+     result.obstacles.reserve(count);
+     for (std::size_t i=0;i<count;++i) {
+         Vec3 p{d[16+3*i],d[17+3*i],d[18+3*i]};
+--- a/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
++++ b/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
+@@ -31,6 +31,7 @@
+ #include "fsm/fsm.h"
+ 
+ #include <rclcpp/rclcpp.hpp>
++#include <rcl_interfaces/msg/parameter_descriptor.hpp>
+ #include <ros_interface/ros2/ros2_interface.hpp>
+ #include "geometry_msgs/msg/pose_stamped.hpp"
+ #include "nav_msgs/msg/path.hpp"
+@@ -55,6 +56,7 @@
+         rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr goal_sub_;
+         rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr visibility_sub_;
+         int64_t last_visibility_target_ns_{0}, last_visibility_map_ns_{0};
++        double visibility_max_target_speed_m_s_{.5};
+ 
+         rclcpp::TimerBase::SharedPtr execution_timer_, replan_timer_, cmd_timer_;
+         rclcpp::CallbackGroup::SharedPtr exec_cbk_group_, replan_cbk_group_, cmd_cbk_group_, goal_cbk_group_;
+@@ -293,7 +295,8 @@
+             bool truncated = false;
+             const auto now_ns = nh_->get_clock()->now().nanoseconds();
+             if (msg->layout.data_offset != 0 || !msg->layout.dim.empty() ||
+-                !track_fly_visibility::decodeSnapshot(msg->data, now_ns, snapshot, truncated)) {
++                !track_fly_visibility::decodeSnapshot(msg->data, now_ns, snapshot, truncated,
++                                                      visibility_max_target_speed_m_s_)) {
+                 planner_ptr_->setVisibilitySnapshot(track_fly_visibility::Snapshot{});
+                 RCLCPP_WARN_THROTTLE(nh_->get_logger(), *nh_->get_clock(), 2000,
+                                      "Visibility snapshot rejected; soft objective disabled");
+@@ -353,6 +356,14 @@
+             // 初始化Planner
+             ros_ptr_ = std::make_shared<ros_interface::Ros2Interface>(nh_);
+             planner_ptr_ = std::make_shared<SuperPlanner>(cfg_path, ros_ptr_, map_ptr_);
++            rcl_interfaces::msg::ParameterDescriptor speed_descriptor;
++            speed_descriptor.read_only = true;
++            speed_descriptor.description = "Simulation visibility snapshot target speed bound in m/s";
++            visibility_max_target_speed_m_s_ = nh_->declare_parameter<double>(
++                "track_fly_visibility_max_target_speed_m_s", .5, speed_descriptor);
++            if (!std::isfinite(visibility_max_target_speed_m_s_) ||
++                visibility_max_target_speed_m_s_ <= 0. || visibility_max_target_speed_m_s_ > 1.5)
++                throw std::runtime_error("track_fly visibility target speed bound must be finite and in (0, 1.5]");
+             const bool visibility_enabled = nh_->declare_parameter<bool>("track_fly_visibility_enabled", false);
+             if (visibility_enabled) {
+                 planner_ptr_->setVisibilityRequired(true);
+@@ -361,7 +372,8 @@
+                 visibility_sub_ = nh_->create_subscription<std_msgs::msg::Float64MultiArray>(
+                     "/planning_cmd/visibility_snapshot", qos,
+                     std::bind(&FsmRos2::visibilityCallback, this, std::placeholders::_1));
+-                RCLCPP_WARN(nh_->get_logger(), "Gazebo-only soft visibility objective enabled");
++                RCLCPP_WARN(nh_->get_logger(), "Gazebo-only soft visibility objective enabled; target speed bound %.3f m/s",
++                            visibility_max_target_speed_m_s_);
+             }
+ 
+             cmd_pub_ = nh_->create_publisher<mars_quadrotor_msgs::msg::PositionCommand>(cfg_.cmd_topic, qos);
+--- a/super_planner/src/traj_opt/exp_traj_optimizer_s4.cpp
++++ b/super_planner/src/traj_opt/exp_traj_optimizer_s4.cpp
+@@ -800,7 +800,7 @@
+                 std::abs(snapshot.camera_offset_world[i]) > 2.) throw std::invalid_argument("invalid visibility snapshot");
+             speed_sq += snapshot.velocity[i] * snapshot.velocity[i];
+         }
+-        if (!snapshot.registered_world || speed_sq > 9. ||
++        if (!snapshot.registered_world || speed_sq > 2.25 ||
+             !std::isfinite(snapshot.map_stamp_s) || snapshot.map_stamp_s <= 0. ||
+             !std::isfinite(snapshot.target_stamp_s) || snapshot.target_stamp_s <= 0. ||
+             !std::isfinite(snapshot.trajectory_start_s) || snapshot.trajectory_start_s < snapshot.target_stamp_s ||

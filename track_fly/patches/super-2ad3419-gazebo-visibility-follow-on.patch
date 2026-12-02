@@ -1,0 +1,483 @@
+--- a/super_planner/include/traj_opt/exp_traj_optimizer_s4.h
++++ b/super_planner/include/traj_opt/exp_traj_optimizer_s4.h
+@@ -29,6 +29,8 @@
+ 
+ #include <traj_opt/config.hpp>
+ #include <traj_opt/minco.h>
++#include <traj_opt/track_fly_visibility_cost.hpp>
++#include <mutex>
+ 
+ 
+ #include <data_structure/base/polytope.h>
+@@ -53,11 +55,14 @@
+ 
+     class ExpTrajOpt {
+         traj_opt::Config cfg_;
++        std::mutex visibility_mutex_;
++        track_fly_visibility::Snapshot visibility_pending_;
+         std::ofstream failed_traj_log;
+         std::ofstream penalty_log;
+         ros_interface::RosInterface::Ptr ros_ptr_;
+ 
+         struct OptimizationVariables {
++            track_fly_visibility::Snapshot visibility;
+             double rho;
+             int iter_num{0};
+             int pos_constraint_type;
+@@ -325,6 +330,10 @@
+ 
+         ExpTrajOpt(const traj_opt::Config &cfg, const ros_interface::RosInterface::Ptr & ros_ptr);
+ 
++        // Optional experimental input. Must come from validated same-frame,
++        // timestamped target/map evidence; never from simulation truth.
++        void setVisibilitySnapshot(const track_fly_visibility::Snapshot &snapshot);
++
+         ~ExpTrajOpt();
+ 
+         bool optimize(const StatePVAJ &headPVAJ, const StatePVAJ &tailPVAJ,
+--- a/super_planner/src/traj_opt/exp_traj_optimizer_s4.cpp
++++ b/super_planner/src/traj_opt/exp_traj_optimizer_s4.cpp
+@@ -22,6 +22,7 @@
+ */
+ 
+ #include <traj_opt/exp_traj_optimizer_s4.h>
++#include <traj_opt/track_fly_visibility_quadrature.hpp>
+ #include <utils/optimization/lbfgs.h>
+ #include <ros_interface/ros_interface.hpp>
+ 
+@@ -317,6 +318,8 @@
+                           magnitudeBounds, penaltyWeights,
+                           quadrotor_flatness,
+                           cost, partialGradByTimes, partialGradByCoeffs, obj.penalty_log);
++    track_fly_visibility::addQuadrature(times, obj.minco.getCoeffs(), obj.visibility,
++                           cost, partialGradByTimes, partialGradByCoeffs);
+ 
+     /* 5) Propagate the gradient from CT to PT */
+     Mat3Df gradByPoints;
+@@ -509,6 +512,15 @@
+ }
+ 
+ bool ExpTrajOpt::setupProblemAndCheck() {
++    {
++        std::lock_guard<std::mutex> lock(visibility_mutex_);
++        opt_vars.visibility = visibility_pending_;
++    }
++    // One SFC normally means a single polynomial with no free internal
++    // spatial waypoint. Reuse that exact corridor twice so the soft view
++    // objective can influence path shape without enlarging free space.
++    if (opt_vars.visibility.enabled && opt_vars.hPolytopes.size() == 1)
++        opt_vars.hPolytopes.push_back(opt_vars.hPolytopes.front());
+     // init internal variables size;
+     opt_vars.piece_num = static_cast<int>(opt_vars.hPolytopes.size());
+     opt_vars.times.resize(opt_vars.piece_num);
+@@ -612,6 +624,17 @@
+ }
+ 
+ double ExpTrajOpt::optimize(Trajectory &traj, const double &relCostTol) {
++    const double now = ros_ptr_->getSimTime();
++    if (opt_vars.visibility.enabled &&
++        (!std::isfinite(now) || now < opt_vars.visibility.target_stamp_s ||
++         now - opt_vars.visibility.target_stamp_s > .5 ||
++         now < opt_vars.visibility.map_stamp_s || now - opt_vars.visibility.map_stamp_s > .5 ||
++         opt_vars.visibility.trajectory_start_s < now - .5 ||
++         opt_vars.visibility.trajectory_start_s > now + 1.)) {
++        ros_ptr_->warn(" -- [SUPER] visibility snapshot expired before optimizer; refusing fallback");
++        return INFINITY;
++    }
++
+     /* 1) allocate vector for optimization varibles */
+     VecDf x(opt_vars.temporalDim + opt_vars.spatialDim);
+     /*    creat map for the opt_var vector */
+@@ -757,6 +780,31 @@
+ //        cout << "Init times: " << times_init.transpose() << endl;
+     }
+     return minCostFunctional + ret;
++}
++
++void ExpTrajOpt::setVisibilitySnapshot(const track_fly_visibility::Snapshot &snapshot) {
++    if (snapshot.enabled) {
++        double speed_sq = 0.;
++        for (int i = 0; i < 3; ++i) {
++            if (!std::isfinite(snapshot.target[i]) || !std::isfinite(snapshot.velocity[i]) ||
++                !std::isfinite(snapshot.camera_offset_world[i]) ||
++                std::abs(snapshot.camera_offset_world[i]) > 2.) throw std::invalid_argument("invalid visibility snapshot");
++            speed_sq += snapshot.velocity[i] * snapshot.velocity[i];
++        }
++        if (!snapshot.registered_world || speed_sq > 9. ||
++            !std::isfinite(snapshot.map_stamp_s) || snapshot.map_stamp_s <= 0. ||
++            !std::isfinite(snapshot.target_stamp_s) || snapshot.target_stamp_s <= 0. ||
++            !std::isfinite(snapshot.trajectory_start_s) || snapshot.trajectory_start_s < snapshot.target_stamp_s ||
++            !std::isfinite(snapshot.prediction_horizon_s) || snapshot.prediction_horizon_s <= 0. ||
++            snapshot.prediction_horizon_s > 1.25 || snapshot.obstacles.size() > 128 ||
++            !std::isfinite(snapshot.sigma) || snapshot.sigma < .05 || snapshot.sigma > 2. ||
++            !std::isfinite(snapshot.weight) || snapshot.weight < 0. || snapshot.weight > 1000.)
++            throw std::invalid_argument("invalid visibility snapshot bounds");
++        for (const auto &p : snapshot.obstacles) for (double v : p)
++            if (!std::isfinite(v)) throw std::invalid_argument("invalid visibility obstacle");
++    }
++    std::lock_guard<std::mutex> lock(visibility_mutex_);
++    visibility_pending_ = snapshot;
+ }
+ 
+ ExpTrajOpt::ExpTrajOpt(const traj_opt::Config &cfg, const ros_interface::RosInterface::Ptr &ros_ptr) :
+--- a/super_planner/include/super_core/super_planner.h
++++ b/super_planner/include/super_core/super_planner.h
+@@ -36,6 +36,7 @@
+ 
+ 
+ #include "traj_opt/exp_traj_optimizer_s4.h"
++#include "traj_opt/track_fly_visibility_snapshot_store.hpp"
+ #include "traj_opt/backup_traj_optimizer_s4.h"
+ #include "path_search/astar.h"
+ #include "rog_map/rog_map.h"
+@@ -65,6 +66,8 @@
+         ros_interface::RosInterface::Ptr ros_ptr_;
+         Vec3f shifted_sfc_start_pt_;
+ 
++        track_fly_visibility::SnapshotStore visibility_snapshot_store_;
++        bool visibility_required_{false};
+         traj_opt::ExpTrajOpt::Ptr exp_traj_opt_;
+         traj_opt::BackupTrajOpt::Ptr back_traj_opt_;
+         traj_opt::YawTrajOpt::Ptr yaw_traj_opt_;
+@@ -121,6 +124,13 @@
+ 
+         typedef std::shared_ptr<SuperPlanner> Ptr;
+ 
++        // ROS input is only a soft optimization hint, not a clearance check.
++        void setVisibilitySnapshot(const track_fly_visibility::Snapshot &snapshot) {
++            visibility_snapshot_store_.set(snapshot);
++        }
++        void setVisibilityRequired(bool required) { visibility_required_ = required; }
++
++
+         void getOneHeartbeatTime(double &start_WT_pos, bool &traj_finish, uint32_t *generation = nullptr);
+ 
+         Trajectory getCommittedPositionTrajectory();
+--- a/super_planner/src/super_core/super_planner.cpp
++++ b/super_planner/src/super_core/super_planner.cpp
+@@ -401,6 +401,18 @@
+ 
+ 
+     RET_CODE SuperPlanner::generateExpTraj(ExpTraj &last_exp_traj_info, ExpTraj &out_exp_traj_info) {
++        double replan_process_start_WT;
++        auto visibility = visibility_snapshot_store_.capture(
++            [this] { return ros_ptr_->getSimTime(); }, replan_process_start_WT);
++        auto visibilityFresh = [&visibility](double now) {
++            return visibility.enabled && visibility.registered_world && std::isfinite(now) &&
++                now >= visibility.target_stamp_s && now-visibility.target_stamp_s <= .5 &&
++                now >= visibility.map_stamp_s && now-visibility.map_stamp_s <= .5;
++        };
++        if (visibility_required_ && !visibilityFresh(replan_process_start_WT)) {
++            ros_ptr_->warn(" -- [SUPER] required visibility snapshot unavailable or stale at planning start");
++            return FAILED;
++        }
+         /* 1) Log the exp traj frontend time*/
+         TimeConsuming t_exp_frontend("t_exp_frontend", false);
+ 
+@@ -423,7 +435,6 @@
+         Trajectory guide_pos_traj, guide_yaw_traj, last_exp_traj;
+ 
+         // record the wall time (WT) and the trajectory time (TT) at the start of the replan.
+-        const double replan_process_start_WT = ros_ptr_->getSimTime();
+         double replan_process_start_TT, replan_state_TT;
+ 
+         /* 2) Check last exp traj */
+@@ -761,6 +772,18 @@
+         Trajectory out_traj;
+         TimeConsuming t_exp_opt("t_exp_opt", false);
+         auto original_sfc = sfc;
++        // Freeze the most recent validated belief/map input for this entire
++        // optimization. The new MINCO segment starts after the preserved
++        // prefix on replans, not at goal-message or publication time.
++        if (visibility_required_ && !visibilityFresh(ros_ptr_->getSimTime())) {
++            ros_ptr_->warn(" -- [SUPER] required visibility snapshot expired during frontend planning");
++            return FAILED;
++        }
++        visibility.trajectory_start_s = replan_process_start_WT +
++            (last_exp_traj_info.empty() ? 0. : cfg_.replan_forward_dt);
++        if (visibility.enabled && visibility.target_stamp_s > visibility.trajectory_start_s)
++            visibility.enabled = false;
++        exp_traj_opt_->setVisibilitySnapshot(visibility);
+         temp_ret = exp_traj_opt_->optimize(pos_init_state,
+                                            pos_fina_state,
+                                            guide_path,
+--- a/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
++++ b/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
+@@ -36,6 +36,9 @@
+ #include "nav_msgs/msg/path.hpp"
+ #include "std_msgs/msg/u_int64_multi_array.hpp"
+ #include "nav_msgs/msg/odometry.hpp"
++#include "std_msgs/msg/float64_multi_array.hpp"
++#include <traj_opt/track_fly_visibility_snapshot.hpp>
++#include <stdexcept>
+ #include "mars_quadrotor_msgs/msg/position_command.hpp"
+ #include "mars_quadrotor_msgs/msg/polynomial_trajectory.hpp"
+ 
+@@ -50,6 +53,8 @@
+         rclcpp::Publisher<std_msgs::msg::UInt64MultiArray>::SharedPtr commit_pub_;
+         uint64_t last_goal_stamp_ns_{0};
+         rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr goal_sub_;
++        rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr visibility_sub_;
++        int64_t last_visibility_target_ns_{0}, last_visibility_map_ns_{0};
+ 
+         rclcpp::TimerBase::SharedPtr execution_timer_, replan_timer_, cmd_timer_;
+         rclcpp::CallbackGroup::SharedPtr exec_cbk_group_, replan_cbk_group_, cmd_cbk_group_, goal_cbk_group_;
+@@ -283,6 +288,39 @@
+             return true;
+         }
+ 
++        void visibilityCallback(const std_msgs::msg::Float64MultiArray::SharedPtr msg) {
++            track_fly_visibility::Snapshot snapshot;
++            bool truncated = false;
++            const auto now_ns = nh_->get_clock()->now().nanoseconds();
++            if (msg->layout.data_offset != 0 || !msg->layout.dim.empty() ||
++                !track_fly_visibility::decodeSnapshot(msg->data, now_ns, snapshot, truncated)) {
++                planner_ptr_->setVisibilitySnapshot(track_fly_visibility::Snapshot{});
++                RCLCPP_WARN_THROTTLE(nh_->get_logger(), *nh_->get_clock(), 2000,
++                                     "Visibility snapshot rejected; soft objective disabled");
++                return;
++            }
++            const int64_t target_ns = static_cast<int64_t>(msg->data[1])*1000000000LL +
++                                      static_cast<int64_t>(msg->data[2]);
++            const int64_t map_ns = static_cast<int64_t>(msg->data[3])*1000000000LL +
++                                   static_cast<int64_t>(msg->data[4]);
++            if (target_ns < last_visibility_target_ns_ || map_ns < last_visibility_map_ns_) {
++                planner_ptr_->setVisibilitySnapshot(track_fly_visibility::Snapshot{});
++                RCLCPP_WARN_THROTTLE(nh_->get_logger(), *nh_->get_clock(), 2000,
++                                     "Out-of-order visibility snapshot rejected");
++                return;
++            }
++            last_visibility_target_ns_ = target_ns;
++            last_visibility_map_ns_ = map_ns;
++            planner_ptr_->setVisibilitySnapshot(snapshot);
++            if (snapshot.terminal_points_omitted)
++                RCLCPP_WARN_THROTTLE(nh_->get_logger(), *nh_->get_clock(), 2000,
++                                     "Visibility soft cost omitted %zu points near target; they may include obstacles",
++                                     snapshot.terminal_points_omitted);
++            if (truncated)
++                RCLCPP_WARN_THROTTLE(nh_->get_logger(), *nh_->get_clock(), 2000,
++                                     "Visibility obstacle snapshot truncated; cost is incomplete");
++        }
++
+         void goalCallback(const geometry_msgs::msg::PoseStamped::SharedPtr msg) {
+             // Every FSM callback shares one mutually exclusive callback group.
+             // Thus this input and token cannot change during optimize/commit.
+@@ -315,6 +353,17 @@
+             // 初始化Planner
+             ros_ptr_ = std::make_shared<ros_interface::Ros2Interface>(nh_);
+             planner_ptr_ = std::make_shared<SuperPlanner>(cfg_path, ros_ptr_, map_ptr_);
++            const bool visibility_enabled = nh_->declare_parameter<bool>("track_fly_visibility_enabled", false);
++            if (visibility_enabled) {
++                planner_ptr_->setVisibilityRequired(true);
++                if (!nh_->get_parameter("use_sim_time").as_bool())
++                    throw std::runtime_error("track_fly visibility objective requires simulation time");
++                visibility_sub_ = nh_->create_subscription<std_msgs::msg::Float64MultiArray>(
++                    "/planning_cmd/visibility_snapshot", qos,
++                    std::bind(&FsmRos2::visibilityCallback, this, std::placeholders::_1));
++                RCLCPP_WARN(nh_->get_logger(), "Gazebo-only soft visibility objective enabled");
++            }
++
+             cmd_pub_ = nh_->create_publisher<mars_quadrotor_msgs::msg::PositionCommand>(cfg_.cmd_topic, qos);
+             mpc_cmd_pub_ = nh_->create_publisher<mars_quadrotor_msgs::msg::PolynomialTrajectory>(cfg_.mpc_cmd_topic,
+                                                                                                  qos);
+--- /dev/null
++++ b/super_planner/include/traj_opt/track_fly_visibility_cost.hpp
+@@ -0,0 +1,67 @@
++#pragma once
++// Bounded smooth sampled line-of-sight surrogate. No collision, visibility,
++// camera FOV or physical-flight certification is implied by a finite cost.
++#include <array>
++#include <cmath>
++#include <cstddef>
++#include <vector>
++
++namespace track_fly_visibility {
++using Vec3 = std::array<double, 3>;
++struct Result { double cost; Vec3 position_gradient; double time_gradient; };
++struct Snapshot {
++    bool enabled{false};
++    bool registered_world{false};
++    Vec3 target{}, velocity{}, camera_offset_world{};
++    std::vector<Vec3> obstacles;
++    std::size_t terminal_points_omitted{0};
++    double target_stamp_s{0.}, map_stamp_s{0.}, trajectory_start_s{0.};
++    double sigma{.3}, weight{0.}, prediction_horizon_s{1.25};
++};
++
++// All points share one explicitly registered frame. Target q(t) is supplied
++// at the beginning of this one optimization, with time relative to that
++// snapshot. Obstacles are *observed* map points, never Gazebo ground truth.
++// The surrogate is planar: z is not used for obstruction scoring because the
++// current source is a single 2-D lidar slice. Eight equally spaced ray nodes
++// exclude the final 20% around the person.
++// Up to 128 obstacles: at most 1024 Gaussian evaluations per quadrature node.
++// Fixed nodes make this differentiable, but may miss intervening occluders.
++inline Result evaluate(const Vec3& position, const Vec3& target_at_origin,
++                       const Vec3& target_velocity, double target_elapsed,
++                       const std::vector<Vec3>& obstacles, double sigma,
++                       double weight) {
++    Result out{0., {0., 0., 0.}, 0.};
++    if (obstacles.size() > 128 || !std::isfinite(target_elapsed) ||
++        !std::isfinite(sigma) || sigma < .05 || sigma > 2. ||
++        !std::isfinite(weight) || weight < 0. || weight > 1000.)
++        return {NAN, {NAN, NAN, NAN}, NAN};
++    Vec3 target{};
++    for (std::size_t i = 0; i < 3; ++i) {
++        if (!std::isfinite(position[i]) || !std::isfinite(target_at_origin[i]) ||
++            !std::isfinite(target_velocity[i])) return {NAN, {NAN, NAN, NAN}, NAN};
++        target[i] = target_at_origin[i] + target_velocity[i] * target_elapsed;
++    }
++    const double inv_var = 1. / (sigma*sigma);
++    for (const auto& obstacle : obstacles) {
++        for (double x : obstacle) if (!std::isfinite(x)) return {NAN, {NAN, NAN, NAN}, NAN};
++        for (int j = 1; j <= 8; ++j) {
++            const double f = .1*j;
++            Vec3 residual{};
++            double squared = 0.;
++            for (int k = 0; k < 2; ++k) {
++                residual[k] = (1.-f)*position[k] + f*target[k] - obstacle[k];
++                squared += residual[k]*residual[k];
++            }
++            const double cost = (weight/8.)*std::exp(-.5*squared*inv_var);
++            out.cost += cost;
++            for (int k = 0; k < 2; ++k) {
++                const double g = -cost*inv_var*residual[k];
++                out.position_gradient[k] += (1.-f)*g;
++                out.time_gradient += f*g*target_velocity[k];
++            }
++        }
++    }
++    return out;
++}
++}  // namespace track_fly_visibility
+--- /dev/null
++++ b/super_planner/include/traj_opt/track_fly_visibility_quadrature.hpp
+@@ -0,0 +1,46 @@
++#pragma once
++#include <traj_opt/track_fly_visibility_cost.hpp>
++#include <Eigen/Core>
++
++namespace track_fly_visibility {
++// Adds the smooth objective and exact coefficient and duration partials.
++// `coefficients` stores ascending powers and 8 rows per position piece.
++inline void addQuadrature(const Eigen::VectorXd &T,
++                          const Eigen::Matrix<double, Eigen::Dynamic, 3> &coefficients,
++                          const Snapshot &snapshot, double &cost,
++                          Eigen::VectorXd &gradT,
++                          Eigen::Matrix<double, Eigen::Dynamic, 3> &gradC) {
++    if (!snapshot.enabled) return;
++    const int steps = 8;
++    double previous = snapshot.trajectory_start_s - snapshot.target_stamp_s;
++    for (int i = 0; i < T.size(); ++i) {
++        const Eigen::Matrix<double, 8, 3> c = coefficients.block<8, 3>(i * 8, 0);
++        for (int j = 0; j <= steps; ++j) {
++            const double alpha = double(j) / steps, local = alpha * T(i);
++            Eigen::Matrix<double,8,1> beta0, beta1;
++            beta0 << 1., local, pow(local,2), pow(local,3), pow(local,4), pow(local,5), pow(local,6), pow(local,7);
++            beta1 << 0., 1., 2*local, 3*pow(local,2), 4*pow(local,3), 5*pow(local,4), 6*pow(local,5), 7*pow(local,6);
++            const Eigen::Vector3d pos = c.transpose() * beta0;
++            const Eigen::Vector3d vel = c.transpose() * beta1;
++            const double raw_time = previous + local;
++            const double fraction = std::tanh(raw_time / snapshot.prediction_horizon_s);
++            const double predicted_time = snapshot.prediction_horizon_s * fraction;
++            const Vec3 camera{pos.x()+snapshot.camera_offset_world[0],
++                              pos.y()+snapshot.camera_offset_world[1],
++                              pos.z()+snapshot.camera_offset_world[2]};
++            const auto r = evaluate(camera, snapshot.target, snapshot.velocity,
++                                    predicted_time, snapshot.obstacles,
++                                    snapshot.sigma, snapshot.weight);
++            const Eigen::Vector3d gp(r.position_gradient[0], r.position_gradient[1], r.position_gradient[2]);
++            const double gt = r.time_gradient * (1.-fraction*fraction);
++            const double node = (j == 0 || j == steps) ? .5 : 1.;
++            const double step = T(i) / steps;
++            cost += node * step * r.cost;
++            gradC.block<8,3>(i*8,0) += beta0 * gp.transpose() * node * step;
++            gradT(i) += node * (r.cost / steps + step * alpha * (gp.dot(vel) + gt));
++            for (int k = 0; k < i; ++k) gradT(k) += node * step * gt;
++        }
++        previous += T(i);
++    }
++}
++}  // namespace track_fly_visibility
+--- /dev/null
++++ b/super_planner/include/traj_opt/track_fly_visibility_snapshot.hpp
+@@ -0,0 +1,54 @@
++#pragma once
++#include <traj_opt/track_fly_visibility_cost.hpp>
++#include <cstdint>
++#include <limits>
++
++namespace track_fly_visibility {
++// Wire format v1, simulation only: version, target sec/nsec, map sec/nsec,
++// target xyz, velocity xyz, world-from-lidar camera offset xyz, obstacle count,
++// truncated flag, then count xyz triples. No payload field authorizes motion.
++inline bool decodeSnapshot(const std::vector<double>& d, int64_t now_ns,
++                           Snapshot& result, bool& truncated) {
++    result = Snapshot{}; truncated = false;
++    if (d.size() < 16 || d.size() > 16+128*3 || d[0] != 1. || now_ns <= 0) return false;
++    for (double x : d) if (!std::isfinite(x)) return false;
++    auto stamp = [](double sec, double ns, int64_t& out) {
++        if (sec < 0 || sec > 2147483647. || std::floor(sec) != sec ||
++            ns < 0 || ns >= 1e9 || std::floor(ns) != ns) return false;
++        out = static_cast<int64_t>(sec)*1000000000LL+static_cast<int64_t>(ns);
++        return out > 0;
++    };
++    int64_t target_ns, map_ns;
++    if (!stamp(d[1],d[2],target_ns) || !stamp(d[3],d[4],map_ns) ||
++        target_ns > now_ns || now_ns-target_ns > 500000000LL ||
++        map_ns > now_ns || now_ns-map_ns > 500000000LL ||
++        d[14] < 0 || d[14] > 128 || std::floor(d[14]) != d[14] ||
++        (d[15] != 0. && d[15] != 1.)) return false;
++    auto count=static_cast<std::size_t>(d[14]);
++    if (d.size() != 16+3*count) return false;
++    double speed_sq=0., offset_sq=0.;
++    for (int i=0;i<3;++i) {
++        if (std::abs(d[5+i]) > 10000.) return false;
++        result.target[i]=d[5+i]; result.velocity[i]=d[8+i];
++        result.camera_offset_world[i]=d[11+i];
++        speed_sq += d[8+i]*d[8+i]; offset_sq += d[11+i]*d[11+i];
++    }
++    if (speed_sq > .25 || offset_sq > .25) { result=Snapshot{}; return false; }
++    result.obstacles.reserve(count);
++    for (std::size_t i=0;i<count;++i) {
++        Vec3 p{d[16+3*i],d[17+3*i],d[18+3*i]};
++        for (double v : p) if (std::abs(v) > 10000.) { result=Snapshot{}; return false; }
++        // This is a soft-cost-only target-surface assumption, not segmentation:
++        // real obstacles close to the selected belief may also be omitted.
++        const double dx=p[0]-result.target[0], dy=p[1]-result.target[1];
++        if (dx*dx+dy*dy <= .4*.4) { ++result.terminal_points_omitted; continue; }
++        result.obstacles.push_back(p);
++    }
++    result.target_stamp_s = d[1]+d[2]*1e-9;
++    result.map_stamp_s = d[3]+d[4]*1e-9;
++    result.registered_world = true; result.enabled = true;
++    result.sigma=.3; result.weight=1.; result.prediction_horizon_s=1.25;
++    truncated = d[15] == 1.;
++    return true;
++}
++} // namespace track_fly_visibility
+--- /dev/null
++++ b/super_planner/include/traj_opt/track_fly_visibility_snapshot_store.hpp
+@@ -0,0 +1,22 @@
++#pragma once
++#include <traj_opt/track_fly_visibility_cost.hpp>
++#include <mutex>
++namespace track_fly_visibility {
++// Store only an immutable planning snapshot. Clock sampling while locked makes
++// a callback published later unable to replace the snapshot of this plan.
++class SnapshotStore {
++    std::mutex mutex_;
++    Snapshot snapshot_;
++public:
++    void set(const Snapshot& value) {
++        std::lock_guard<std::mutex> lock(mutex_);
++        snapshot_ = value;
++    }
++    template<class Clock> Snapshot capture(Clock clock, double& start_s) {
++        std::lock_guard<std::mutex> lock(mutex_);
++        Snapshot copy = snapshot_;
++        start_s = clock();
++        return copy;
++    }
++};
++}

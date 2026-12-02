@@ -1,0 +1,52 @@
+{
+  "domain": "166",
+  "topic_prefix": "/track_fly_probe_p2669177",
+  "point_count": 5986,
+  "early_exit": null,
+  "commands": 341,
+  "invalid_commands": 0,
+  "first_samples": [
+    {
+      "frame": "world",
+      "position": [
+        0.05000004470186037,
+        0.05,
+        1.55
+      ],
+      "velocity": [
+        1.783255972991155e-05,
+        0.0,
+        0.0
+      ],
+      "flag": 1
+    },
+    {
+      "frame": "world",
+      "position": [
+        0.050000706277767544,
+        0.05,
+        1.55
+      ],
+      "velocity": [
+        0.00014019357453790262,
+        0.0,
+        0.0
+      ],
+      "flag": 1
+    },
+    {
+      "frame": "world",
+      "position": [
+        0.05000352408980535,
+        0.05,
+        1.55
+      ],
+      "velocity": [
+        0.0004642747274547498,
+        0.0,
+        0.0
+      ],
+      "flag": 1
+    }
+  ]
+}

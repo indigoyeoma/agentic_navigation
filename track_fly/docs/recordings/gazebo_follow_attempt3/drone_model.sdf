@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="track_fly_drone">
+    <!-- Direct body-frame velocity control with gravity disabled. This is a
+         simulation-only rig, not PX4 or a multirotor dynamics model. -->
+    <link name="base_link">
+      <gravity>false</gravity>
+      <inertial>
+        <mass>1.5</mass>
+        <inertia><ixx>0.03</ixx><iyy>0.03</iyy><izz>0.05</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <!-- Fixed conservative footprint for the body, arms and rotor discs.
+           This is a simulation collision proxy, not rotor dynamics. -->
+      <collision name="swept_envelope">
+        <geometry><cylinder><radius>0.55</radius><length>0.16</length></cylinder></geometry>
+      </collision>
+      <visual name="body_visual">
+        <!-- Visual bit 0x02 is excluded only from this rig's 0x01 LiDAR. -->
+        <visibility_flags>0x02</visibility_flags>
+        <geometry><box><size>0.42 0.32 0.14</size></box></geometry>
+        <material><ambient>0.12 0.15 0.2 1</ambient><diffuse>0.12 0.15 0.2 1</diffuse></material>
+      </visual>
+      <visual name="arm_diagonal_a">
+        <visibility_flags>0x02</visibility_flags>
+        <pose>0 0 0 0 0 0.785398163397</pose>
+        <geometry><box><size>0.8 0.035 0.035</size></box></geometry>
+        <material><ambient>0.15 0.15 0.15 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse></material>
+      </visual>
+      <visual name="arm_diagonal_b">
+        <visibility_flags>0x02</visibility_flags>
+        <pose>0 0 0 0 0 -0.785398163397</pose>
+        <geometry><box><size>0.8 0.035 0.035</size></box></geometry>
+        <material><ambient>0.15 0.15 0.15 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse></material>
+      </visual>
+      <visual name="rotor_0"><visibility_flags>0x02</visibility_flags><pose>0.28 0.28 0.03 0 0 0</pose><geometry><cylinder><radius>0.11</radius><length>0.015</length></cylinder></geometry><material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual>
+      <visual name="rotor_1"><visibility_flags>0x02</visibility_flags><pose>0.28 -0.28 0.03 0 0 0</pose><geometry><cylinder><radius>0.11</radius><length>0.015</length></cylinder></geometry><material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual>
+      <visual name="rotor_2"><visibility_flags>0x02</visibility_flags><pose>-0.28 0.28 0.03 0 0 0</pose><geometry><cylinder><radius>0.11</radius><length>0.015</length></cylinder></geometry><material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual>
+      <visual name="rotor_3"><visibility_flags>0x02</visibility_flags><pose>-0.28 -0.28 0.03 0 0 0</pose><geometry><cylinder><radius>0.11</radius><length>0.015</length></cylinder></geometry><material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual>
+      <sensor name="rgbd" type="rgbd_camera">
+        <pose>0.22 0 0 0 0 0</pose>
+        <always_on>true</always_on><update_rate>15</update_rate><topic>/track_fly/rgbd</topic>
+        <camera name="rgbd">
+          <horizontal_fov>1.211</horizontal_fov>
+          <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+          <clip><near>0.2</near><far>12.0</far></clip>
+          <optical_frame_id>camera_color_optical_frame</optical_frame_id>
+        </camera>
+      </sensor>
+      <!-- Approximate multi-layer spinning lidar, not the MID-360 scan pattern. -->
+      <sensor name="lidar" type="gpu_lidar">
+        <pose>0 0 0.1 0 0 0</pose>
+        <always_on>true</always_on><update_rate>10</update_rate><topic>/track_fly/lidar</topic>
+        <lidar>
+          <!-- Default world/actor visual flags include bit 0x01. -->
+          <visibility_mask>0x01</visibility_mask>
+          <scan>
+            <horizontal><samples>360</samples><resolution>1</resolution><min_angle>-3.141592653589793</min_angle><max_angle>3.141592653589793</max_angle></horizontal>
+            <vertical><samples>9</samples><resolution>1</resolution><min_angle>-0.35</min_angle><max_angle>0.35</max_angle></vertical>
+          </scan>
+          <range><min>0.15</min><max>20.0</max><resolution>0.01</resolution></range>
+        </lidar>
+      </sensor>
+    </link>
+    <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">
+      <topic>/track_fly/drone/cmd_vel</topic>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_topic>/track_fly/ground_truth/odometry</odom_topic>
+      <odom_frame>track_fly_world</odom_frame><robot_base_frame>base_link</robot_base_frame>
+      <dimensions>3</dimensions><odom_publish_frequency>20</odom_publish_frequency>
+    </plugin>
+  </model>
+</sdf>

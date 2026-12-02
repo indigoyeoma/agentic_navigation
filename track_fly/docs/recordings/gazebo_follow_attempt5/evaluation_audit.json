@@ -1,0 +1,23 @@
+{
+  "drone_samples": 1174,
+  "actor_samples": 1174,
+  "paired_samples": 1174,
+  "unpaired_drone_samples": 0,
+  "drone_max_gap_ns": 50000000,
+  "actor_max_gap_ns": 50000000,
+  "max_pair_skew_ns": 4000000,
+  "drone_radius_m": 0.55,
+  "minimum_sampled_horizontal_pillar_clearance_m": 1.3822466650119525,
+  "closest_pillar": "pillar_3_p2",
+  "closest_pillar_stamp_ns": 16700000000,
+  "minimum_sampled_horizontal_actor_root_distance_m": 3.2563658180438675,
+  "minimum_sampled_3d_actor_root_distance_m": 3.3024810828496314,
+  "limitations": [
+    "Discrete recorded samples only; no continuous clearance claim.",
+    "Pillar metric is horizontal and subtracts an assumed drone radius.",
+    "Actor root is renderer-sampled with unknown lag and is not a human body surface."
+  ],
+  "world_sha256": "f9c08acb606de14323b84628da2633bfbe62bfafce6fbac3c1cf86f65bb99a99",
+  "drone_model_sha256": "08f35ab664a1efb2c1f91f926786668602417f472e383abeb7a2c5e4dc050302",
+  "radius_source": "drone model swept_envelope"
+}

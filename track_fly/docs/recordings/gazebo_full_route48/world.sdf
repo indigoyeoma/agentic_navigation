@@ -1,0 +1,205 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <world name="track_fly_world">
+    <physics name="1ms" type="ignored"><max_step_size>0.001</max_step_size><real_time_factor>1</real_time_factor></physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics" />
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands" />
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster" />
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
+    <scene><ambient>0.65 0.65 0.65 1</ambient><background>0.72 0.78 0.85 1</background><shadows>true</shadows></scene>
+    <light name="sun" type="directional">
+      <pose>0 0 10 0 0 0</pose><cast_shadows>true</cast_shadows>
+      <diffuse>0.9 0.9 0.9 1</diffuse><specular>0.2 0.2 0.2 1</specular>
+      <attenuation><range>1000</range><constant>0.9</constant><linear>0.01</linear><quadratic>0.001</quadratic></attenuation>
+      <direction>-0.4 0.2 -1</direction>
+    </light>
+    <model name="ground">
+      <static>true</static>
+      <link name="ground_link">
+        <collision name="ground_collision"><geometry><plane><normal>0 0 1</normal><size>50 36</size></plane></geometry></collision>
+        <visual name="ground_visual"><geometry><plane><normal>0 0 1</normal><size>50 36</size></plane></geometry>
+          <material><ambient>0.35 0.4 0.3 1</ambient><diffuse>0.35 0.4 0.3 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    
+    <model name="pillar_course">
+      <static>true</static>
+      <link name="pillar_0_0"><pose>1.093 -9.215 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_0_1"><pose>0.899 -5.069 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_0_2"><pose>1.270 0.152 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_0_3"><pose>1.248 5.307 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_0_4"><pose>1.408 9.461 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_1_0"><pose>6.253 -8.871 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_1_1"><pose>6.305 -5.448 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_1_2"><pose>6.201 -0.266 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_1_3"><pose>6.139 5.497 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_1_4"><pose>5.604 9.627 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_2_0"><pose>10.380 -8.706 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_2_1"><pose>11.107 -5.627 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_2_2"><pose>10.568 -0.050 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_2_3"><pose>11.010 5.544 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_2_4"><pose>10.720 9.360 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_3_0"><pose>15.821 -9.179 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_3_1"><pose>15.140 -5.251 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_3_2"><pose>15.447 -0.002 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_3_3"><pose>15.824 5.715 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_3_4"><pose>15.690 9.024 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_4_0"><pose>21.081 -8.647 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_4_1"><pose>21.124 -5.390 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_4_2"><pose>21.135 -0.258 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_4_3"><pose>21.205 5.627 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pillar_4_4"><pose>20.615 9.408 2.5 0 0 0</pose>
+        <collision name="collision"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.22</radius><length>5.0</length></cylinder></geometry>
+          <material><ambient>0.43 0.39 0.33 1</ambient><diffuse>0.43 0.39 0.33 1</diffuse></material>
+        </visual>
+      </link>
+      </model>
+    
+    <model name="overview_camera">
+      <static>true</static><pose>10 -25 18 0 0.624 1.57079632679</pose>
+      <link name="link">
+        <sensor name="overview" type="camera">
+          <always_on>true</always_on><update_rate>10</update_rate>
+          <topic>/track_fly/overview/image</topic>
+          <camera><horizontal_fov>1.4</horizontal_fov>
+            <image><width>960</width><height>540</height><format>R8G8B8</format></image>
+            <clip><near>0.2</near><far>60</far></clip>
+          </camera>
+        </sensor>
+      </link>
+    </model>
+    <include><uri>model://track_fly_drone</uri><name>track_fly_drone</name><pose>4.6 3.6 1.5 0 0 0</pose></include>
+    
+    <actor name="person">
+      <skin><filename>model://track_fly_person/meshes/walk.dae</filename><scale>1.0</scale></skin>
+      <animation name="walk"><filename>model://track_fly_person/meshes/walk.dae</filename><interpolate_x>true</interpolate_x></animation>
+      <script><loop>true</loop><delay_start>0</delay_start><auto_start>true</auto_start>
+        
+        <trajectory id="0" type="walk" tension="1">
+          <waypoint><time>0.0</time><pose>7.0 3.6 1 0 0 0.00000000000</pose></waypoint><waypoint><time>4.0</time><pose>7.0 3.6 1 0 0 0.00000000000</pose></waypoint><waypoint><time>24.5128205128</time><pose>16.6 3.6 1 0 0 0.00000000000</pose></waypoint><waypoint><time>26.5128205128</time><pose>16.6 3.6 1 0 0 -1.57079632679</pose></waypoint><waypoint><time>41.8974358974</time><pose>16.6 -3.6 1 0 0 -1.57079632679</pose></waypoint><waypoint><time>43.8974358974</time><pose>16.6 -3.6 1 0 0 -3.14159265359</pose></waypoint><waypoint><time>69.5384615384</time><pose>4.6 -3.6 1 0 0 -3.14159265359</pose></waypoint><waypoint><time>71.5384615384</time><pose>4.6 -3.6 1 0 0 -4.71238898038</pose></waypoint><waypoint><time>81.7948717948</time><pose>4.6 1.2 1 0 0 -4.71238898038</pose></waypoint><waypoint><time>83.7948717948</time><pose>4.6 1.2 1 0 0 -6.28318530718</pose></waypoint><waypoint><time>104.3076923076</time><pose>14.2 1.2 1 0 0 -6.28318530718</pose></waypoint><waypoint><time>106.3076923076</time><pose>14.2 1.2 1 0 0 -7.85398163397</pose></waypoint><waypoint><time>111.4358974358</time><pose>14.2 -1.2 1 0 0 -7.85398163397</pose></waypoint><waypoint><time>113.4358974358</time><pose>14.2 -1.2 1 0 0 -9.42477796077</pose></waypoint><waypoint><time>123.6923076922</time><pose>9.4 -1.2 1 0 0 -9.42477796077</pose></waypoint><waypoint><time>125.6923076922</time><pose>9.4 -1.2 1 0 0 -10.99557428756</pose></waypoint><waypoint><time>128.2564102563</time><pose>9.4 0 1 0 0 -10.99557428756</pose></waypoint><waypoint><time>3728.2564102563</time><pose>9.4 0 1 0 0 -10.99557428756</pose></waypoint></trajectory>
+      </script>
+    </actor>
+  <plugin filename="libtrack_fly_actor_truth.so" name="track_fly::ActorTruth" /></world>
+</sdf>

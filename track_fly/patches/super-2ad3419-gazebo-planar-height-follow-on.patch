@@ -1,0 +1,572 @@
+--- /dev/null
++++ b/super_planner/include/super_core/track_fly_planar_height.hpp
+@@ -0,0 +1,110 @@
++#pragma once
++// Simulation-only bounds for SUPER's LiDAR-origin trajectory. No projection or
++// alteration of the checked polynomial is performed.
++#include <algorithm>
++#include <cmath>
++#include <vector>
++#include <sstream>
++#include <iomanip>
++#include <limits>
++#include <data_structure/base/trajectory.h>
++#include <data_structure/base/polytope.h>
++#include <utils/geometry/geometry_utils.h>
++
++namespace track_fly_planar {
++inline double choose(int n, int k) {
++    double result = 1.;
++    for (int i = 1; i <= k; ++i) result *= double(n-i+1)/i;
++    return result;
++}
++inline bool certify(const std::vector<double>& b, double lo, double hi, int depth) {
++    auto mm = std::minmax_element(b.begin(), b.end());
++    if (*mm.first >= lo && *mm.second <= hi) return true;
++    if (b.front() < lo || b.front() > hi || b.back() < lo || b.back() > hi || depth == 0) return false;
++    const size_t n = b.size();
++    std::vector<double> work = b, left(n), right(n);
++    left[0] = b.front(); right[n-1] = b.back();
++    for (size_t j=1; j<n; ++j) {
++        for (size_t i=0; i<n-j; ++i) work[i] = (work[i]+work[i+1])*0.5;
++        left[j] = work[0]; right[n-j-1] = work[n-j-1];
++    }
++    return certify(left, lo, hi, depth-1) && certify(right, lo, hi, depth-1);
++}
++inline bool inside(const geometry_utils::Trajectory& traj, double lo, double hi) {
++    if (!(std::isfinite(lo) && std::isfinite(hi) && lo < hi) || traj.getPieceNum() == 0) return false;
++    for (const auto& piece : traj) {
++        const auto& c = piece.getCoeffMat();
++        const double duration = piece.getDuration();
++        if (c.rows() < 3 || c.cols() < 1 || c.cols() > 12 || !c.allFinite() ||
++            !std::isfinite(duration) || duration <= 0.) return false;
++        const int n = c.cols()-1;
++        std::vector<double> a(n+1), b(n+1);
++        double t_power = 1.;
++        for (int k=0; k<=n; ++k) { a[k]=c(2,n-k)*t_power; t_power*=duration; }
++        for (int i=0; i<=n; ++i) {
++            for (int k=0; k<=i; ++k) b[i] += a[k]*choose(i,k)/choose(n,k);
++            if (!std::isfinite(b[i])) return false;
++        }
++        // Bernstein convex hull is a continuous-time bound. Subdivision reduces
++        // conservatism; unresolved cases are rejected, never accepted by sampling.
++        if (!certify(b, lo, hi, 16)) return false;
++    }
++    return true;
++}
++// Conservative continuous range enclosure obtained by subdivision of the
++// exact polynomial's Bernstein coefficients. Used only for diagnostics.
++inline void enclose(const std::vector<double>& b, int depth, double& lo, double& hi) {
++    if (!depth) {
++        auto mm=std::minmax_element(b.begin(), b.end());
++        lo=std::min(lo,*mm.first); hi=std::max(hi,*mm.second); return;
++    }
++    const size_t n=b.size(); std::vector<double> w=b, left(n),right(n);
++    left[0]=b.front(); right[n-1]=b.back();
++    for (size_t j=1;j<n;++j) {
++        for (size_t i=0;i<n-j;++i) w[i]=(w[i]+w[i+1])*.5;
++        left[j]=w[0]; right[n-j-1]=w[n-j-1];
++    }
++    enclose(left,depth-1,lo,hi); enclose(right,depth-1,lo,hi);
++}
++inline std::string diagnostics(const geometry_utils::Trajectory& traj) {
++    std::ostringstream o; o << std::setprecision(17) << "{\"pieces\":[";
++    for (int p=0;p<traj.getPieceNum();++p) {
++        if(p) o << ",";
++        const auto& piece=traj[p]; const auto& c=piece.getCoeffMat();
++        const int n=c.cols()-1; const double d=piece.getDuration();
++        if (c.rows()<3 || n<0 || n>11 || !c.allFinite() || !std::isfinite(d) || d<=0.) {
++            o << "{\"invalid\":true}"; continue;
++        }
++        std::vector<double>a(n+1),b(n+1); double factor=1.;
++        for(int k=0;k<=n;++k){ a[k]=c(2,n-k)*factor; factor*=d; }
++        for(int i=0;i<=n;++i)for(int k=0;k<=i;++k)b[i]+=a[k]*choose(i,k)/choose(n,k);
++        double lo=std::numeric_limits<double>::infinity(),hi=-lo;
++        enclose(b,10,lo,hi);
++        o << "{\"duration\":"<<d<<",\"z_start\":"<<b.front()<<",\"z_end\":"<<b.back()
++          <<",\"z_lower_enclosure\":"<<lo<<",\"z_upper_enclosure\":"<<hi<<",\"z_bernstein_controls\":[";
++        for(int i=0;i<=n;++i){if(i)o<<",";o<<b[i];}
++        o << "],\"coefficients\":[";
++        for(int r=0;r<3;++r){if(r)o<<",";o<<"[";for(int i=0;i<=n;++i){if(i)o<<",";o<<c(r,i);}o<<"]";}
++        o << "]}";
++    }
++    o << "]}"; return o.str();
++}
++inline bool clip(geometry_utils::PolytopeVec& sfcs, double lo, double hi) {
++    if (sfcs.empty() || !std::isfinite(lo) || !std::isfinite(hi) || lo >= hi) return false;
++    for (auto& poly : sfcs) {
++        auto old = poly.GetPlanes();
++        super_utils::MatD4f planes(old.rows()+2, 4);
++        planes.topRows(old.rows()) = old;
++        planes.row(old.rows()) << 0., 0., 1., -hi;
++        planes.row(old.rows()+1) << 0., 0., -1., lo;
++        super_utils::Vec3f interior;
++        if (!geometry_utils::findInterior(planes, interior)) return false;
++        poly.SetPlanes(planes);
++    }
++    for (size_t i=1; i<sfcs.size(); ++i) {
++        super_utils::Vec3f interior;
++        if (!geometry_utils::findInterior(sfcs[i-1].CrossWith(sfcs[i]).GetPlanes(), interior)) return false;
++    }
++    return true;
++}
++}
+--- /dev/null
++++ b/super_planner/include/super_core/track_fly_planar_goal.hpp
+@@ -0,0 +1,51 @@
++#pragma once
++// Search the same probability-cell-center lattice and inflated grid type used
++// by ROGMap::getNearestInfCellNot, restricted to a Gazebo-only height slice.
++#include <cmath>
++#include <limits>
++#include <iostream>
++#include <vector>
++#include <super_utils/eigen_alias.hpp>
++#include <super_utils/type_utils.hpp>
++
++namespace track_fly_planar {
++template<class Map>
++bool nearestGoal(const Map& map, const super_utils::Vec3f& start, double lo, double hi,
++                 double max_distance, super_utils::Vec3f& out) {
++    const double res=map.getResolution();
++    if (!start.allFinite() || !std::isfinite(lo) || !std::isfinite(hi) || lo>=hi ||
++        start.z()<lo || start.z()>hi || !std::isfinite(max_distance) || max_distance<=0. ||
++        max_distance>5. || !std::isfinite(res) || res<.01 || res>5.) return false;
++    super_utils::Vec3i origin; map.probMapPosToGlobalIndex(start, origin);
++    super_utils::Vec3f base; map.probMapGlobalIndexToPos(origin,base);
++    const int radius = static_cast<int>(std::ceil(max_distance/res))+1;
++    std::vector<int> z_offsets;
++    for (int dz=-radius;dz<=radius;++dz) {
++        double z=base.z()+dz*res;
++        if (z>=lo && z<=hi) z_offsets.push_back(dz);
++    }
++    const auto side=static_cast<size_t>(2*radius+1);
++    if (z_offsets.empty() || side*side*z_offsets.size()>1'000'000) return false;
++    double best_sq=max_distance*max_distance; bool found=false;
++    super_utils::Vec3f best;
++    for(int dx=-radius;dx<=radius;++dx) for(int dy=-radius;dy<=radius;++dy) {
++        double x=base.x()+dx*res, y=base.y()+dy*res;
++        double horizontal=(x-start.x())*(x-start.x())+(y-start.y())*(y-start.y());
++        if(horizontal>best_sq)continue;
++        for(int dz:z_offsets) {
++            super_utils::Vec3i id=origin+super_utils::Vec3i(dx,dy,dz);
++            super_utils::Vec3f candidate; map.probMapGlobalIndexToPos(id,candidate);
++            if (candidate.z()<lo || candidate.z()>hi) continue;
++            const double distance=(candidate-start).squaredNorm();
++            if(distance>best_sq)continue;
++            const auto type=map.getInfGridType(candidate);
++            // UNKNOWN retains the upstream != OCCUPIED policy. OUT_OF_MAP is
++            // not a map cell and cannot be a valid snapped goal.
++            if(type==super_utils::OCCUPIED || type==super_utils::OUT_OF_MAP)continue;
++            best_sq=distance; best=candidate; found=true;
++        }
++    }
++    if(found)out=best;
++    return found;
++}
++}
+--- a/super_planner/include/super_core/super_planner.h
++++ b/super_planner/include/super_core/super_planner.h
+@@ -30,6 +30,8 @@
+ 
+ 
+ #include <super_core/config.hpp>
++#include <super_core/track_fly_planar_height.hpp>
++#include <super_core/track_fly_planar_goal.hpp>
+ #include <ros_interface/ros1/ros1_interface.hpp>
+ #include <data_structure/base/trajectory.h>
+ 
+@@ -69,6 +71,12 @@
+ 
+         track_fly_visibility::SnapshotStore visibility_snapshot_store_;
+         bool visibility_required_{false};
++        bool track_fly_planar_enabled_{false};
++        double track_fly_planar_min_{1.42}, track_fly_planar_max_{1.78}, track_fly_planar_margin_{.03};
++        std::string track_fly_planar_capture_path_;
++        bool track_fly_planar_captured_{false};
++        bool track_fly_planar_backup_problem_captured_{false};
++        unsigned int track_fly_planar_diagnostic_count_{0};
+         traj_opt::ExpTrajOpt::Ptr exp_traj_opt_;
+         traj_opt::BackupTrajOpt::Ptr back_traj_opt_;
+         traj_opt::YawTrajOpt::Ptr yaw_traj_opt_;
+@@ -130,7 +138,28 @@
+             visibility_snapshot_store_.set(snapshot);
+         }
+         void setVisibilityRequired(bool required) { visibility_required_ = required; }
+-
++        bool selectGoal(const Vec3f& start, Vec3f& result, double max_distance) const {
++            if (!track_fly_planar_enabled_)
++                return map_ptr_->getNearestInfCellNot(super_utils::OCCUPIED, start, result, max_distance);
++            return track_fly_planar::nearestGoal(*map_ptr_, start, track_fly_planar_min_ + track_fly_planar_margin_,
++                                                  track_fly_planar_max_ - track_fly_planar_margin_, max_distance, result);
++        }
++        void enableGazeboPlanarHeight(double lo, double hi, double margin) {
++            if (!std::isfinite(lo) || !std::isfinite(hi) || !std::isfinite(margin) ||
++                margin < 0. || lo + margin >= hi - margin)
++                throw std::invalid_argument("invalid Gazebo LiDAR height slice or optimization margin");
++            track_fly_planar_min_ = lo; track_fly_planar_max_ = hi;
++            track_fly_planar_margin_ = margin; track_fly_planar_enabled_ = true;
++        }
++
++
++        void setGazeboPlanarCapturePath(const std::string& path) {
++            if (!path.empty() && (path.rfind("/tmp/track-fly-planar-", 0) != 0 || path.size() > 240 ||
++                path.find("..") != std::string::npos || path.find_first_not_of("/abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.") != std::string::npos))
++                throw std::invalid_argument("invalid Gazebo planar capture path");
++            track_fly_planar_capture_path_ = path;
++        }
++        bool validateGazeboPlanarTrajectories(const ExpTraj& exp, const BackupTraj& back, bool has_backup);
+ 
+         void getOneHeartbeatTime(double &start_WT_pos, bool &traj_finish, uint32_t *generation = nullptr);
+ 
+--- a/super_planner/src/super_core/super_planner.cpp
++++ b/super_planner/src/super_core/super_planner.cpp
+@@ -66,6 +66,29 @@
+         astar_ptr_->setFineInfNeighbors(neighbor_step);
+     }
+ 
++    bool SuperPlanner::validateGazeboPlanarTrajectories(const ExpTraj& exp, const BackupTraj& back, bool has_backup) {
++        if (!track_fly_planar_enabled_) return true;
++        const bool exp_ok = track_fly_planar::inside(exp.posTraj(), track_fly_planar_min_, track_fly_planar_max_);
++        const bool back_ok = !has_backup || track_fly_planar::inside(back.posTraj(), track_fly_planar_min_, track_fly_planar_max_);
++        if (exp_ok && back_ok) return true;
++        // A small bounded number of exact polynomial captures is sufficient to
++        // identify the rejected piece without flooding logs or altering planning.
++        if (track_fly_planar_diagnostic_count_++ < 5) {
++            const auto exp_details = track_fly_planar::diagnostics(exp.posTraj());
++            const auto back_details = has_backup ? track_fly_planar::diagnostics(back.posTraj()) : "null";
++            ros_ptr_->warn(" -- [SUPER] Gazebo planar rejected main_ok={} backup_ok={} bounds=[{},{}] main={} backup={}",
++                           exp_ok, back_ok, track_fly_planar_min_, track_fly_planar_max_, exp_details, back_details);
++            if (!track_fly_planar_capture_path_.empty() && !track_fly_planar_captured_) {
++                track_fly_planar_captured_ = true;
++                std::ofstream out(track_fly_planar_capture_path_, std::ios::out | std::ios::trunc);
++                if (out) out << "{\"version\":1,\"main_ok\":" << (exp_ok ? "true" : "false")
++                             << ",\"backup_ok\":" << (back_ok ? "true" : "false")
++                             << ",\"main\":" << exp_details << ",\"backup\":" << back_details << "}\n";
++            }
++        }
++        return false;
++    }
++
+     RET_CODE
+     SuperPlanner::PlanFromRest(const Vec3f &goal_p,
+                                const double &goal_yaw,
+@@ -78,6 +101,11 @@
+             latest_replan.setRetCode(SUPER_RET_CODE::SUPER_NO_ODOM);
+             return FAILED;
+         }
++        if (track_fly_planar_enabled_ &&
++            (!std::isfinite(goal_p.z()) || goal_p.z() < track_fly_planar_min_ || goal_p.z() > track_fly_planar_max_)) {
++            ros_ptr_->warn(" -- [SUPER] Gazebo planar goal outside configured LiDAR height slice");
++            return FAILED;
++        }
+         gi_.goal_p = goal_p;
+         gi_.goal_yaw = goal_yaw;
+         gi_.new_goal = new_goal;
+@@ -119,6 +147,8 @@
+         back_traj_info.setEmpty();
+         RET_CODE back_ret_code = generateBackupTrajectory(exp_traj_info, back_traj_info);;
+ 
++        if (!validateGazeboPlanarTrajectories(exp_traj_info, back_traj_info, back_ret_code == SUCCESS))
++            return FAILED;
+         if (back_ret_code == SUCCESS) {
+             if (cfg_.print_log) {
+                 ros_ptr_->info(" -- [SUPER] in [PlanFromRest] generateBackupTrajectory SUCCESS.");
+@@ -174,6 +204,11 @@
+         TimeConsuming replan_total_t("ReplanOnce", false);
+         std::lock_guard<std::mutex> guard(replan_lock_);
+ 
++        if (track_fly_planar_enabled_ &&
++            (!std::isfinite(goal_p.z()) || goal_p.z() < track_fly_planar_min_ || goal_p.z() > track_fly_planar_max_)) {
++            ros_ptr_->warn(" -- [SUPER] Gazebo planar goal outside configured LiDAR height slice");
++            return FAILED;
++        }
+         gi_.goal_p = goal_p;
+         gi_.goal_yaw = goal_yaw;
+         gi_.new_goal = new_goal;
+@@ -244,6 +279,8 @@
+             return FAILED;
+         }
+ 
++        if (!validateGazeboPlanarTrajectories(exp_traj_info, back_traj_info, back_ret_code == SUCCESS))
++            return FAILED;
+         if (back_ret_code == SUCCESS) {
+             if (!cmd_traj_info_.setTrajectory(exp_traj_info, back_traj_info, goal_token,
+                     commitClockNs())) {
+@@ -748,6 +785,12 @@
+             ros_ptr_->warn(" -- [SUPER] SearchPolytopeOnPath for new path failed");
+             return FAILED;
+         }
++        if (track_fly_planar_enabled_ &&
++            !track_fly_planar::clip(sfc, track_fly_planar_min_ + track_fly_planar_margin_,
++                                    track_fly_planar_max_ - track_fly_planar_margin_)) {
++            ros_ptr_->warn(" -- [SUPER] Gazebo planar slice makes safe corridor infeasible");
++            return FAILED;
++        }
+         {
+             TimeConsuming t_viz("tviz", false);
+             ros_ptr_->vizExpSfc(sfc);
+@@ -987,6 +1030,15 @@
+             ros_ptr_->warn(" -- [SUPER] GeneratePolytopeFromLine failed, force return");
+             return FAILED;
+         }
++        if (track_fly_planar_enabled_) {
++            PolytopeVec backup_corridors{temp_poly};
++            if (!track_fly_planar::clip(backup_corridors, track_fly_planar_min_ + track_fly_planar_margin_,
++                                        track_fly_planar_max_ - track_fly_planar_margin_)) {
++                ros_ptr_->warn(" -- [SUPER] Gazebo planar backup corridor infeasible");
++                return FAILED;
++            }
++            temp_poly = backup_corridors.front();
++        }
+         Eigen::Vector3d inner;
+         Eigen::Matrix3Xd vPoly;
+         if (!geometry_utils::findInterior(temp_poly.GetPlanes(), inner)) {
+@@ -1052,6 +1104,7 @@
+         double vel_e_n = ref_exp_traj.getVel(te).norm();
+         double heu_ts = std::max((t0 + te) / 2, te - vel_e_n / cfg_.back_traj_cfg.max_acc);
+         double heu_dur = te - heu_ts;
++        const double captured_heu_dur = heu_dur;
+         Vec3f heu_p = seed_point;
+         time_consuming_[BACK_TRAJ_FRONTEND] = t_back_frontend.stop();
+         TimeConsuming t_back_opt("t_back_opt", false);
+@@ -1067,6 +1120,31 @@
+                                                  temp_pos_traj,
+                                                  opt_ts);
+         time_consuming_[BACK_TRAJ_OPT] = t_back_opt.stop();
++        if (track_fly_planar_enabled_ && temp_ret && !track_fly_planar_capture_path_.empty() &&
++            !track_fly_planar_backup_problem_captured_ &&
++            !track_fly_planar::inside(temp_pos_traj, track_fly_planar_min_, track_fly_planar_max_)) {
++            track_fly_planar_backup_problem_captured_ = true;
++            std::ofstream out(track_fly_planar_capture_path_ + ".backup-input.json", std::ios::out | std::ios::trunc);
++            const auto& reference = ref_exp_traj.posTraj();
++            const auto planes = back_traj_info.getSFC().GetPlanes();
++            if (out && reference.getPieceNum() <= 128 && planes.rows() <= 1024) {
++                out << std::setprecision(17) << "{\"version\":1,\"t0\":" << t0 << ",\"te\":" << te
++                    << ",\"heuristic_ts\":" << heu_ts << ",\"heuristic_duration\":" << captured_heu_dur
++                    << ",\"heuristic_end\":[" << heu_p.x() << "," << heu_p.y() << "," << heu_p.z()
++                    << "],\"reference_start_wt\":" << reference.start_WT << ",\"planes\":[";
++                for (int i=0;i<planes.rows();++i) {
++                    if (i) out << ","; out << "[" << planes(i,0) << "," << planes(i,1) << "," << planes(i,2) << "," << planes(i,3) << "]";
++                }
++                out << "],\"reference_pieces\":[";
++                for (int i=0;i<reference.getPieceNum();++i) {
++                    if (i) out << ","; const auto& piece=reference[i]; const auto& coeff=piece.getCoeffMat();
++                    out << "{\"duration\":" << piece.getDuration() << ",\"coefficients\":[";
++                    for (int r=0;r<3;++r) { if(r)out<<","; out<<"["; for(int c=0;c<coeff.cols();++c){if(c)out<<",";out<<coeff(r,c);}out<<"]"; }
++                    out << "]}";
++                }
++                out << "]}\n";
++            }
++        }
+ 
+         {
+             double init_ts;
+--- a/super_planner/src/super_core/fsm.cpp
++++ b/super_planner/src/super_core/fsm.cpp
+@@ -61,7 +61,12 @@
+             return;
+         }
+ 
+-        planner_ptr_->getMap()->getNearestInfCellNot(GridType::OCCUPIED, gi_.goal_p, gi_.goal_p, 3.0);
++        Vec3f replanned_goal;
++        if (!planner_ptr_->selectGoal(gi_.goal_p, replanned_goal, 3.0)) {
++            ros_ptr_->warn(" -- [Fsm] No eligible in-slice goal for replan; retaining previous command");
++            return;
++        }
++        gi_.goal_p = replanned_goal;
+ 
+         TimeConsuming replan_once_time("replan_once_time", false);
+ 
+@@ -200,7 +205,7 @@
+             click_point.z() = cfg_.click_height;
+         }
+ 
+-        if (planner_ptr_->getMap()->getNearestInfCellNot(GridType::OCCUPIED, click_point, accepted_goal, 3.0)) {
++        if (planner_ptr_->selectGoal(click_point, accepted_goal, 3.0)) {
+             cout << GREEN << " -- [Fsm] Get goal at " << RESET << accepted_goal.transpose() << endl;
+         } else {
+             fmt::print(fg(fmt::color::indian_red), "Goal is deeply occupied, skip this goal.\n");
+--- a/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
++++ b/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
+@@ -382,6 +382,20 @@
+             if (!std::isfinite(visibility_max_target_speed_m_s_) ||
+                 visibility_max_target_speed_m_s_ <= 0. || visibility_max_target_speed_m_s_ > 1.5)
+                 throw std::runtime_error("track_fly visibility target speed bound must be finite and in (0, 1.5]");
++            const bool planar_enabled = nh_->declare_parameter<bool>("track_fly_gazebo_planar_enabled", false);
++            const double planar_min = nh_->declare_parameter<double>("track_fly_gazebo_planar_min_z", 1.42);
++            const double planar_max = nh_->declare_parameter<double>("track_fly_gazebo_planar_max_z", 1.78);
++            const double planar_margin = nh_->declare_parameter<double>("track_fly_gazebo_planar_margin_m", .03);
++            const std::string planar_capture_path = nh_->declare_parameter<std::string>("track_fly_gazebo_planar_capture_path", "");
++            if (!planar_enabled && !planar_capture_path.empty())
++                throw std::runtime_error("Gazebo planar capture requires planar mode");
++            if (planar_enabled) {
++                if (!nh_->get_parameter("use_sim_time").as_bool())
++                    throw std::runtime_error("Gazebo planar height constraint requires simulation time");
++                planner_ptr_->enableGazeboPlanarHeight(planar_min, planar_max, planar_margin);
++                planner_ptr_->setGazeboPlanarCapturePath(planar_capture_path);
++                RCLCPP_WARN(nh_->get_logger(), "Gazebo-only LiDAR trajectory height constrained [%.3f, %.3f] m", planar_min, planar_max);
++            }
+             const bool visibility_enabled = nh_->declare_parameter<bool>("track_fly_visibility_enabled", false);
+             if (visibility_enabled) {
+                 planner_ptr_->setVisibilityRequired(true);
+--- a/super_planner/CMakeLists.txt
++++ b/super_planner/CMakeLists.txt
+@@ -148,3 +148,15 @@
+ add_executable(track_fly_backup_replay test/track_fly_backup_replay.cpp)
+ target_link_libraries(track_fly_backup_replay PUBLIC super ${third_party_libs})
+ ament_target_dependencies(track_fly_backup_replay PUBLIC ${ros_libs})
++
++add_executable(track_fly_planar_height_test test/track_fly_planar_height_test.cpp)
++target_link_libraries(track_fly_planar_height_test PUBLIC super ${third_party_libs})
++ament_target_dependencies(track_fly_planar_height_test PUBLIC ${ros_libs})
++
++add_executable(track_fly_planar_replay test/track_fly_planar_replay.cpp)
++target_link_libraries(track_fly_planar_replay PUBLIC super ${third_party_libs})
++ament_target_dependencies(track_fly_planar_replay PUBLIC ${ros_libs})
++
++add_executable(track_fly_planar_goal_test test/track_fly_planar_goal_test.cpp)
++target_link_libraries(track_fly_planar_goal_test PUBLIC super ${third_party_libs})
++ament_target_dependencies(track_fly_planar_goal_test PUBLIC ${ros_libs})
+--- /dev/null
++++ b/super_planner/test/track_fly_planar_height_test.cpp
+@@ -0,0 +1,36 @@
++#include <super_core/track_fly_planar_height.hpp>
++#include <iostream>
++#include <limits>
++using namespace geometry_utils;
++
++static Trajectory curve(double quad, double lin, double constant) {
++    Eigen::MatrixXd c=Eigen::MatrixXd::Zero(3,3);
++    c(2,0)=quad; c(2,1)=lin; c(2,2)=constant;
++    return Trajectory({1.}, {c});
++}
++static Polytope box(double zlo, double zhi) {
++    super_utils::MatD4f p(6,4);
++    p << 1,0,0,-2, -1,0,0,-2, 0,1,0,-2, 0,-1,0,-2,
++         0,0,1,-zhi, 0,0,-1,zlo;
++    return Polytope(p);
++}
++int main() {
++    if (!track_fly_planar::inside(curve(-.4,.4,1.6), 1.42, 1.78)) return 1;
++    // Endpoints both 1.6, but interior peaks at 1.8: endpoint-only checks fail.
++    if (track_fly_planar::inside(curve(-.8,.8,1.6), 1.42, 1.78)) return 2;
++    if (track_fly_planar::inside(curve(0,0,1.81), 1.42, 1.78)) return 3;
++    if (track_fly_planar::inside(curve(0,0,std::numeric_limits<double>::quiet_NaN()),1.42,1.78)) return 4;
++    const auto diagnostic = track_fly_planar::diagnostics(curve(-.8,.8,1.6));
++    if (diagnostic.find("z_upper_enclosure") == std::string::npos ||
++        diagnostic.find("z_bernstein_controls") == std::string::npos ||
++        diagnostic.find("coefficients") == std::string::npos) return 9;
++    PolytopeVec corridor{box(1.,2.)};
++    if (!track_fly_planar::clip(corridor,1.42,1.78)) return 5;
++    const auto p=corridor[0].GetPlanes();
++    if (p.rows()!=8 || p(6,2)!=1. || p(6,3)!=-1.78 || p(7,2)!=-1. || p(7,3)!=1.42) return 6;
++    PolytopeVec invalid{box(2.,3.)};
++    if (track_fly_planar::clip(invalid,1.42,1.78)) return 7;
++    PolytopeVec disconnected{box(1.,1.5),box(1.6,2.)};
++    if (track_fly_planar::clip(disconnected,1.42,1.78)) return 8;
++    std::cout << "continuous planar bounds and clipped corridor tests passed\n";
++}
+--- /dev/null
++++ b/super_planner/test/track_fly_planar_goal_test.cpp
+@@ -0,0 +1,35 @@
++#include <super_core/track_fly_planar_goal.hpp>
++#include <cmath>
++#include <iostream>
++using super_utils::Vec3i;
++using super_utils::Vec3f;
++struct FakeMap {
++    struct Config {double resolution=.1;} cfg;
++    bool in_band_candidate=true, other_inside=false;
++    double getResolution() const {return cfg.resolution;}
++    void probMapPosToGlobalIndex(const Vec3f& p, Vec3i& id) const {
++        for(int i=0;i<3;++i) id[i]=std::floor(p[i]/cfg.resolution);
++    }
++    void probMapGlobalIndexToPos(const Vec3i& id, Vec3f& p) const {
++        for(int i=0;i<3;++i) p[i]=(id[i]+.5)*cfg.resolution;
++    }
++    super_utils::GridType getInfGridType(const Vec3f& p) const {
++        // 3-D search prefers z=1.85 at distance .30; it is not eligible in
++        // the band. Nearest eligible horizontal cell is 0.40 m away.
++        if ((p-Vec3f(.05,.05,1.85)).norm()<1e-6) return super_utils::KNOWN_FREE;
++        if (in_band_candidate && (p-Vec3f(.45,.05,1.55)).norm()<1e-6) return super_utils::UNKNOWN;
++        if (other_inside && (p-Vec3f(.15,.05,1.55)).norm()<1e-6) return super_utils::OUT_OF_MAP;
++        return super_utils::OCCUPIED;
++    }
++};
++int main(){
++    FakeMap m; Vec3f out(99,99,99), start(.05,.05,1.55);
++    if (!track_fly_planar::nearestGoal(m,start,1.42,1.78,3.,out)) return 1;
++    if ((out-Vec3f(.45,.05,1.55)).norm()>1e-6) return 2;
++    m.in_band_candidate=false; m.other_inside=true; out=Vec3f(99,99,99);
++    if (track_fly_planar::nearestGoal(m,start,1.42,1.78,3.,out) || out.x()!=99) return 3;
++    m.in_band_candidate=true;
++    if (track_fly_planar::nearestGoal(m,start,1.42,1.78,.3,out)) return 4;
++    if (track_fly_planar::nearestGoal(m,Vec3f(.05,.05,1.85),1.42,1.78,3.,out)) return 5;
++    std::cout << "in-band nearest goal, out-of-map, radius and no-candidate tests passed\n";
++}
+--- /dev/null
++++ b/super_planner/test/track_fly_planar_replay.cpp
+@@ -0,0 +1,62 @@
++#include <chrono>
++#include <cmath>
++#include <iostream>
++#include <memory>
++#include <vector>
++#include <yaml-cpp/yaml.h>
++#include <rclcpp/rclcpp.hpp>
++#include <ros_interface/ros2/ros2_interface.hpp>
++#include <traj_opt/backup_traj_optimizer_s4.h>
++#include <super_core/track_fly_planar_height.hpp>
++
++int main(int argc, char **argv) {
++    if (argc != 3) { std::cerr << "usage: replay capture.json config.yaml\n"; return 2; }
++    auto data = YAML::LoadFile(argv[1]);
++    std::vector<double> durations; std::vector<Eigen::MatrixXd> coeffs;
++    for (const auto& piece : data["reference_pieces"]) {
++        durations.push_back(piece["duration"].as<double>());
++        Eigen::MatrixXd c(3,8);
++        for (int r=0;r<3;++r) for (int k=0;k<8;++k) c(r,k)=piece["coefficients"][r][k].as<double>();
++        coeffs.push_back(c);
++    }
++    geometry_utils::Trajectory ref(durations,coeffs);
++    ref.start_WT=data["reference_start_wt"].as<double>();
++    auto pp=data["planes"]; Eigen::Matrix<double,Eigen::Dynamic,4> planes(pp.size(),4);
++    for (std::size_t r=0;r<pp.size();++r) for (int k=0;k<4;++k) planes(r,k)=pp[r][k].as<double>();
++    geometry_utils::Polytope corridor(planes);
++    Eigen::VectorXd end(3);for(int k=0;k<3;++k)end(k)=data["heuristic_end"][k].as<double>();
++    const double t0=data["t0"].as<double>(),te=data["te"].as<double>(),ts=data["heuristic_ts"].as<double>();
++    rclcpp::init(0,nullptr);
++    auto node=std::make_shared<rclcpp::Node>("track_fly_backup_offline_replay");
++    auto ros=std::make_shared<ros_interface::Ros2Interface>(node);
++    for (bool clip : {false, true}) {
++        geometry_utils::PolytopeVec corridors{geometry_utils::Polytope(planes)};
++        if (clip && !track_fly_planar::clip(corridors, 1.42, 1.78)) {std::cerr << "clip infeasible\n";return 3;}
++        corridor = corridors[0];
++    for(double acc_weight : {1000000.}) {
++        for(double time_weight : {1200.,120.,12.}) {
++            traj_opt::Config cfg(argv[2],"backup_traj");
++            cfg.print_optimizer_log=false;cfg.save_log_en=false;
++            cfg.penna_acc=acc_weight;cfg.penna_t=time_weight;cfg.penna_thr=100000.;
++            if (std::abs(cfg.max_acc-.6)>1e-12) throw std::runtime_error("unexpected acceleration bound");
++            traj_opt::BackupTrajOpt opt(cfg,ros); geometry_utils::Trajectory result;
++            double duration=data["heuristic_duration"].as<double>(),out_ts=0.;
++            auto started=std::chrono::steady_clock::now();
++            bool ok=opt.optimize(ref,t0,te,ts,end,duration,corridor,result,out_ts);
++            double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();
++            double max_raw=-1e99;
++            if(ok) for(double t=0;t<=result.getTotalDuration();t+=.005) {
++                auto p=result.getPos(t);
++                for (int i=0;i<planes.rows();++i)max_raw=std::max(max_raw,planes.row(i).head<3>().dot(p)+planes(i,3));
++            }
++            std::cout<<"REPLAY clipped="<<clip<<" certified="<<(ok?track_fly_planar::inside(result,1.42,1.78):false)<<" acc_weight="<<acc_weight<<" time_weight="<<time_weight
++                     <<" success="<<ok<<" elapsed_ms="<<ms<<" switch="<<out_ts
++                     <<" duration="<<(ok?result.getTotalDuration():0.)
++                     <<" max_vel="<<(ok?result.getMaxVelRate():0.)
++                     <<" max_acc="<<(ok?result.getMaxAccRate():0.)
++                     <<" max_sfc_raw="<<(ok?max_raw:0.)<<std::endl;
++        }
++    }
++    }
++    rclcpp::shutdown();
++}

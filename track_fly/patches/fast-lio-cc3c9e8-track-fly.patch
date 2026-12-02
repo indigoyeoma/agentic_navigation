@@ -1,0 +1,526 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index be3040b..01e4c99 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -20,7 +20,8 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+ 
+ message("Current CPU archtecture: ${CMAKE_SYSTEM_PROCESSOR}")
+ 
+-if(CMAKE_SYSTEM_PROCESSOR MATCHES "(x86)|(X86)|(amd64)|(AMD64)")
++# Track Fly patch: the parallel nearest-neighbour search was only enabled on x86; a Jetson has the cores too.
++if(CMAKE_SYSTEM_PROCESSOR MATCHES "(x86)|(X86)|(amd64)|(AMD64)|(aarch64)|(arm64)")
+   include(ProcessorCount)
+   ProcessorCount(N)
+   message("Processer number:  ${N}")
+@@ -57,9 +58,12 @@ find_package(sensor_msgs REQUIRED)
+ find_package(std_msgs REQUIRED)
+ find_package(std_srvs REQUIRED)
+ find_package(visualization_msgs REQUIRED)
+-find_package(pcl_ros REQUIRED)
++find_package(tf2 REQUIRED)
++find_package(tf2_ros REQUIRED)
+ find_package(pcl_conversions REQUIRED)
+-find_package(livox_ros_driver2 REQUIRED)
++# Track Fly patch: pcl_ros was required but never used. livox_ros_driver2 is only needed for the Livox
++# CustomMsg input (lidar_type 1); without it the node still takes the driver's PointCloud2 (lidar_type 5).
++find_package(livox_ros_driver2 QUIET)
+ find_package(rosidl_default_generators REQUIRED)
+ 
+ set(dependencies
+@@ -71,10 +75,17 @@ set(dependencies
+   std_msgs
+   std_srvs
+   visualization_msgs
+-  pcl_ros
++  tf2
++  tf2_ros
+   pcl_conversions
+-  livox_ros_driver2
+ )
++if(livox_ros_driver2_FOUND)
++  list(APPEND dependencies livox_ros_driver2)
++  add_definitions(-DFAST_LIO_LIVOX_CUSTOM_MSG)
++  message(STATUS "livox_ros_driver2 found: Livox CustomMsg input (lidar_type 1) enabled")
++else()
++  message(STATUS "livox_ros_driver2 not found: Livox CustomMsg input (lidar_type 1) disabled")
++endif()
+ 
+ # Thirdparty libraries
+ find_package(Eigen3 REQUIRED)
+diff --git a/package.xml b/package.xml
+index 8c39e18..9451ac9 100644
+--- a/package.xml
++++ b/package.xml
+@@ -25,9 +25,9 @@
+   <depend>sensor_msgs</depend>
+   <depend>common_interfaces</depend>
+   <depend>tf2</depend>
+-  <depend>pcl_ros</depend>
++  <depend>tf2_ros</depend>
+   <depend>pcl_conversions</depend>
+-  <depend>livox_ros_driver2</depend>
++  <!-- Track Fly patch: pcl_ros was unused; livox_ros_driver2 is optional (CustomMsg input only). -->
+ 
+   <exec_depend>rosidl_default_runtime</exec_depend>
+   <member_of_group>rosidl_interface_packages</member_of_group>
+diff --git a/src/laserMapping.cpp b/src/laserMapping.cpp
+index e5d9950..73731f1 100644
+--- a/src/laserMapping.cpp
++++ b/src/laserMapping.cpp
+@@ -59,7 +59,10 @@
+ #include <tf2_ros/transform_broadcaster.h>
+ #include <geometry_msgs/msg/transform_stamped.hpp>
+ #include <geometry_msgs/msg/vector3.hpp>
++#include <std_msgs/msg/string.hpp>
++#ifdef FAST_LIO_LIVOX_CUSTOM_MSG
+ #include <livox_ros_driver2/msg/custom_msg.hpp>
++#endif
+ #include "preprocess.h"
+ #include <ikd-Tree/ikd_Tree.h>
+ 
+@@ -97,6 +100,12 @@ int    iterCount = 0, feats_down_size = 0, NUM_MAX_ITERATIONS = 0, laserCloudVal
+ bool   point_selected_surf[100000] = {0};
+ bool   lidar_pushed, flg_first_scan = true, flg_exit = false, flg_EKF_inited;
+ bool   scan_pub_en = false, dense_pub_en = false, scan_body_pub_en = false;
++bool   tf_pub_en = true, status_pub_en = true;   // Track Fly patch
++// Track Fly patch (reporting only): how well the matched points of the last scan fix the pose. The
++// eigenvalues of sum(n n^T) over the matched points' plane normals n count, per direction, how many
++// points constrain the position along it; over flat ground alone the two level directions get none.
++V3D    constraint_translation(0, 0, 0), constraint_weakest(0, 0, 0);
++double constraint_rotation_min = 0.0;
+ bool    is_first_lidar = true;
+ 
+ vector<vector<int>>  pointSearchInd_surf; 
+@@ -301,13 +310,14 @@ void standard_pcl_cbk(const sensor_msgs::msg::PointCloud2::UniquePtr msg)
+     lidar_buffer.push_back(ptr);
+     time_buffer.push_back(cur_time);
+     last_timestamp_lidar = cur_time;
+-    s_plot11[scan_count] = omp_get_wtime() - preprocess_start_time;
++    if (scan_count < MAXN) s_plot11[scan_count] = omp_get_wtime() - preprocess_start_time;
+     mtx_buffer.unlock();
+     sig_buffer.notify_all();
+ }
+ 
+ double timediff_lidar_wrt_imu = 0.0;
+ bool   timediff_set_flg = false;
++#ifdef FAST_LIO_LIVOX_CUSTOM_MSG
+ void livox_pcl_cbk(const livox_ros_driver2::msg::CustomMsg::UniquePtr msg) 
+ {
+     mtx_buffer.lock();
+@@ -342,11 +352,13 @@ void livox_pcl_cbk(const livox_ros_driver2::msg::CustomMsg::UniquePtr msg)
+     lidar_buffer.push_back(ptr);
+     time_buffer.push_back(last_timestamp_lidar);
+     
+-    s_plot11[scan_count] = omp_get_wtime() - preprocess_start_time;
++    if (scan_count < MAXN) s_plot11[scan_count] = omp_get_wtime() - preprocess_start_time;
+     mtx_buffer.unlock();
+     sig_buffer.notify_all();
+ }
+ 
++#endif  // FAST_LIO_LIVOX_CUSTOM_MSG
++
+ void imu_cbk(const sensor_msgs::msg::Imu::UniquePtr msg_in)
+ {
+     publish_count ++;
+@@ -631,7 +643,12 @@ void publish_odometry(const rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPt
+     odomAftMapped.child_frame_id = "body";
+     odomAftMapped.header.stamp = get_ros_time(lidar_end_time);
+     set_posestamp(odomAftMapped.pose);
+-    pubOdomAftMapped->publish(odomAftMapped);
++    // Track Fly patch: the filter's velocity, in the child ("body" = IMU) frame as nav_msgs/Odometry defines
++    // the twist. The angular part stays zero: the IMU topic carries it.
++    V3D vel_body = state_point.rot.conjugate() * state_point.vel;
++    odomAftMapped.twist.twist.linear.x = vel_body(0);
++    odomAftMapped.twist.twist.linear.y = vel_body(1);
++    odomAftMapped.twist.twist.linear.z = vel_body(2);
+     auto P = kf.get_P();
+     for (int i = 0; i < 6; i ++)
+     {
+@@ -643,6 +660,9 @@ void publish_odometry(const rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPt
+         odomAftMapped.pose.covariance[i*6 + 4] = P(k, 1);
+         odomAftMapped.pose.covariance[i*6 + 5] = P(k, 2);
+     }
++    // Track Fly patch: published after the covariance is filled in (it used to carry the previous scan's).
++    pubOdomAftMapped->publish(odomAftMapped);
++    if (!tf_pub_en) return;
+ 
+     geometry_msgs::msg::TransformStamped trans;
+     trans.header.frame_id = "camera_init";
+@@ -790,6 +810,17 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
+         /*** Measuremnt: distance to the closest surface/corner ***/
+         ekfom_data.h(i) = -norm_p.intensity;
+     }
++    {
++        // Track Fly patch (reporting only; the filter is not touched).
++        Eigen::Matrix3d info_t = ekfom_data.h_x.block(0, 0, effct_feat_num, 3).transpose() *
++                                 ekfom_data.h_x.block(0, 0, effct_feat_num, 3);
++        Eigen::Matrix3d info_r = ekfom_data.h_x.block(0, 3, effct_feat_num, 3).transpose() *
++                                 ekfom_data.h_x.block(0, 3, effct_feat_num, 3);
++        Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> solver_t(info_t), solver_r(info_r);
++        constraint_translation = solver_t.eigenvalues();          // ascending
++        constraint_weakest = solver_t.eigenvectors().col(0);      // in "camera_init"
++        constraint_rotation_min = solver_r.eigenvalues()(0);
++    }
+     solve_time += omp_get_wtime() - solve_start_;
+ }
+ 
+@@ -804,6 +835,10 @@ public:
+         this->declare_parameter<bool>("publish.scan_publish_en", true);
+         this->declare_parameter<bool>("publish.dense_publish_en", true);
+         this->declare_parameter<bool>("publish.scan_bodyframe_pub_en", true);
++        this->declare_parameter<bool>("publish.tf_en", true);
++        this->declare_parameter<bool>("publish.status_en", true);
++        this->declare_parameter<int>("common.imu_queue", 400);
++        this->declare_parameter<bool>("common.imu_reliable", true);
+         this->declare_parameter<int>("max_iteration", 4);
+         this->declare_parameter<string>("map_file_path", "");
+         this->declare_parameter<string>("common.lid_topic", "/livox/lidar");
+@@ -840,6 +875,12 @@ public:
+         this->get_parameter_or<bool>("publish.scan_publish_en", scan_pub_en, true);
+         this->get_parameter_or<bool>("publish.dense_publish_en", dense_pub_en, true);
+         this->get_parameter_or<bool>("publish.scan_bodyframe_pub_en", scan_body_pub_en, true);
++        this->get_parameter_or<bool>("publish.tf_en", tf_pub_en, true);
++        this->get_parameter_or<bool>("publish.status_en", status_pub_en, true);
++        int imu_queue = 400;
++        bool imu_reliable = true;
++        this->get_parameter_or<int>("common.imu_queue", imu_queue, 400);
++        this->get_parameter_or<bool>("common.imu_reliable", imu_reliable, true);
+         this->get_parameter_or<int>("max_iteration", NUM_MAX_ITERATIONS, 4);
+         this->get_parameter_or<string>("map_file_path", map_file_path, "");
+         this->get_parameter_or<string>("common.lid_topic", lid_topic, "/livox/lidar");
+@@ -920,13 +961,24 @@ public:
+         /*** ROS subscribe initialization ***/
+         if (p_pre->lidar_type == AVIA)
+         {
++#ifdef FAST_LIO_LIVOX_CUSTOM_MSG
+             sub_pcl_livox_ = this->create_subscription<livox_ros_driver2::msg::CustomMsg>(lid_topic, 20, livox_pcl_cbk);
++#else
++            RCLCPP_FATAL(this->get_logger(), "preprocess.lidar_type 1 (Livox CustomMsg) needs livox_ros_driver2 at build "
++                         "time, which was not found. Use lidar_type 5 with the driver's PointCloud2 (xfer_format 0).");
++            throw std::runtime_error("Livox CustomMsg input is not built in");
++#endif
+         }
+         else
+         {
+             sub_pcl_pc_ = this->create_subscription<sensor_msgs::msg::PointCloud2>(lid_topic, rclcpp::SensorDataQoS(), standard_pcl_cbk);
+         }
+-        sub_imu_ = this->create_subscription<sensor_msgs::msg::Imu>(imu_topic, 10, imu_cbk);
++        // Track Fly patch: a 200 Hz IMU overflows a queue of 10 while one scan is being processed (20-50 ms
++        // on a loaded Jetson), and every lost sample is lost motion. Keep 2 s worth; best effort on request.
++        auto imu_qos = rclcpp::QoS(rclcpp::KeepLast(std::max(10, imu_queue)));
++        if (!imu_reliable) imu_qos.best_effort();
++        sub_imu_ = this->create_subscription<sensor_msgs::msg::Imu>(imu_topic, imu_qos, imu_cbk);
++        pubStatus_ = this->create_publisher<std_msgs::msg::String>("/lio_status", 20);
+         pubLaserCloudFull_ = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud_registered", 20);
+         pubLaserCloudFull_body_ = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud_registered_body", 20);
+         pubLaserCloudEffect_ = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud_effected", 20);
+@@ -1028,7 +1080,7 @@ private:
+             feats_down_world->resize(feats_down_size);
+ 
+             V3D ext_euler = SO3ToEuler(state_point.offset_R_L_I);
+-            fout_pre<<setw(20)<<Measures.lidar_beg_time - first_lidar_time<<" "<<euler_cur.transpose()<<" "<< state_point.pos.transpose()<<" "<<ext_euler.transpose() << " "<<state_point.offset_T_L_I.transpose()<< " " << state_point.vel.transpose() \
++            if (runtime_pos_log) fout_pre<<setw(20)<<Measures.lidar_beg_time - first_lidar_time<<" "<<euler_cur.transpose()<<" "<< state_point.pos.transpose()<<" "<<ext_euler.transpose() << " "<<state_point.offset_T_L_I.transpose()<< " " << state_point.vel.transpose() \
+             <<" "<<state_point.bg.transpose()<<" "<<state_point.ba.transpose()<<" "<<state_point.grav<< endl;
+ 
+             if(0) // If you need to see map point, change to "if(1)"
+@@ -1067,6 +1119,43 @@ private:
+             t3 = omp_get_wtime();
+             map_incremental();
+             t5 = omp_get_wtime();
++
++            /******* Track Fly patch: one status line per scan (JSON) *******/
++            if (status_pub_en)
++            {
++                // The pose is the IMU's ("body") in "camera_init" at the scan's end (orientation x, y, z, w), the
++                // velocity is in "camera_init". The gravity estimate in that frame lets a consumer level it: it
++                // is the IMU's frame at start-up, and so upside down for an inverted sensor.
++                char line[2048];
++                auto P_now = kf.get_P();
++                snprintf(line, sizeof(line),
++                    "{\"schema\":\"fast_lio.status.v1\",\"stamp\":%.9f,\"scan_begin\":%.9f,"
++                    "\"position\":[%.6f,%.6f,%.6f],\"orientation\":[%.9f,%.9f,%.9f,%.9f],"
++                    "\"position_variance\":[%.3e,%.3e,%.3e],\"rotation_variance\":[%.3e,%.3e,%.3e],"
++                    "\"translation_constraint\":[%.3f,%.3f,%.3f],\"weakest_direction\":[%.4f,%.4f,%.4f],"
++                    "\"rotation_constraint_min\":%.3f,"
++                    "\"gravity\":[%.6f,%.6f,%.6f],\"velocity\":[%.5f,%.5f,%.5f],"
++                    "\"gyro_bias\":[%.6f,%.6f,%.6f],\"accel_bias\":[%.6f,%.6f,%.6f],"
++                    "\"points_in\":%d,\"returns\":%d,\"point_times\":%s,\"scan_points\":%d,\"down_points\":%d,"
++                    "\"effective_points\":%d,\"residual_mean\":%.6f,\"map_points\":%d,\"imu_samples\":%d,"
++                    "\"process_ms\":%.3f,\"scans\":%d}",
++                    lidar_end_time, Measures.lidar_beg_time,
++                    state_point.pos(0), state_point.pos(1), state_point.pos(2),
++                    geoQuat.x, geoQuat.y, geoQuat.z, geoQuat.w,
++                    P_now(0, 0), P_now(1, 1), P_now(2, 2), P_now(3, 3), P_now(4, 4), P_now(5, 5),
++                    constraint_translation(0), constraint_translation(1), constraint_translation(2),
++                    constraint_weakest(0), constraint_weakest(1), constraint_weakest(2), constraint_rotation_min,
++                    state_point.grav[0], state_point.grav[1], state_point.grav[2],
++                    state_point.vel(0), state_point.vel(1), state_point.vel(2),
++                    state_point.bg(0), state_point.bg(1), state_point.bg(2),
++                    state_point.ba(0), state_point.ba(1), state_point.ba(2),
++                    p_pre->pc2_points_in, p_pre->pc2_returns, p_pre->pc2_point_times ? "true" : "false",
++                    int(feats_undistort->points.size()), feats_down_size, effct_feat_num, res_mean_last,
++                    ikdtree.validnum(), int(Measures.imu.size()), (t5 - t0) * 1000.0, scan_count);
++                std_msgs::msg::String status;
++                status.data = line;
++                pubStatus_->publish(status);
++            }
+             
+             /******* Publish points *******/
+             if (path_en)                         publish_path(pubPath_);
+@@ -1137,7 +1226,10 @@ private:
+     rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr pubPath_;
+     rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr sub_imu_;
+     rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr sub_pcl_pc_;
++#ifdef FAST_LIO_LIVOX_CUSTOM_MSG
+     rclcpp::Subscription<livox_ros_driver2::msg::CustomMsg>::SharedPtr sub_pcl_livox_;
++#endif
++    rclcpp::Publisher<std_msgs::msg::String>::SharedPtr pubStatus_;
+ 
+     std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
+     rclcpp::TimerBase::SharedPtr timer_;
+diff --git a/src/preprocess.cpp b/src/preprocess.cpp
+index 5f171a3..85b83be 100644
+--- a/src/preprocess.cpp
++++ b/src/preprocess.cpp
+@@ -3,6 +3,8 @@
+ #include <pcl/common/common.h>
+ 
+ #include <cmath>
++#include <cstring>
++#include <algorithm>
+ 
+ #define RETURN0 0x00
+ #define RETURN0AND1 0x10
+@@ -46,11 +48,13 @@ void Preprocess::set(bool feat_en, int lid_type, double bld, int pfilt_num)
+   point_filter_num = pfilt_num;
+ }
+ 
++#ifdef FAST_LIO_LIVOX_CUSTOM_MSG
+ void Preprocess::process(const livox_ros_driver2::msg::CustomMsg::UniquePtr &msg, PointCloudXYZI::Ptr& pcl_out)
+ {
+   avia_handler(msg);
+   *pcl_out = pl_surf;
+ }
++#endif
+ 
+ void Preprocess::process(const sensor_msgs::msg::PointCloud2::UniquePtr &msg, PointCloudXYZI::Ptr& pcl_out)
+ {
+@@ -87,6 +91,10 @@ void Preprocess::process(const sensor_msgs::msg::PointCloud2::UniquePtr &msg, Po
+       mid360_handler(msg);
+       break;
+ 
++    case LIVOX_PC2:
++      livox_pc2_handler(msg);
++      break;
++
+     default:
+       default_handler(msg);
+       break;
+@@ -94,6 +102,7 @@ void Preprocess::process(const sensor_msgs::msg::PointCloud2::UniquePtr &msg, Po
+   *pcl_out = pl_surf;
+ }
+ 
++#ifdef FAST_LIO_LIVOX_CUSTOM_MSG
+ void Preprocess::avia_handler(const livox_ros_driver2::msg::CustomMsg::UniquePtr &msg)
+ {
+   pl_surf.clear();
+@@ -195,6 +204,8 @@ void Preprocess::avia_handler(const livox_ros_driver2::msg::CustomMsg::UniquePtr
+   }
+ }
+ 
++#endif  // FAST_LIO_LIVOX_CUSTOM_MSG
++
+ void Preprocess::oust64_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg)
+ {
+   pl_surf.clear();
+@@ -566,6 +577,132 @@ void Preprocess::mid360_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &
+   }
+ }
+ 
++// Track Fly patch. livox_ros_driver2 "xfer_format 0" PointCloud2: x, y, z, intensity (float32), tag and
++// line (uint8) and a per-point float64 "timestamp" in nanoseconds (absolute, in the header's clock, the
++// first point being the header stamp; a scan spans about 100 ms). mid360_handler above guesses point times
++// from a rotating-scan model, which a MID-360 does not follow; this handler uses the times the sensor
++// reports, reads the fields by their offsets (the driver packs points to 26 bytes) and drops the driver's
++// "no return" shots, which it sends as exactly (0, 0, 0).
++void Preprocess::livox_pc2_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg)
++{
++  pl_surf.clear();
++  pl_corn.clear();
++  pl_full.clear();
++  pc2_points_in = pc2_returns = pc2_kept = 0;
++  pc2_point_times = false;
++  given_offset_time = false;
++
++  static int warned = 0;
++  auto warn = [&](const char *reason) {
++    if (warned < 5 || warned % 100 == 0)
++      fprintf(stderr, "[fast_lio] Livox PointCloud2 rejected: %s\n", reason);
++    warned++;
++  };
++
++  typedef sensor_msgs::msg::PointField PF;
++  int off_x = -1, off_y = -1, off_z = -1, off_i = -1, off_tag = -1, off_line = -1, off_t = -1;
++  for (const auto &f : msg->fields)
++  {
++    if (f.count != 1) continue;
++    if (f.name == "x" && f.datatype == PF::FLOAT32) off_x = f.offset;
++    else if (f.name == "y" && f.datatype == PF::FLOAT32) off_y = f.offset;
++    else if (f.name == "z" && f.datatype == PF::FLOAT32) off_z = f.offset;
++    else if (f.name == "intensity" && f.datatype == PF::FLOAT32) off_i = f.offset;
++    else if (f.name == "tag" && f.datatype == PF::UINT8) off_tag = f.offset;
++    else if (f.name == "line" && f.datatype == PF::UINT8) off_line = f.offset;
++    else if (f.name == "timestamp" && f.datatype == PF::FLOAT64) off_t = f.offset;
++  }
++  const size_t step = msg->point_step, width = msg->width, height = msg->height, row = msg->row_step;
++  const size_t count = width * height;
++  if (off_x < 0 || off_y < 0 || off_z < 0) { warn("no float32 x, y, z fields"); return; }
++  if (msg->is_bigendian) { warn("big-endian data"); return; }
++  if (count == 0) return;
++  if (step < 12 || row < width * step || msg->data.size() < height * row) { warn("inconsistent layout"); return; }
++  if (size_t(off_x) + 4 > step || size_t(off_y) + 4 > step || size_t(off_z) + 4 > step ||
++      (off_i >= 0 && size_t(off_i) + 4 > step) || (off_tag >= 0 && size_t(off_tag) + 1 > step) ||
++      (off_line >= 0 && size_t(off_line) + 1 > step) || (off_t >= 0 && size_t(off_t) + 8 > step))
++  { warn("a field lies outside the point"); return; }
++  pc2_points_in = int(count);
++
++  const uint8_t *data = msg->data.data();
++  auto point_at = [&](size_t i) { return data + (i / width) * row + (i % width) * step; };
++
++  // Which clock the per-point times are in: absolute (the header's clock) or already relative to the scan
++  // start. Anything else (no field, non-finite values, a span that is not one scan) means "no point times":
++  // the scan is then not motion-compensated, as for any lidar without them.
++  const double header_ns = double(int64_t(msg->header.stamp.sec) * 1000000000LL + int64_t(msg->header.stamp.nanosec));
++  const double tolerance_ns = 5.0e6, max_span_ns = 150.0e6;
++  int time_mode = 0;  // 0 none, 1 absolute, 2 relative
++  if (off_t >= 0)
++  {
++    double lo = 1e300, hi = -1e300;
++    bool finite = true;
++    for (size_t i = 0; i < count; i++)
++    {
++      double t;
++      memcpy(&t, point_at(i) + off_t, 8);
++      if (!std::isfinite(t)) { finite = false; break; }
++      lo = std::min(lo, t);
++      hi = std::max(hi, t);
++    }
++    if (finite && hi - lo >= 1.0e6)  // under 1 ms: every point carries the same time, which says nothing
++    {
++      if (lo - header_ns >= -tolerance_ns && hi - header_ns <= max_span_ns + tolerance_ns) time_mode = 1;
++      else if (lo >= -tolerance_ns && hi <= max_span_ns + tolerance_ns) time_mode = 2;
++    }
++  }
++  pc2_point_times = time_mode != 0;
++  given_offset_time = pc2_point_times;
++
++  pl_surf.reserve(count / std::max(1, point_filter_num) + 1);
++  uint valid_num = 0;
++  float last_time = -1.f;
++  bool ordered = true;
++  for (size_t i = 0; i < count; i++)
++  {
++    const uint8_t *p = point_at(i);
++    float x, y, z;
++    memcpy(&x, p + off_x, 4);
++    memcpy(&y, p + off_y, 4);
++    memcpy(&z, p + off_z, 4);
++    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) continue;
++    if (x == 0.f && y == 0.f && z == 0.f) continue;  // the driver's "no return" shot: it has no direction
++    pc2_returns++;
++    // Same rule as avia_handler: keep returns whose particle-noise tag (bits 4-5) is "normal" or "medium".
++    if (off_tag >= 0 && !((p[off_tag] & 0x30) == 0x10 || (p[off_tag] & 0x30) == 0x00)) continue;
++    if (off_line >= 0 && int(p[off_line]) >= N_SCANS) continue;
++    valid_num++;
++    if (point_filter_num > 1 && valid_num % point_filter_num != 0) continue;
++    if (double(x) * x + double(y) * y + double(z) * z <= blind * blind) continue;
++
++    PointType added_pt;
++    added_pt.x = x;
++    added_pt.y = y;
++    added_pt.z = z;
++    added_pt.normal_x = 0;
++    added_pt.normal_y = 0;
++    added_pt.normal_z = 0;
++    added_pt.intensity = 0;
++    if (off_i >= 0) memcpy(&added_pt.intensity, p + off_i, 4);
++    added_pt.curvature = 0.f;  // time after the scan start in ms, as everywhere in FAST-LIO
++    if (time_mode != 0)
++    {
++      double t;
++      memcpy(&t, p + off_t, 8);
++      const double offset_ns = time_mode == 1 ? t - header_ns : t;
++      added_pt.curvature = float(std::max(0.0, offset_ns) * 1.0e-6);
++    }
++    if (added_pt.curvature < last_time) ordered = false;
++    last_time = added_pt.curvature;
++    pl_surf.points.push_back(added_pt);
++  }
++  // sync_packages() takes the scan's end from the last point, so the last point must be the latest one.
++  if (!ordered)
++    std::sort(pl_surf.points.begin(), pl_surf.points.end(),
++              [](const PointType &a, const PointType &b) { return a.curvature < b.curvature; });
++  pc2_kept = int(pl_surf.points.size());
++}
++
+ void Preprocess::default_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg)
+ {
+   pl_surf.clear();
+diff --git a/src/preprocess.h b/src/preprocess.h
+index d4d6ddc..179e0cf 100644
+--- a/src/preprocess.h
++++ b/src/preprocess.h
+@@ -2,7 +2,9 @@
+ #include <rclcpp/rclcpp.hpp>
+ #include <pcl_conversions/pcl_conversions.h>
+ #include <sensor_msgs/msg/point_cloud2.hpp>
++#ifdef FAST_LIO_LIVOX_CUSTOM_MSG
+ #include <livox_ros_driver2/msg/custom_msg.hpp>
++#endif
+ 
+ using namespace std;
+ 
+@@ -16,8 +18,11 @@ enum LID_TYPE
+   AVIA = 1,
+   VELO16,
+   OUST64,
+-  MID360
+-};  //{1, 2, 3}
++  MID360,
++  // Track Fly patch: livox_ros_driver2 "xfer_format 0" PointCloud2 (x, y, z, intensity float32, tag and
++  // line uint8, per-point float64 "timestamp" in nanoseconds), read with its real per-point times.
++  LIVOX_PC2
++};  //{1, 2, 3, 4, 5}
+ enum TIME_UNIT
+ {
+   SEC = 0,
+@@ -140,7 +145,9 @@ class Preprocess
+   Preprocess();
+   ~Preprocess();
+   
++#ifdef FAST_LIO_LIVOX_CUSTOM_MSG
+   void process(const livox_ros_driver2::msg::CustomMsg::UniquePtr &msg, PointCloudXYZI::Ptr &pcl_out);
++#endif
+   void process(const sensor_msgs::msg::PointCloud2::UniquePtr &msg, PointCloudXYZI::Ptr &pcl_out);
+   void set(bool feat_en, int lid_type, double bld, int pfilt_num);
+ 
+@@ -152,13 +159,19 @@ class Preprocess
+   int lidar_type, point_filter_num, N_SCANS, SCAN_RATE, time_unit;
+   double blind;
+   bool feature_enabled, given_offset_time;
++  // Track Fly patch: what the last livox_pc2_handler call saw (read by the node for its status message).
++  int pc2_points_in = 0, pc2_returns = 0, pc2_kept = 0;
++  bool pc2_point_times = false;
+   // ros::Publisher pub_full, pub_surf, pub_corn;
+ 
+ private:
++#ifdef FAST_LIO_LIVOX_CUSTOM_MSG
+   void avia_handler(const livox_ros_driver2::msg::CustomMsg::UniquePtr &msg);
++#endif
+   void oust64_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg);
+   void velodyne_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg);
+   void mid360_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg);
++  void livox_pc2_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg);
+   void default_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg);
+   void give_feature(PointCloudXYZI &pl, vector<orgtype> &types);
+   void pub_func(PointCloudXYZI &pl, const rclcpp::Time &ct);

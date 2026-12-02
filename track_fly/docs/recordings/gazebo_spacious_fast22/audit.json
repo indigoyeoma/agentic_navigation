@@ -1,0 +1,42 @@
+{
+  "scenario": "spacious-fast22",
+  "status": "incomplete following; target lost",
+  "measurement_note": "Discrete sampled ground-truth poses; rendered actor pose may lag and finite differences over one frame can exaggerate speed. Tracking fractions are time-weighted reported tracker states, not proof of identity or visibility.",
+  "actor": {
+    "route_leg_m": 15.8,
+    "leg_duration_s": 31.6,
+    "leg_average_speed_mps": 0.5,
+    "max_2s_sampled_displacement_rate_mps": 0.766,
+    "one_frame_max_mps_unreliable": 1.5
+  },
+  "drone": {
+    "sampled_path_m": 8.60593570991301,
+    "net_displacement_m": 7.331437025045228,
+    "peak_speed_mps": 1.2
+  },
+  "tracking": {
+    "window_s": 73.512,
+    "tracking_percent": 39.99347,
+    "predicted_percent": 5.033,
+    "lost_percent": 54.6169,
+    "unselected_percent": 0.22,
+    "acquiring_percent": 0.14,
+    "max_reported_observation_gap_s": 42.161
+  },
+  "events": {
+    "last_nonzero_command_s": 23.687,
+    "waiting_for_ack_s": 23.74,
+    "last_committed_goal_s": 22.711,
+    "new_goal_stamps_without_recorded_matching_commit_s": [
+      23.324,
+      23.917,
+      24.425,
+      24.97
+    ],
+    "all_four_reachable_candidates_rejected_visibility_s": 25.457,
+    "no_reachable_candidates_s": 27.461,
+    "last_target_observation_s": 34.189,
+    "target_loss_latched_s": 36.202
+  },
+  "interpretation": "Fresh goal acknowledgements stopped while newer trajectory generations continued with an old goal token; afterwards all reachable viewpoint candidates failed visibility and then no reachable candidate remained. Why new goals failed to commit and the precise cause of visibility rejection remain unproven."
+}

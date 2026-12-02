@@ -1,0 +1,27 @@
+# Outdoor profile (open field, GPS poses from the CubeOrange+ EKF via MAVROS). Use with  --config config/outdoor_field.yaml
+# Sunlight: the D435i's stereo depth still works outdoors (passive texture), but range noise grows ~z^2;
+# goals beyond 8 m are not trusted (vlm.max_target_range_m). Start with these conservative values.
+flight:
+  altitude_m: 3.0
+  max_speed_m_s: 1.0
+  lookahead_m: 1.5
+  standoff_m: 3.0
+geofence:
+  radius_m: 25.0
+  min_alt_m: 2.0
+  max_alt_m: 6.0
+camera:
+  max_depth_m: 8.0
+map:
+  size_xy_m: 50.0
+  resolution_m: 0.15
+  z_max_m: 8.0                   # fence ceiling 6 m + the flight band above it
+  band_below_m: 1.5
+  band_above_m: 1.0
+  obstacle_min_height_m: 0.4     # grass/uneven ground
+planner:
+  safety_margin_m: 0.6           # GPS position error of ~0.5 m on top of the drone's size
+vlm:
+  max_target_range_m: 8.0
+mission:
+  far_targets: true              # targets beyond depth range: advance along Molmo2's bearing (README, far targets)

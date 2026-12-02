@@ -1,0 +1,18 @@
+# torch/torchvision come from the Jetson index (setup_env.sh); constraints.txt pins them.
+ultralytics==8.4.202
+lap>=0.5.12
+numba>=0.60,<0.62
+numpy<2
+opencv-python==4.11.0.86
+scipy
+pymavlink>=2.4.41
+PyYAML
+requests
+pillow
+onnx>=1.15,<1.20
+onnxslim>=0.1.71
+# ArduPilot SITL build (setup_sitl.sh)
+empy==3.3.4
+pexpect
+future
+pyserial==3.5             # pymavlink's serial port (scripts/fcu_readonly_probe.py)

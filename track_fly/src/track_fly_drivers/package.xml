@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>track_fly_drivers</name>
+  <version>0.1.0</version>
+  <description>Native C++ sensor drivers for Track Fly: Intel RealSense D435i (librealsense2) and Livox
+    MID-360 (Livox SDK2 or passive UDP), and the Livox adapter in C++ (CPU or CUDA). Sensor data only; nothing here talks to the autopilot.</description>
+  <maintainer email="maintainers@example.org">Track Fly maintainers</maintainer>
+  <license>License not specified</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>ament_index_cpp</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_components</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>yaml-cpp</depend>
+  <depend>libjsoncpp-dev</depend>
+  <!-- CUDA (nvcc, JetPack) is optional: without it livox_adapter_native is CPU-only -->
+  <!-- config/mid360_config.json comes from track_fly's share directory -->
+  <exec_depend>track_fly</exec_depend>
+  <!-- librealsense2 (~/opt/librealsense-rsusb) and Livox SDK2 (/usr/local) are built from source on the Jetson -->
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

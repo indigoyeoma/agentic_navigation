@@ -1,0 +1,58 @@
+--- a/super_planner/src/traj_opt/exp_traj_optimizer_s4.cpp
++++ b/super_planner/src/traj_opt/exp_traj_optimizer_s4.cpp
+@@ -519,7 +519,8 @@
+     // One SFC normally means a single polynomial with no free internal
+     // spatial waypoint. Reuse that exact corridor twice so the soft view
+     // objective can influence path shape without enlarging free space.
+-    if (opt_vars.visibility.enabled && opt_vars.hPolytopes.size() == 1)
++    const bool visibility_split = opt_vars.visibility.enabled && opt_vars.hPolytopes.size() == 1;
++    if (visibility_split)
+         opt_vars.hPolytopes.push_back(opt_vars.hPolytopes.front());
+     // init internal variables size;
+     opt_vars.piece_num = static_cast<int>(opt_vars.hPolytopes.size());
+@@ -537,6 +538,14 @@
+         if (!processCorridorWithGuideTraj()) {
+             return false;
+         }
++    }
++    // The center of a duplicated SFC may coincide with an endpoint, which
++    // yields a nearly zero initial piece duration. Its midpoint lies inside
++    // this same convex corridor and provides balanced initialization instead.
++    if (visibility_split) {
++        opt_vars.points.col(0) = .5 * (opt_vars.headPVAJ.col(0) + opt_vars.tailPVAJ.col(0));
++        const double total_time = std::max(.02, opt_vars.guide_t.back());
++        opt_vars.times(0) = opt_vars.times(1) = .5 * total_time;
+     }
+     opt_vars.init_path.resize(3, opt_vars.piece_num + 1);
+     for (long i = 0; i < opt_vars.piece_num - 1; i++) {
+@@ -798,7 +807,7 @@
+             !std::isfinite(snapshot.prediction_horizon_s) || snapshot.prediction_horizon_s <= 0. ||
+             snapshot.prediction_horizon_s > 1.25 || snapshot.obstacles.size() > 128 ||
+             !std::isfinite(snapshot.sigma) || snapshot.sigma < .05 || snapshot.sigma > 2. ||
+-            !std::isfinite(snapshot.weight) || snapshot.weight < 0. || snapshot.weight > 1000.)
++            !std::isfinite(snapshot.weight) || snapshot.weight < 0. || snapshot.weight > 10000.)
+             throw std::invalid_argument("invalid visibility snapshot bounds");
+         for (const auto &p : snapshot.obstacles) for (double v : p)
+             if (!std::isfinite(v)) throw std::invalid_argument("invalid visibility obstacle");
+--- a/super_planner/include/traj_opt/track_fly_visibility_snapshot.hpp
++++ b/super_planner/include/traj_opt/track_fly_visibility_snapshot.hpp
+@@ -47,7 +47,7 @@
+     result.target_stamp_s = d[1]+d[2]*1e-9;
+     result.map_stamp_s = d[3]+d[4]*1e-9;
+     result.registered_world = true; result.enabled = true;
+-    result.sigma=.3; result.weight=1.; result.prediction_horizon_s=1.25;
++    result.sigma=.3; result.weight=10000.; result.prediction_horizon_s=1.25;
+     truncated = d[15] == 1.;
+     return true;
+ }
+--- a/super_planner/include/traj_opt/track_fly_visibility_cost.hpp
++++ b/super_planner/include/traj_opt/track_fly_visibility_cost.hpp
+@@ -34,7 +34,7 @@
+     Result out{0., {0., 0., 0.}, 0.};
+     if (obstacles.size() > 128 || !std::isfinite(target_elapsed) ||
+         !std::isfinite(sigma) || sigma < .05 || sigma > 2. ||
+-        !std::isfinite(weight) || weight < 0. || weight > 1000.)
++        !std::isfinite(weight) || weight < 0. || weight > 10000.)
+         return {NAN, {NAN, NAN, NAN}, NAN};
+     Vec3 target{};
+     for (std::size_t i = 0; i < 3; ++i) {

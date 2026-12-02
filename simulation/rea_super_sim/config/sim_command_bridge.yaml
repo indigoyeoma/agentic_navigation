@@ -1,0 +1,7 @@
+# Explicit simulation-only ROS -> Gazebo bridge. It is never loaded by the
+# ordinary sensor-bench launch; the opt-in experiment remaps the ROS endpoint.
+- ros_topic_name: /rea/sim/velocity_proposal
+  gz_topic_name: /rea_sim/command/twist
+  ros_type_name: geometry_msgs/msg/Twist
+  gz_type_name: gz.msgs.Twist
+  direction: ROS_TO_GZ

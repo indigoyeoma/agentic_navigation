@@ -1,0 +1,49 @@
+{
+  "drone_samples": 1519,
+  "actor_samples": 1520,
+  "paired_samples": 1519,
+  "unpaired_drone_samples": 0,
+  "drone_max_gap_ns": 100000000,
+  "actor_max_gap_ns": 50000000,
+  "max_pair_skew_ns": 4000000,
+  "sampled_drone_path_length_m": 28.235140940832718,
+  "drone_radius_m": 0.55,
+  "minimum_sampled_horizontal_pillar_clearance_m": 0.8523579883601231,
+  "closest_pillar": "pillar_2_2",
+  "closest_pillar_stamp_ns": 66000000000,
+  "minimum_sampled_horizontal_actor_root_distance_m": 4.76390625342575,
+  "median_sampled_horizontal_actor_root_distance_m": 5.435507277335351,
+  "p95_sampled_horizontal_actor_root_distance_m": 8.104310409811742,
+  "maximum_sampled_horizontal_actor_root_distance_m": 8.773700030719874,
+  "minimum_sampled_3d_actor_root_distance_m": 4.8226577406336375,
+  "selected_window": {
+    "start_ns": 2904000000,
+    "end_ns": 78800000000,
+    "duration_s": 75.896,
+    "heartbeat_hold_s": 0.30000000000000004,
+    "state_fraction_of_selected_window": {
+      "unselected": 0.0012648887951934226,
+      "acquiring": 0.0013175924949931485,
+      "tracking": 0.8603878992305259,
+      "predicted": 0.03952777484979446,
+      "lost": 0.09750184462949299,
+      "unknown": 0.0
+    },
+    "heartbeat_max_gap_s": 0.10300000000000001,
+    "reported_distinct_observations": 636,
+    "max_reported_observation_gap_s": 9.306000000000001
+  },
+  "limitations": [
+    "Discrete recorded samples only; no continuous clearance claim.",
+    "Path length connects recorded odometry samples and can miss intervening motion.",
+    "Distance percentiles weight paired samples equally, not time.",
+    "State fractions assume each heartbeat holds for at most 0.3 s; longer gaps are unknown.",
+    "Tracker status fractions are reported states, not proof of person visibility, identity, or following.",
+    "Observation gaps use only timestamps reported in recorded heartbeats and can miss unrecorded updates.",
+    "Pillar metric is horizontal and subtracts an assumed drone radius.",
+    "Actor root is renderer-sampled with unknown lag and is not a human body surface."
+  ],
+  "world_sha256": "46eebd6a728fee06f42d082b2f002bda5ba93d8c99afa8727d9aa0e1922c8662",
+  "drone_model_sha256": "749ce8f8b65be68389d92d8957a26a778885770d2cff60c0108da4357ca60ebe",
+  "radius_source": "drone model swept_envelope"
+}

@@ -1,0 +1,76 @@
+{
+  "scope": "workstation CPU single-image compatibility probe; not Nano, accuracy, or flight validation",
+  "platform": "Linux-6.17.0-29-generic-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "versions": {
+    "ultralytics": "8.3.40",
+    "torch": "2.7.0+cu128",
+    "onnx": "1.19.1",
+    "onnxruntime": "1.20.1",
+    "opencv": "4.11.0"
+  },
+  "weights_sha256": "1f47a78bf100391c2a140b7ac73a1caae18c32779be7d310658112f7ac9aa78a",
+  "onnx_sha256": "4554de5f09f13c2aa652412b03b75de8f641c61ed940644a7726df13f808e0b6",
+  "image_sha256": "c02019c4979c191eb739ddd944445ef408dad5679acab6fd520ef9d434bfbc63",
+  "image_size_wh": [
+    810,
+    1080
+  ],
+  "input_shape": [
+    1,
+    3,
+    640,
+    640
+  ],
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "intra_op_threads": 1,
+  "warmup_runs": 3,
+  "timed_runs": 3,
+  "resize_mode": "ultralytics_linear",
+  "native_ultralytics_comparison": "static LetterBox tensor exact equality; native NMS/scale_boxes on PyTorch output agree within absolute tolerances",
+  "max_raw_absolute_difference": 0.00115966796875,
+  "detections": [
+    {
+      "box": [
+        50.12205362319946,
+        398.3286895751953,
+        246.42197942733765,
+        903.7256698608398
+      ],
+      "confidence": 0.9145689010620117
+    },
+    {
+      "box": [
+        666.4249992370605,
+        392.9754295349121,
+        809.1596488952637,
+        878.8515243530273
+      ],
+      "confidence": 0.8846926689147949
+    },
+    {
+      "box": [
+        222.60338401794434,
+        406.95714569091797,
+        347.76765060424805,
+        859.0428657531738
+      ],
+      "confidence": 0.8462916612625122
+    },
+    {
+      "box": [
+        0.436307430267334,
+        551.3018417358398,
+        75.03054857254028,
+        873.9331169128418
+      ],
+      "confidence": 0.6105334758758545
+    }
+  ],
+  "end_to_end_ms": {
+    "p50": 216.625722,
+    "p95": 226.82046029999998
+  }
+}

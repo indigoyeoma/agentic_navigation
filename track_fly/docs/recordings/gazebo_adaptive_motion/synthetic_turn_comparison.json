@@ -1,0 +1,30 @@
+{
+  "kind": "synthetic estimator comparison",
+  "results": [
+    {
+      "mode": "legacy",
+      "seed_count": 20,
+      "sample_rate_hz": 5.0,
+      "speed_m_s": 0.7,
+      "position_noise_std_m": 0.03,
+      "turn_degrees": 90.0,
+      "median_heading_response_s": 1.6,
+      "median_velocity_response_s": 1.6,
+      "steady_velocity_rmse_m_s": 0.03070866309024926
+    },
+    {
+      "mode": "adaptive",
+      "seed_count": 20,
+      "sample_rate_hz": 5.0,
+      "speed_m_s": 0.7,
+      "position_noise_std_m": 0.03,
+      "turn_degrees": 90.0,
+      "median_heading_response_s": 1.4000000000000008,
+      "median_velocity_response_s": 0.6,
+      "steady_velocity_rmse_m_s": 0.021272484068093393
+    }
+  ],
+  "limitations": [
+    "Synthetic noisy position observations; not a real-camera or Gazebo performance measurement."
+  ]
+}

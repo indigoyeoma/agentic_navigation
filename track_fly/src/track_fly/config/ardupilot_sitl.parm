@@ -1,0 +1,11 @@
+# Extra parameters for the ArduPilot SITL instance used to test the telemetry
+# adapter. They are the stream rates the real CubeOrange+ needs on its USB port
+# (SERIAL0) for a usable pose rate; set the same SR0_* values on the vehicle
+# with Mission Planner or QGroundControl.
+SR0_POSITION    20
+SR0_EXTRA1      20
+SR0_EXTRA2      5
+SR0_EXTRA3      2
+SR0_EXT_STAT    5
+SR0_RAW_SENS    10
+SR0_RC_CHAN     2

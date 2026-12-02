@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "created_utc": "2026-11-03T03:34:57.780597+00:00",
+  "library_path": "/home/nvidiasims/research_uav/realworld_drone/work/odometry_hemisphere_fix/build/librea_odometry_hemisphere.so",
+  "library_sha256": "63a8abf9b32ab1ae7c4f07b34991bda9c1a359be75d0cd0fe67ac42b20c485a0",
+  "class_name": "gz::sim::systems::OdometryPublisher",
+  "upstream_version": "8.11.0",
+  "upstream_patch_reference_commit": "b791db8dd6fecf85f191a8796ff2dd817f951c07",
+  "source_urls": {
+    "cc": "https://raw.githubusercontent.com/gazebosim/gz-sim/gz-sim8_8.11.0/src/systems/odometry_publisher/OdometryPublisher.cc",
+    "hh": "https://raw.githubusercontent.com/gazebosim/gz-sim/gz-sim8_8.11.0/src/systems/odometry_publisher/OdometryPublisher.hh",
+    "patch_reference": "https://raw.githubusercontent.com/gazebosim/gz-sim/b791db8dd6fecf85f191a8796ff2dd817f951c07/src/systems/odometry_publisher/OdometryPublisher.cc"
+  },
+  "source_sha256": {
+    "cc_original": "a4acf7d2c4970b0505b60351be94450d51575c7427e5cc92032e340e9b9cce29",
+    "hh": "c11380727b5b8c5906999f6c7857c9e10c5d53b863f78e9f2175cd5b8a94460e",
+    "patch_reference": "eeb02e657479bc6c44691493ed4229d290a465532163052c3799f72a2295bbfa"
+  },
+  "patched_source_sha256": "eeb02e657479bc6c44691493ed4229d290a465532163052c3799f72a2295bbfa",
+  "patch_sha256": "87d4981a3ef3f33ad7e472bf201a1a20a905120c9901750f3e616fa5c0eb002b",
+  "patch": "upstream quaternion hemisphere continuity only; no rate clamping",
+  "dependencies": {
+    "gz_sim": "8.11.0",
+    "gz_math": "7.6.0"
+  },
+  "regression": {
+    "passed": true,
+    "checks": 33,
+    "stationary_sign_flip_rate": 0,
+    "moving_sign_flip_rate": 0.35,
+    "original_sign_flip_rate": 6282.84,
+    "real_fast_rate": 2.4,
+    "angular_guard": 1.2,
+    "rate_clamping": false
+  },
+  "system_install_modified": false
+}

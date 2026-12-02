@@ -1,0 +1,4685 @@
+{
+  "metadata": {
+    "kind": "synthetic 2-D kinematic research experiment; not flight or rendered perception",
+    "dt_s": 0.1,
+    "speed_m_s": 0.5,
+    "scenario": "continue",
+    "grid_resolution_m": 1.0,
+    "oracle_map": false,
+    "map_source": "scan",
+    "scan_outage_ticks": [
+      20,
+      40
+    ],
+    "camera_outage_ticks": null,
+    "moving_distractor": false,
+    "detection_source": "oracle boxes",
+    "detector_backend": null,
+    "selection_tick": null,
+    "selection_index": null,
+    "supervised": false,
+    "operator_enable_tick": null,
+    "operator_reset_tick": null,
+    "limitations": [
+      "point people with oracle detection boxes",
+      "perfect localization",
+      "idealized 2-D sampled scan and static occupancy",
+      "synthetic pinhole depth patch and appearance",
+      "no vehicle dynamics",
+      "no detector accuracy validation",
+      "no SUPER, PX4, sensor noise, or 3-D collision"
+    ]
+  },
+  "obstacles": [
+    [
+      6,
+      2
+    ],
+    [
+      6,
+      3
+    ],
+    [
+      6,
+      4
+    ],
+    [
+      6,
+      5
+    ]
+  ],
+  "frames": [
+    {
+      "t": 0.0,
+      "person_gt": [
+        4.5,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        2.5,
+        6.5,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        4.5,
+        6.55,
+        1.0
+      ],
+      "belief_status": "acquiring",
+      "belief_position": [
+        4.5,
+        6.55,
+        1.0
+      ],
+      "plan_mode": null,
+      "separation_m": 2.0,
+      "previous_interval_closest_m": null,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          4.5,
+          6.55,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "selected"
+      ],
+      "belief_reason": "confirming selected person across source observations",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 49
+    },
+    {
+      "t": 0.1,
+      "person_gt": [
+        4.58,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        2.5,
+        6.5,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        4.579999923706055,
+        6.5519999980926515,
+        1.0
+      ],
+      "belief_status": "acquiring",
+      "belief_position": [
+        4.54445427584999,
+        6.55111135689625,
+        1.0
+      ],
+      "plan_mode": null,
+      "separation_m": 2.08,
+      "previous_interval_closest_m": 2.0,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          4.579999923706055,
+          6.5519999980926515,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "selected"
+      ],
+      "belief_reason": "confirming selected person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 49
+    },
+    {
+      "t": 0.2,
+      "person_gt": [
+        4.66,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        2.5,
+        6.5,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        4.6600000858306885,
+        6.554000002145767,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        4.606799717347291,
+        6.552669992933683,
+        1.0
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.16,
+      "previous_interval_closest_m": 2.08,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          4.6600000858306885,
+          6.554000002145767,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "selected"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 49
+    },
+    {
+      "t": 0.3,
+      "person_gt": [
+        4.74,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        2.549812703274537,
+        6.504323724376384,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        4.739891971685799,
+        6.504323724376384,
+        0.9999999999999996
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        4.687008110312063,
+        6.52872962797489,
+        0.9999999999999998
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.1901915645281065,
+      "previous_interval_closest_m": 2.16,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          4.739891971685799,
+          6.504323724376384,
+          0.9999999999999996
+        ]
+      ],
+      "detector_ids": [
+        "selected"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 49
+    },
+    {
+      "t": 0.4,
+      "person_gt": [
+        4.82,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        2.599776067363906,
+        6.506237424685511,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        4.819005477126643,
+        6.587083939382982,
+        1.0000000000000004
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        4.77445432594538,
+        6.553358989270501,
+        1.0
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.22023269422752,
+      "previous_interval_closest_m": 2.1901915645281065,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          4.819005477126643,
+          6.587083939382982,
+          1.0000000000000004
+        ]
+      ],
+      "detector_ids": [
+        "selected"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 49
+    },
+    {
+      "t": 0.5,
+      "person_gt": [
+        4.9,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        2.649654560547592,
+        6.5097210890960095,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        4.899951824736534,
+        6.50222781596865,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        4.863380392853705,
+        6.5308389468846215,
+        1.0
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.2503664360360216,
+      "previous_interval_closest_m": 2.22023269422752,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          4.899951824736534,
+          6.50222781596865,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "selected"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 49
+    },
+    {
+      "t": 0.6,
+      "person_gt": [
+        4.98,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        2.699632688378361,
+        6.5111998515959755,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        4.979141793552642,
+        6.589951758509447,
+        0.9999999999999991
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        4.95062408866756,
+        6.553761727374973,
+        0.9999999999999997
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.2803948150678375,
+      "previous_interval_closest_m": 2.2503664360360216,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          4.979141793552642,
+          6.589951758509447,
+          0.9999999999999991
+        ]
+      ],
+      "detector_ids": [
+        "selected"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 49
+    },
+    {
+      "t": 0.7,
+      "person_gt": [
+        5.0600000000000005,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        2.749552582030579,
+        6.514029024222597,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        5.057817560302649,
+        6.615428388214498,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        5.035881715080374,
+        6.579526960991264,
+        0.9999999999999998
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.3104900096564376,
+      "previous_interval_closest_m": 2.2803948150678375,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          5.057817560302649,
+          6.615428388214498,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "selected"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 49
+    },
+    {
+      "t": 0.8,
+      "person_gt": [
+        5.140000000000001,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        2.799380024564256,
+        6.518179442340462,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        5.139234809088366,
+        6.5267082848762685,
+        1.0000000000000004
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        5.1206036054890225,
+        6.5641408205619225,
+        1.0
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.340690573641171,
+      "previous_interval_closest_m": 2.3104900096564376,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          5.139234809088366,
+          6.5267082848762685,
+          1.0000000000000004
+        ]
+      ],
+      "detector_ids": [
+        "selected"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 49
+    },
+    {
+      "t": 0.9,
+      "person_gt": [
+        5.22,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        2.8493019005629057,
+        6.520973417425438,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        5.21982855218766,
+        6.508653952897999,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        5.2045535426826905,
+        6.546479184358544,
+        1.0
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.370790872876212,
+      "previous_interval_closest_m": 2.340690573641171,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          5.21982855218766,
+          6.508653952897999,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "selected"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 49
+    },
+    {
+      "t": 1.0,
+      "person_gt": [
+        5.3,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        2.899279680802262,
+        6.52246388122795,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        5.298825398132347,
+        6.608461248000268,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        5.287385994239737,
+        6.566289181498382,
+        1.0
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.4008254157619855,
+      "previous_interval_closest_m": 2.370790872876212,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          5.298825398132347,
+          6.608461248000268,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 49
+    },
+    {
+      "t": 1.1,
+      "person_gt": [
+        5.38,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        2.94921891382833,
+        6.524928227950328,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        5.379838947802487,
+        6.50877562793642,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        5.370027870402513,
+        6.549939233299391,
+        1.0
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.4309089052119304,
+      "previous_interval_closest_m": 2.4008254157619855,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          5.379838947802487,
+          6.50877562793642,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 49
+    },
+    {
+      "t": 1.2,
+      "person_gt": [
+        5.46,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        2.99920047968288,
+        6.526285826833373,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        5.4588302364591,
+        6.6132111119855885,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        5.451898521852493,
+        6.568688055364674,
+        1.0
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.4609399065977375,
+      "previous_interval_closest_m": 2.4309089052119304,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          5.4588302364591,
+          6.6132111119855885,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 49
+    },
+    {
+      "t": 1.3,
+      "person_gt": [
+        5.54,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.0491510301508167,
+        6.528509002028929,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        5.539839062307012,
+        6.5093090986626985,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        5.5337583513960595,
+        6.553092283713053,
+        1.0
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.491012114341362,
+      "previous_interval_closest_m": 2.4609399065977375,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          5.539839062307012,
+          6.5093090986626985,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 49
+    },
+    {
+      "t": 1.4,
+      "person_gt": [
+        5.62,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.099135452907202,
+        6.529756993098998,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        5.618835452068045,
+        6.617701743509322,
+        0.9999999999999996
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        5.615020001717226,
+        6.5713244984180195,
+        0.9999999999999999
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.521040170927007,
+      "previous_interval_closest_m": 2.491012114341362,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          5.618835452068045,
+          6.617701743509322,
+          0.9999999999999996
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 46
+    },
+    {
+      "t": 1.5,
+      "person_gt": [
+        5.7,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.1490936492476576,
+        6.531801160021846,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        5.699831672927586,
+        6.510184993273741,
+        0.9999999999999996
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        5.696350124957292,
+        6.556028012544924,
+        0.9999999999999998
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.5511045694144663,
+      "previous_interval_closest_m": 2.521040170927007,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          5.699831672927586,
+          6.510184993273741,
+          0.9999999999999996
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 46
+    },
+    {
+      "t": 1.6,
+      "person_gt": [
+        5.78,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.1990802754847656,
+        6.532957532553372,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        5.7788396599139285,
+        6.622008677572575,
+        0.9999999999999996
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        5.777172200689567,
+        6.57414950361155,
+        0.9999999999999997
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.5811301445963166,
+      "previous_interval_closest_m": 2.5511045694144663,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          5.7788396599139285,
+          6.622008677572575,
+          0.9999999999999996
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 1.7,
+      "person_gt": [
+        5.86,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.249043818698846,
+        6.534866550493236,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        5.859819099833638,
+        6.51132074946566,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        5.858103906516387,
+        6.558827457359049,
+        0.9999999999999998
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.6111889738236114,
+      "previous_interval_closest_m": 2.5811301445963166,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          5.859819099833638,
+          6.51132074946566,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 1.8,
+      "person_gt": [
+        5.94,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.299032153709243,
+        6.535946533311766,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        5.938840881713413,
+        6.6262057685420235,
+        0.9999999999999996
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        5.9385843102263935,
+        6.577102467457201,
+        0.9999999999999997
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.6412124712712486,
+      "previous_interval_closest_m": 2.6111889738236114,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          5.938840881713413,
+          6.6262057685420235,
+          0.9999999999999996
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 1.9,
+      "person_gt": [
+        6.0200000000000005,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.3489995766469183,
+        6.5377511509908075,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        6.019803084125341,
+        6.512634059601608,
+        0.9999999999999996
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        6.019206390596866,
+        6.561555104212309,
+        0.9999999999999997
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.671267191980891,
+      "previous_interval_closest_m": 2.6412124712712486,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          6.019803084125341,
+          6.512634059601608,
+          0.9999999999999996
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 2.0,
+      "person_gt": [
+        6.1,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.3989892352742856,
+        6.5387680238045185,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        6.0988380417244965,
+        6.6303528562727045,
+        0.9999999999999991
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        6.0994226923578525,
+        6.580129419754536,
+        0.9999999999999996
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.701288972108296,
+      "previous_interval_closest_m": 2.671267191980891,
+      "scan_age_s": 0.2,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          6.0988380417244965,
+          6.6303528562727045,
+          0.9999999999999991
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 2.1,
+      "person_gt": [
+        6.18,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.4489595823365815,
+        6.540489771310311,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        6.179784589806685,
+        6.51405615839508,
+        1.0000000000000004
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        6.179812279998385,
+        6.56425410775604,
+        0.9999999999999998
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.731340547147488,
+      "previous_interval_closest_m": 2.701288972108296,
+      "scan_age_s": 0.30000000000000004,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          6.179784589806685,
+          6.51405615839508,
+          1.0000000000000004
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 2.2,
+      "person_gt": [
+        6.26,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.4989502657283857,
+        6.541454952132948,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        6.258829545778589,
+        6.634489104718134,
+        0.9999999999999996
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        6.259836193926432,
+        6.583192546215605,
+        0.9999999999999997
+      ],
+      "plan_mode": "following",
+      "separation_m": 2.761360923200315,
+      "previous_interval_closest_m": 2.731340547147488,
+      "scan_age_s": 0.4,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          6.258829545778589,
+          6.634489104718134,
+          0.9999999999999996
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 2.3,
+      "person_gt": [
+        6.34,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        6.339765025202854,
+        6.51553895853983,
+        0.9999999999999996
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        6.340064217020663,
+        6.5669473700244145,
+        0.9999999999999997
+      ],
+      "plan_mode": null,
+      "separation_m": 2.791410002799255,
+      "previous_interval_closest_m": 2.761360923200315,
+      "scan_age_s": 0.5,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          6.339765025202854,
+          6.51553895853983,
+          0.9999999999999996
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 2.4,
+      "person_gt": [
+        6.42,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        6.418809581740107,
+        6.639387632931726,
+        1.0000000000000004
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        6.419958704022617,
+        6.586474681006247,
+        0.9999999999999999
+      ],
+      "plan_mode": null,
+      "separation_m": 2.871400727960018,
+      "previous_interval_closest_m": 2.791410002799255,
+      "scan_age_s": 0.6000000000000001,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          6.418809581740107,
+          6.639387632931726,
+          1.0000000000000004
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 2.5,
+      "person_gt": [
+        6.5,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        6.499789745218212,
+        6.513919839520787,
+        0.9999999999999996
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        6.500098315287581,
+        6.568966343246461,
+        0.9999999999999998
+      ],
+      "plan_mode": null,
+      "separation_m": 2.9513919558965576,
+      "previous_interval_closest_m": 2.871400727960018,
+      "scan_age_s": 0.7000000000000001,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          6.499789745218212,
+          6.513919839520787,
+          0.9999999999999996
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 2.6,
+      "person_gt": [
+        6.58,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        6.578725922611448,
+        6.645422738540029,
+        0.9999999999999996
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        6.579898577243102,
+        6.589490678876474,
+        0.9999999999999997
+      ],
+      "plan_mode": null,
+      "separation_m": 3.031383646807592,
+      "previous_interval_closest_m": 2.9513919558965576,
+      "scan_age_s": 0.8,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          6.578725922611448,
+          6.645422738540029,
+          0.9999999999999996
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 2.7,
+      "person_gt": [
+        6.66,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        6.659801775486189,
+        6.512952963170713,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        6.659994433186104,
+        6.5709414988500345,
+        0.9999999999999998
+      ],
+      "plan_mode": null,
+      "separation_m": 3.1113757649846923,
+      "previous_interval_closest_m": 3.031383646807592,
+      "scan_age_s": 0.9,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          6.659801775486189,
+          6.512952963170713,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 2.8,
+      "person_gt": [
+        6.74,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        6.738645343563323,
+        6.651412411880062,
+        0.9999999999999996
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        6.739742691805955,
+        6.5924643329030745,
+        0.9999999999999997
+      ],
+      "plan_mode": null,
+      "separation_m": 3.1913682782993984,
+      "previous_interval_closest_m": 3.1113757649846923,
+      "scan_age_s": 1.0,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          6.738645343563323,
+          6.651412411880062,
+          0.9999999999999996
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 2.9,
+      "person_gt": [
+        6.82,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        6.819815189980651,
+        6.511942628785709,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        6.819829310369407,
+        6.572878884199401,
+        0.9999999999999998
+      ],
+      "plan_mode": null,
+      "separation_m": 3.271361157765564,
+      "previous_interval_closest_m": 3.1913682782993984,
+      "scan_age_s": 1.1,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          6.819815189980651,
+          6.511942628785709,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 3.0,
+      "person_gt": [
+        6.9,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        6.898567682643367,
+        6.657362627995442,
+        1.0000000000000004
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        6.899553834928439,
+        6.595401332816907,
+        1.0
+      ],
+      "plan_mode": null,
+      "separation_m": 3.351354377164378,
+      "previous_interval_closest_m": 3.271361157765564,
+      "scan_age_s": 1.2000000000000002,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          6.898567682643367,
+          6.657362627995442,
+          1.0000000000000004
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 3.1,
+      "person_gt": [
+        6.98,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        6.979830072712248,
+        6.510894067503217,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        6.979652928797346,
+        6.574782765500744,
+        1.0
+      ],
+      "plan_mode": null,
+      "separation_m": 3.4313479127218245,
+      "previous_interval_closest_m": 3.351354377164378,
+      "scan_age_s": 1.3,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          6.979830072712248,
+          6.510894067503217,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 3.2,
+      "person_gt": [
+        7.0600000000000005,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        7.058492586519363,
+        6.663277617344918,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        7.059370386730643,
+        6.5983067825062705,
+        1.0
+      ],
+      "plan_mode": null,
+      "separation_m": 3.511341742830226,
+      "previous_interval_closest_m": 3.4313479127218245,
+      "scan_age_s": 1.4000000000000001,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          7.058492586519363,
+          6.663277617344918,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 3.3,
+      "person_gt": [
+        7.140000000000001,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        7.139845778913846,
+        6.509812179917041,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        7.139493504809096,
+        6.576656762409917,
+        1.0
+      ],
+      "plan_mode": null,
+      "separation_m": 3.591335847806996,
+      "previous_interval_closest_m": 3.511341742830226,
+      "scan_age_s": 1.5,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          7.139845778913846,
+          6.509812179917041,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 3.4,
+      "person_gt": [
+        7.220000000000001,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        7.218419474224709,
+        6.669161045944371,
+        1.0000000000000009
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        7.219211932340419,
+        6.601184786792144,
+        1.0000000000000002
+      ],
+      "plan_mode": null,
+      "separation_m": 3.6713302096849283,
+      "previous_interval_closest_m": 3.591335847806996,
+      "scan_age_s": 1.6,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          7.218419474224709,
+          6.669161045944371,
+          1.0000000000000009
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 3.5,
+      "person_gt": [
+        7.300000000000001,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        7.299862364510949,
+        6.508701057636035,
+        1.0000000000000004
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        7.299363662090878,
+        6.578504186147966,
+        1.0000000000000002
+      ],
+      "plan_mode": null,
+      "separation_m": 3.751324812029314,
+      "previous_interval_closest_m": 3.6713302096849283,
+      "scan_age_s": 1.7000000000000002,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          7.299862364510949,
+          6.508701057636035,
+          1.0000000000000004
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 3.6,
+      "person_gt": [
+        7.380000000000001,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        7.37834824341723,
+        6.675016364526812,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        7.379085438797251,
+        6.604038587245166,
+        1.0000000000000002
+      ],
+      "plan_mode": null,
+      "separation_m": 3.8313196397779645,
+      "previous_interval_closest_m": 3.751324812029314,
+      "scan_age_s": 1.8,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          7.37834824341723,
+          6.675016364526812,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 3.7,
+      "person_gt": [
+        7.460000000000001,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        7.459879635070811,
+        6.507564062573421,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        7.459265921278073,
+        6.580328058037224,
+        1.0000000000000002
+      ],
+      "plan_mode": null,
+      "separation_m": 3.9113146791008697,
+      "previous_interval_closest_m": 3.8313196397779645,
+      "scan_age_s": 1.9000000000000001,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          7.459879635070811,
+          6.507564062573421,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 3.8,
+      "person_gt": [
+        7.540000000000001,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        7.53827879565641,
+        6.6808467806055365,
+        0.9999999999999982
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        7.538990096195053,
+        6.6068708266148,
+        0.9999999999999997
+      ],
+      "plan_mode": null,
+      "separation_m": 3.9913099172767232,
+      "previous_interval_closest_m": 3.9113146791008697,
+      "scan_age_s": 2.0,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          7.53827879565641,
+          6.6808467806055365,
+          0.9999999999999982
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 3.9,
+      "person_gt": [
+        7.620000000000001,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        7.619897626230281,
+        6.506404032896148,
+        0.9999999999999991
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        7.6191971074246725,
+        6.5821310648385465,
+        0.9999999999999996
+      ],
+      "plan_mode": null,
+      "separation_m": 4.071305342584011,
+      "previous_interval_closest_m": 3.9913099172767232,
+      "scan_age_s": 2.1,
+      "scan_fresh": false,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          7.619897626230281,
+          6.506404032896148,
+          0.9999999999999991
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 45
+    },
+    {
+      "t": 4.0,
+      "person_gt": [
+        7.7,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.548922894990092,
+        6.543109136122731,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        7.698210563459776,
+        6.686655167206813,
+        0.9999999999999991
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        7.698920981919051,
+        6.609683757375133,
+        0.9999999999999994
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.151300944204682,
+      "previous_interval_closest_m": 4.071305342584011,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          7.698210563459776,
+          6.686655167206813,
+          0.9999999999999991
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 44
+    },
+    {
+      "t": 4.1,
+      "person_gt": [
+        7.780000000000001,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.5989071239338566,
+        6.544364865750212,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        7.779888934693043,
+        6.506926999794418,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        7.779143935788458,
+        6.584376983443111,
+        0.9999999999999996
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.181328243465717,
+      "previous_interval_closest_m": 4.151300944204682,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          7.779888934693043,
+          6.506926999794418,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 44
+    },
+    {
+      "t": 4.2,
+      "person_gt": [
+        7.86,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.6489015533057656,
+        6.5451112113653345,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        7.858175210662205,
+        6.690667934231772,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        7.858874113859919,
+        6.612387756739949,
+        0.9999999999999997
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.211340065720346,
+      "previous_interval_closest_m": 4.181328243465717,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          7.858175210662205,
+          6.690667934231772,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 44
+    },
+    {
+      "t": 4.3,
+      "person_gt": [
+        7.9399999999999995,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.6988861527320775,
+        6.546352106280761,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        7.939870445617213,
+        6.508114896570579,
+        0.9999999999999991
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        7.93910672243438,
+        6.58670579397639,
+        0.9999999999999996
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.241367136106515,
+      "previous_interval_closest_m": 4.211340065720346,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          7.939870445617213,
+          6.508114896570579,
+          0.9999999999999991
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 44
+    },
+    {
+      "t": 4.4,
+      "person_gt": [
+        8.02,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.7488807319145283,
+        6.547088348339925,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.018149130870553,
+        6.694485259816709,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.01884268378269,
+        6.615106481802595,
+        0.9999999999999997
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.271378830630731,
+      "previous_interval_closest_m": 4.241367136106515,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.018149130870553,
+          6.694485259816709,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 44
+    },
+    {
+      "t": 4.5,
+      "person_gt": [
+        8.1,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.7988656642662884,
+        6.548315759350944,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.099851353255945,
+        6.509318971503153,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.099081630125013,
+        6.589047889981233,
+        0.9999999999999998
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.301405698911593,
+      "previous_interval_closest_m": 4.271378830630731,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.099851353255945,
+          6.509318971503153,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 44
+    },
+    {
+      "t": 4.6,
+      "person_gt": [
+        8.18,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.84886037540353,
+        6.549042985796937,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.178121749376627,
+        6.698317120694154,
+        1.0000000000000009
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.178820223481996,
+        6.617837156678277,
+        1.0
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.331417281006936,
+      "previous_interval_closest_m": 4.301405698911593,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.178121749376627,
+          6.698317120694154,
+          1.0000000000000009
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 42
+    },
+    {
+      "t": 4.7,
+      "person_gt": [
+        8.26,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.898845608470211,
+        6.550258088784164,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.259832521024066,
+        6.510536320628738,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.259063194485941,
+        6.591400722223772,
+        1.0
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.361443969862252,
+      "previous_interval_closest_m": 4.331417281006936,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.259832521024066,
+          6.510536320628738,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 42
+    },
+    {
+      "t": 4.8,
+      "person_gt": [
+        8.34,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.948840436468653,
+        6.550977236478477,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.338092236281668,
+        6.702160793098274,
+        0.9999999999999991
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.338801812385425,
+        6.620577390906387,
+        0.9999999999999998
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.3914554524703755,
+      "previous_interval_closest_m": 4.361443969862252,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.338092236281668,
+          6.702160793098274,
+          0.9999999999999991
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 42
+    },
+    {
+      "t": 4.9,
+      "person_gt": [
+        8.42,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        3.9988259424950305,
+        6.552181058428343,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.419813392898881,
+        6.5117644455610595,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.419047140136975,
+        6.593762079259762,
+        0.9999999999999999
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.421481981147685,
+      "previous_interval_closest_m": 4.3914554524703755,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.419813392898881,
+          6.5117644455610595,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 42
+    },
+    {
+      "t": 5.0,
+      "person_gt": [
+        8.5,
+        6.5,
+        1.0
+      ],
+      "drone_gt": [
+        4.04882087453978,
+        6.552892936115039,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.498062128449483,
+        6.706013990207595,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.498784371263232,
+        6.623325145839696,
+        0.9999999999999999
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.451493375219565,
+      "previous_interval_closest_m": 4.421481981147685,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.498062128449483,
+          6.706013990207595,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 39
+    },
+    {
+      "t": 5.1,
+      "person_gt": [
+        8.5,
+        6.42,
+        1.0
+      ],
+      "drone_gt": [
+        4.098806629498054,
+        6.5540863770441815,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.498516014890736,
+        6.5137464126418765,
+        1.0000000000000009
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.557015505282696,
+        6.596331925793159,
+        1.0000000000000002
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.403235428756804,
+      "previous_interval_closest_m": 4.403235428756804,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.498516014890736,
+          6.5137464126418765,
+          1.0000000000000009
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 39
+    },
+    {
+      "t": 5.2,
+      "person_gt": [
+        8.5,
+        6.34,
+        1.0
+      ],
+      "drone_gt": [
+        4.1488015317563445,
+        6.5548003435587985,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.49860453468959,
+        6.487289566984229,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.59700009804495,
+        6.5659580350444315,
+        1.0000000000000002
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.356497136190831,
+      "previous_interval_closest_m": 4.356497136190831,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.49860453468959,
+          6.487289566984229,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 39
+    },
+    {
+      "t": 5.3,
+      "person_gt": [
+        8.5,
+        6.26,
+        1.0
+      ],
+      "drone_gt": [
+        4.198801173684165,
+        6.554989571172366,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.499502877435486,
+        6.458265810019283,
+        1.0000000000000009
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.62219654733191,
+        6.532591131081229,
+        1.0000000000000004
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.311302609490683,
+      "previous_interval_closest_m": 4.311302609490683,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.499502877435486,
+          6.458265810019283,
+          1.0000000000000009
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 39
+    },
+    {
+      "t": 5.4,
+      "person_gt": [
+        8.5,
+        6.18,
+        1.0
+      ],
+      "drone_gt": [
+        4.248799706173302,
+        6.554606492939193,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.500172713292852,
+        6.214096818890134,
+        0.9999999999999991
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.635511182832499,
+        6.438951572250656,
+        1.0
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.267673132139387,
+      "previous_interval_closest_m": 4.267673132139387,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.500172713292852,
+          6.214096818890134,
+          0.9999999999999991
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 37
+    },
+    {
+      "t": 5.5,
+      "person_gt": [
+        8.5,
+        6.1,
+        1.0
+      ],
+      "drone_gt": [
+        4.298759625129077,
+        6.552604869115283,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.50068091432785,
+        6.125833933516461,
+        0.9999999999999991
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.639578751023945,
+        6.337168288719549,
+        0.9999999999999998
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.225549887883521,
+      "previous_interval_closest_m": 4.225549887883521,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.50068091432785,
+          6.125833933516461,
+          0.9999999999999991
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 37
+    },
+    {
+      "t": 5.6,
+      "person_gt": [
+        8.5,
+        6.02,
+        1.0
+      ],
+      "drone_gt": [
+        4.34874154209035,
+        6.553949479421814,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.500722168136798,
+        6.034553143446054,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.6366255316859,
+        6.2292069441341695,
+        0.9999999999999999
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.185456824641873,
+      "previous_interval_closest_m": 4.185456824641873,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.500722168136798,
+          6.034553143446054,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 37
+    },
+    {
+      "t": 5.7,
+      "person_gt": [
+        8.5,
+        5.9399999999999995,
+        1.0
+      ],
+      "drone_gt": [
+        4.39873829409424,
+        6.553379576744618,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.514991356828377,
+        6.137942591645307,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.632534952740222,
+        6.170182910145427,
+        0.9999999999999999
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.146876184008443,
+      "previous_interval_closest_m": 4.146876184008443,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.514991356828377,
+          6.137942591645307,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 37
+    },
+    {
+      "t": 5.8,
+      "person_gt": [
+        8.5,
+        5.859999999999999,
+        1.0
+      ],
+      "drone_gt": [
+        4.448711451008519,
+        6.551741410690497,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.50148308534539,
+        5.876386839340602,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.620874949798328,
+        6.054923203316363,
+        0.9999999999999999
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.1099203260469155,
+      "previous_interval_closest_m": 4.1099203260469155,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.50148308534539,
+          5.876386839340602,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 5.9,
+      "person_gt": [
+        8.5,
+        5.779999999999999,
+        1.0
+      ],
+      "drone_gt": [
+        4.498692267273108,
+        6.553126331455531,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.522815862540623,
+        5.9716023322649585,
+        1.0
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.613054214155818,
+        5.989051763201851,
+        0.9999999999999999
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.075314453679606,
+      "previous_interval_closest_m": 4.075314453679606,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.522815862540623,
+          5.9716023322649585,
+          1.0
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 6.0,
+      "person_gt": [
+        8.5,
+        5.7,
+        1.0
+      ],
+      "drone_gt": [
+        4.548691934788916,
+        6.553308672642916,
+        1.0
+      ],
+      "visible_sensor": true,
+      "target_line_of_sight": true,
+      "measurement": [
+        8.50087025524544,
+        5.706347116515266,
+        0.9999999999999991
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        8.59755482153797,
+        5.868428816742141,
+        0.9999999999999997
+      ],
+      "plan_mode": "following",
+      "separation_m": 4.042396704556564,
+      "previous_interval_closest_m": 4.042396704556564,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 1,
+      "track_id": 1,
+      "candidate_positions": [
+        [
+          8.50087025524544,
+          5.706347116515266,
+          0.9999999999999991
+        ]
+      ],
+      "detector_ids": [
+        "new-target-id"
+      ],
+      "belief_reason": "tracking confirmed person",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 6.1,
+      "person_gt": [
+        8.5,
+        5.619999999999999,
+        1.0
+      ],
+      "drone_gt": [
+        4.5986218690738925,
+        6.55595473808012,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.612311583953897,
+        5.798527192601491,
+        0.9999999999999997
+      ],
+      "plan_mode": "recovery",
+      "separation_m": 4.012077092006473,
+      "previous_interval_closest_m": 4.012077092006473,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 6.2,
+      "person_gt": [
+        8.5,
+        5.54,
+        1.0
+      ],
+      "drone_gt": [
+        4.6486030482042215,
+        6.5573265007206585,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.627068346369823,
+        5.728625568460841,
+        0.9999999999999997
+      ],
+      "plan_mode": "recovery",
+      "separation_m": 3.983492398558124,
+      "previous_interval_closest_m": 3.983492398558124,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 6.3,
+      "person_gt": [
+        8.5,
+        5.459999999999999,
+        1.0
+      ],
+      "drone_gt": [
+        4.698602975603101,
+        6.557411706980995,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.64182510878575,
+        5.658723944320192,
+        0.9999999999999996
+      ],
+      "plan_mode": "recovery",
+      "separation_m": 3.95663136919685,
+      "previous_interval_closest_m": 3.95663136919685,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 6.4,
+      "person_gt": [
+        8.5,
+        5.38,
+        1.0
+      ],
+      "drone_gt": [
+        4.748588301191316,
+        6.5562004160002285,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.656581871201675,
+        5.588822320179542,
+        0.9999999999999996
+      ],
+      "plan_mode": "recovery",
+      "separation_m": 3.931480274980121,
+      "previous_interval_closest_m": 3.931480274980121,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 6.5,
+      "person_gt": [
+        8.5,
+        5.3,
+        1.0
+      ],
+      "drone_gt": [
+        4.798524994343742,
+        6.55368512734871,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.671338633617601,
+        5.518920696038892,
+        0.9999999999999996
+      ],
+      "plan_mode": "recovery",
+      "separation_m": 3.9080229804894118,
+      "previous_interval_closest_m": 3.9080229804894118,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 6.6,
+      "person_gt": [
+        8.5,
+        5.22,
+        1.0
+      ],
+      "drone_gt": [
+        4.848522874562611,
+        6.5541455332778895,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.686095396033528,
+        5.449019071898242,
+        0.9999999999999996
+      ],
+      "plan_mode": "recovery",
+      "separation_m": 3.8875737294047354,
+      "previous_interval_closest_m": 3.8875737294047354,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 6.7,
+      "person_gt": [
+        8.5,
+        5.14,
+        1.0
+      ],
+      "drone_gt": [
+        4.89851646550847,
+        6.553344993248824,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.700852158449454,
+        5.379117447757592,
+        0.9999999999999996
+      ],
+      "plan_mode": "recovery",
+      "separation_m": 3.8688793880341015,
+      "previous_interval_closest_m": 3.8688793880341015,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 6.8,
+      "person_gt": [
+        8.5,
+        5.06,
+        1.0
+      ],
+      "drone_gt": [
+        4.948473624802256,
+        6.551275636997405,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.715608920865378,
+        5.309215823616943,
+        0.9999999999999994
+      ],
+      "plan_mode": "recovery",
+      "separation_m": 3.8519141500333625,
+      "previous_interval_closest_m": 3.8519141500333625,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 6.9,
+      "person_gt": [
+        8.5,
+        4.9799999999999995,
+        1.0
+      ],
+      "drone_gt": [
+        4.998361695303167,
+        6.547931923239307,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.730365683281304,
+        5.239314199476293,
+        0.9999999999999994
+      ],
+      "plan_mode": "recovery",
+      "separation_m": 3.836649753734764,
+      "previous_interval_closest_m": 3.836649753734764,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 7.0,
+      "person_gt": [
+        8.5,
+        4.9,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.74512244569723,
+        5.169412575335643,
+        0.9999999999999994
+      ],
+      "plan_mode": null,
+      "separation_m": 3.823055657218954,
+      "previous_interval_closest_m": 3.823055657218954,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 7.1,
+      "person_gt": [
+        8.5,
+        4.819999999999999,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.759879208113157,
+        5.0995109511949925,
+        0.9999999999999994
+      ],
+      "plan_mode": null,
+      "separation_m": 3.8581192664385386,
+      "previous_interval_closest_m": 3.823055657218954,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 7.2,
+      "person_gt": [
+        8.5,
+        4.74,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.774635970529083,
+        5.0296093270543425,
+        0.9999999999999993
+      ],
+      "plan_mode": null,
+      "separation_m": 3.894510751035955,
+      "previous_interval_closest_m": 3.8581192664385386,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 7.3,
+      "person_gt": [
+        8.5,
+        4.659999999999999,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.789392732945009,
+        4.959707702913693,
+        0.9999999999999993
+      ],
+      "plan_mode": null,
+      "separation_m": 3.93219324370065,
+      "previous_interval_closest_m": 3.894510751035955,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 7.4,
+      "person_gt": [
+        8.5,
+        4.58,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.804149495360935,
+        4.889806078773043,
+        0.9999999999999993
+      ],
+      "plan_mode": null,
+      "separation_m": 3.971129993046744,
+      "previous_interval_closest_m": 3.93219324370065,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 7.5,
+      "person_gt": [
+        8.5,
+        4.5,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.818906257776861,
+        4.819904454632393,
+        0.9999999999999993
+      ],
+      "plan_mode": null,
+      "separation_m": 4.011284474771869,
+      "previous_interval_closest_m": 3.971129993046744,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 7.6,
+      "person_gt": [
+        8.5,
+        4.42,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.833663020192787,
+        4.750002830491743,
+        0.9999999999999993
+      ],
+      "plan_mode": null,
+      "separation_m": 4.0526204921527285,
+      "previous_interval_closest_m": 4.011284474771869,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 7.7,
+      "person_gt": [
+        8.5,
+        4.34,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.848419782608714,
+        4.680101206351093,
+        0.9999999999999992
+      ],
+      "plan_mode": null,
+      "separation_m": 4.095102266035198,
+      "previous_interval_closest_m": 4.0526204921527285,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 7.8,
+      "person_gt": [
+        8.5,
+        4.26,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.86317654502464,
+        4.610199582210444,
+        0.9999999999999992
+      ],
+      "plan_mode": null,
+      "separation_m": 4.138694514597208,
+      "previous_interval_closest_m": 4.095102266035198,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 7.9,
+      "person_gt": [
+        8.5,
+        4.18,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "predicted",
+      "belief_position": [
+        8.877933307440566,
+        4.540297958069794,
+        0.9999999999999992
+      ],
+      "plan_mode": null,
+      "separation_m": 4.183362523261331,
+      "previous_interval_closest_m": 4.138694514597208,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person depth or matching observation missing; retaining bounded prediction",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 8.0,
+      "person_gt": [
+        8.5,
+        4.1,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        8.892690069856492,
+        4.470396333929144,
+        0.9999999999999992
+      ],
+      "plan_mode": null,
+      "separation_m": 4.229072205212132,
+      "previous_interval_closest_m": 4.183362523261331,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 8.1,
+      "person_gt": [
+        8.5,
+        4.02,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        8.907446832272418,
+        4.400494709788495,
+        0.9999999999999992
+      ],
+      "plan_mode": null,
+      "separation_m": 4.275790153032326,
+      "previous_interval_closest_m": 4.229072205212132,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 8.2,
+      "person_gt": [
+        8.5,
+        3.939999999999999,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        8.922203594688344,
+        4.330593085647845,
+        0.9999999999999991
+      ],
+      "plan_mode": null,
+      "separation_m": 4.323483682013683,
+      "previous_interval_closest_m": 4.275790153032326,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 8.3,
+      "person_gt": [
+        8.5,
+        3.8599999999999994,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        8.93696035710427,
+        4.260691461507195,
+        0.9999999999999991
+      ],
+      "plan_mode": null,
+      "separation_m": 4.3721208657251225,
+      "previous_interval_closest_m": 4.323483682013683,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 8.4,
+      "person_gt": [
+        8.5,
+        3.7799999999999994,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        8.951717119520197,
+        4.190789837366545,
+        0.9999999999999991
+      ],
+      "plan_mode": null,
+      "separation_m": 4.421670564433694,
+      "previous_interval_closest_m": 4.3721208657251225,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 8.5,
+      "person_gt": [
+        8.5,
+        3.6999999999999997,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        8.966473881936121,
+        4.120888213225895,
+        0.9999999999999991
+      ],
+      "plan_mode": null,
+      "separation_m": 4.472102446976118,
+      "previous_interval_closest_m": 4.421670564433694,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 8.6,
+      "person_gt": [
+        8.5,
+        3.62,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        8.981230644352047,
+        4.050986589085245,
+        0.999999999999999
+      ],
+      "plan_mode": null,
+      "separation_m": 4.523387006671016,
+      "previous_interval_closest_m": 4.472102446976118,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 8.7,
+      "person_gt": [
+        8.5,
+        3.539999999999999,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        8.995987406767973,
+        3.981084964944595,
+        0.999999999999999
+      ],
+      "plan_mode": null,
+      "separation_m": 4.575495571846898,
+      "previous_interval_closest_m": 4.523387006671016,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 8.8,
+      "person_gt": [
+        8.5,
+        3.5,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        9.0107441691839,
+        3.9111833408039454,
+        0.999999999999999
+      ],
+      "plan_mode": null,
+      "separation_m": 4.601850126408483,
+      "previous_interval_closest_m": 4.575495571846898,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 8.9,
+      "person_gt": [
+        8.5,
+        3.5,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        9.025500931599826,
+        3.8412817166632953,
+        0.999999999999999
+      ],
+      "plan_mode": null,
+      "separation_m": 4.601850126408483,
+      "previous_interval_closest_m": 4.601850126408483,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 9.0,
+      "person_gt": [
+        8.5,
+        3.5,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        9.040257694015752,
+        3.7713800925226457,
+        0.999999999999999
+      ],
+      "plan_mode": null,
+      "separation_m": 4.601850126408483,
+      "previous_interval_closest_m": 4.601850126408483,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 9.1,
+      "person_gt": [
+        8.5,
+        3.5,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        9.040257694015752,
+        3.7713800925226457,
+        0.999999999999999
+      ],
+      "plan_mode": null,
+      "separation_m": 4.601850126408483,
+      "previous_interval_closest_m": 4.601850126408483,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 9.2,
+      "person_gt": [
+        8.5,
+        3.5,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        9.040257694015752,
+        3.7713800925226457,
+        0.999999999999999
+      ],
+      "plan_mode": null,
+      "separation_m": 4.601850126408483,
+      "previous_interval_closest_m": 4.601850126408483,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 9.3,
+      "person_gt": [
+        8.5,
+        3.5,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        9.040257694015752,
+        3.7713800925226457,
+        0.999999999999999
+      ],
+      "plan_mode": null,
+      "separation_m": 4.601850126408483,
+      "previous_interval_closest_m": 4.601850126408483,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 9.4,
+      "person_gt": [
+        8.5,
+        3.5,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        9.040257694015752,
+        3.7713800925226457,
+        0.999999999999999
+      ],
+      "plan_mode": null,
+      "separation_m": 4.601850126408483,
+      "previous_interval_closest_m": 4.601850126408483,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 9.5,
+      "person_gt": [
+        8.5,
+        3.5,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        9.040257694015752,
+        3.7713800925226457,
+        0.999999999999999
+      ],
+      "plan_mode": null,
+      "separation_m": 4.601850126408483,
+      "previous_interval_closest_m": 4.601850126408483,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 9.6,
+      "person_gt": [
+        8.5,
+        3.5,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        9.040257694015752,
+        3.7713800925226457,
+        0.999999999999999
+      ],
+      "plan_mode": null,
+      "separation_m": 4.601850126408483,
+      "previous_interval_closest_m": 4.601850126408483,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 9.7,
+      "person_gt": [
+        8.5,
+        3.5,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        9.040257694015752,
+        3.7713800925226457,
+        0.999999999999999
+      ],
+      "plan_mode": null,
+      "separation_m": 4.601850126408483,
+      "previous_interval_closest_m": 4.601850126408483,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 9.8,
+      "person_gt": [
+        8.5,
+        3.5,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        9.040257694015752,
+        3.7713800925226457,
+        0.999999999999999
+      ],
+      "plan_mode": null,
+      "separation_m": 4.601850126408483,
+      "previous_interval_closest_m": 4.601850126408483,
+      "scan_age_s": 0.0,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    },
+    {
+      "t": 9.9,
+      "person_gt": [
+        8.5,
+        3.5,
+        1.0
+      ],
+      "drone_gt": [
+        5.048147682481754,
+        6.54331072418997,
+        1.0
+      ],
+      "visible_sensor": false,
+      "target_line_of_sight": false,
+      "measurement": null,
+      "belief_status": "lost",
+      "belief_position": [
+        9.040257694015752,
+        3.7713800925226457,
+        0.999999999999999
+      ],
+      "plan_mode": null,
+      "separation_m": 4.601850126408483,
+      "previous_interval_closest_m": 4.601850126408483,
+      "scan_age_s": 0.1,
+      "scan_fresh": true,
+      "camera_healthy": true,
+      "detector_healthy": true,
+      "distractor_gt": null,
+      "detection_count": 0,
+      "track_id": 1,
+      "candidate_positions": [],
+      "detector_ids": [],
+      "belief_reason": "person prediction expired or uncertainty exceeded its bound",
+      "supervisor_action": null,
+      "supervisor_reason": null,
+      "supervisor_goal": null,
+      "unknown_cells": 35
+    }
+  ]
+}

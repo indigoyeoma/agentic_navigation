@@ -1,0 +1,15 @@
+# Sensor mounts of the simulated Track Fly rig (gazebo/models/track_fly_drone),
+# in the same format as vehicle_mounts.yaml. Simulation only.
+camera:
+  frame: camera_color_optical_frame
+  translation_m: [0.22, 0.0, 0.0]
+  pitch_down_deg: 16.0
+  yaw_deg: 0.0
+  roll_deg: 0.0
+lidar:
+  frame: track_fly_drone/base_link/lidar
+  # Upside down and turned, as measured on the drone: the same view (-52..+7 degrees) and the same mount code.
+  translation_m: [0.1, 0.0, -0.11]
+  roll_deg: 180.0
+  pitch_deg: 0.0
+  yaw_deg: 88.0

@@ -1,0 +1,472 @@
+{
+  "schema": "track_fly.motion_smoothness.v1",
+  "run_dir": "/tmp/track-fly-motion-live55",
+  "requested_window_s": [
+    6.0,
+    120.0
+  ],
+  "artifact_command_interval_s": [
+    2.8480000000000003,
+    78.807
+  ],
+  "artifact_command_duration_s": 75.959,
+  "evaluated_command_interval_s": [
+    6.005000000000001,
+    78.747
+  ],
+  "input_counts": {
+    "actuator_commands": {
+      "input_count": 1376,
+      "unique_positive_stamp_count": 1345,
+      "duplicate_stamp_count": 21,
+      "nonpositive_stamp_count": 10
+    },
+    "odometry": {
+      "input_count": 1519,
+      "unique_positive_stamp_count": 1519,
+      "duplicate_stamp_count": 0,
+      "nonpositive_stamp_count": 0
+    },
+    "controller_status": {
+      "input_count": 99,
+      "unique_positive_stamp_count": 98,
+      "duplicate_stamp_count": 1,
+      "nonpositive_stamp_count": 0
+    }
+  },
+  "skipped": {
+    "outside_odometry_interval": 2
+  },
+  "assumptions": [
+    "Level Gazebo rig: rotate FLU command to world with shortest-angle linearly interpolated odometry yaw; retain vertical command unchanged.",
+    "Command finite differences use simulation source time; these are commanded changes, not measured acceleration or jerk.",
+    "Each command inherits the latest controller report at or before its timestamp; reports are asynchronous, so transition labels can lag.",
+    "Duplicate simulation ticks use their last recorded value; nonpositive ticks and derivatives spanning missing rotated commands are excluded.",
+    "Percentiles interpolate between sorted samples and are sample-weighted. Stop threshold is 0.001 m/s."
+  ],
+  "all_commands": {
+    "speed_m_s": {
+      "count": 1284,
+      "p50": 0.30869704779839147,
+      "p95": 0.9874118915383961,
+      "p99": 1.0559465022383203,
+      "max": 1.110821674606855
+    },
+    "absolute_yaw_rate_rad_s": {
+      "count": 1284,
+      "p50": 0.02385430108684347,
+      "p95": 0.2688534838395767,
+      "p99": 0.3844849361967605,
+      "max": 1.3185259257256077
+    }
+  },
+  "bounded_report_commands": {
+    "speed_m_s": {
+      "count": 891,
+      "p50": 0.5506434837547012,
+      "p95": 1.0132791212987375,
+      "p99": 1.0659619613015856,
+      "max": 1.110821674606855
+    },
+    "absolute_yaw_rate_rad_s": {
+      "count": 891,
+      "p50": 0.03096771819997044,
+      "p95": 0.2740257546409497,
+      "p99": 0.4854525150190159,
+      "max": 1.3185259257256077
+    }
+  },
+  "all_consecutive_command_differences": {
+    "world_command_acceleration_m_s2": {
+      "count": 1283,
+      "p50": 0.5152603916546046,
+      "p95": 1.8639008171477824,
+      "p99": 2.2043195035505376,
+      "max": 14.675113944167876
+    },
+    "absolute_yaw_acceleration_rad_s2": {
+      "count": 1283,
+      "p50": 0.06303129058203531,
+      "p95": 0.593102869764214,
+      "p99": 1.809746490051931,
+      "max": 20.380060550785988
+    }
+  },
+  "consecutive_bounded_report_differences": {
+    "world_command_acceleration_m_s2": {
+      "count": 885,
+      "p50": 0.7955516172086478,
+      "p95": 1.9703697284023534,
+      "p99": 2.2174540538751843,
+      "max": 8.338577846909862
+    },
+    "absolute_yaw_acceleration_rad_s2": {
+      "count": 885,
+      "p50": 0.0879075445423259,
+      "p95": 0.7263629856770221,
+      "p99": 1.8262700655845507,
+      "max": 5.305069586312186
+    }
+  },
+  "nonzero_to_zero_stops": {
+    "count": 5,
+    "speed_deceleration_m_s2": {
+      "count": 5,
+      "p50": 4.878409706918563,
+      "p95": 13.865698403879836,
+      "p99": 14.513230836110269,
+      "max": 14.675113944167878
+    },
+    "top_six": [
+      {
+        "stamp_s": 35.904,
+        "previous_stamp_s": 35.846000000000004,
+        "dt_s": 0.05799999999999983,
+        "acceleration_m_s2": 14.675113944167876,
+        "yaw_acceleration_rad_s2": 0.3316649417275545,
+        "previous_speed_m_s": 0.8511566087617344,
+        "speed_m_s": 0.0,
+        "previous_reason": "bounded Gazebo-only sample",
+        "reason": "waiting for a fresh SUPER-acknowledged goal",
+        "target_status": "tracking",
+        "consecutive_bounded_reports": false,
+        "speed_deceleration_m_s2": 14.675113944167878
+      },
+      {
+        "stamp_s": 69.102,
+        "previous_stamp_s": 69.051,
+        "dt_s": 0.05100000000000193,
+        "acceleration_m_s2": 10.62803624272768,
+        "yaw_acceleration_rad_s2": 0.2121918084060774,
+        "previous_speed_m_s": 0.5420298483791322,
+        "speed_m_s": 0.0,
+        "previous_reason": "bounded Gazebo-only sample",
+        "reason": "waiting for a fresh SUPER-acknowledged goal",
+        "target_status": "tracking",
+        "consecutive_bounded_reports": false,
+        "speed_deceleration_m_s2": 10.628036242727678
+      },
+      {
+        "stamp_s": 36.959,
+        "previous_stamp_s": 36.891000000000005,
+        "dt_s": 0.06799999999999784,
+        "acceleration_m_s2": 4.878409706918562,
+        "yaw_acceleration_rad_s2": 1.5398480718438372,
+        "previous_speed_m_s": 0.33173186007045175,
+        "speed_m_s": 0.0,
+        "previous_reason": "bounded Gazebo-only sample",
+        "reason": "waiting for matching SUPER trajectory generation",
+        "target_status": "tracking",
+        "consecutive_bounded_reports": false,
+        "speed_deceleration_m_s2": 4.878409706918563
+      },
+      {
+        "stamp_s": 27.631,
+        "previous_stamp_s": 27.582,
+        "dt_s": 0.04899999999999949,
+        "acceleration_m_s2": 0.19918802975026584,
+        "yaw_acceleration_rad_s2": 0.004177812748015099,
+        "previous_speed_m_s": 0.009760213457762925,
+        "speed_m_s": 0.0,
+        "previous_reason": "bounded Gazebo-only sample",
+        "reason": "SUPER sample unavailable; holding for recovery",
+        "target_status": "tracking",
+        "consecutive_bounded_reports": false,
+        "speed_deceleration_m_s2": 0.19918802975026587
+      },
+      {
+        "stamp_s": 26.487000000000002,
+        "previous_stamp_s": 26.435000000000002,
+        "dt_s": 0.0519999999999996,
+        "acceleration_m_s2": 0.15092486270385905,
+        "yaw_acceleration_rad_s2": 0.09190633617170527,
+        "previous_speed_m_s": 0.00784809286060061,
+        "speed_m_s": 0.0,
+        "previous_reason": "bounded Gazebo-only sample",
+        "reason": "waiting for a fresh SUPER-acknowledged goal",
+        "target_status": "tracking",
+        "consecutive_bounded_reports": false,
+        "speed_deceleration_m_s2": 0.15092486270385905
+      }
+    ]
+  },
+  "top_six_world_command_acceleration_spikes": [
+    {
+      "stamp_s": 35.904,
+      "previous_stamp_s": 35.846000000000004,
+      "dt_s": 0.05799999999999983,
+      "acceleration_m_s2": 14.675113944167876,
+      "yaw_acceleration_rad_s2": 0.3316649417275545,
+      "previous_speed_m_s": 0.8511566087617344,
+      "speed_m_s": 0.0,
+      "previous_reason": "bounded Gazebo-only sample",
+      "reason": "waiting for a fresh SUPER-acknowledged goal",
+      "target_status": "tracking",
+      "consecutive_bounded_reports": false
+    },
+    {
+      "stamp_s": 69.102,
+      "previous_stamp_s": 69.051,
+      "dt_s": 0.05100000000000193,
+      "acceleration_m_s2": 10.62803624272768,
+      "yaw_acceleration_rad_s2": 0.2121918084060774,
+      "previous_speed_m_s": 0.5420298483791322,
+      "speed_m_s": 0.0,
+      "previous_reason": "bounded Gazebo-only sample",
+      "reason": "waiting for a fresh SUPER-acknowledged goal",
+      "target_status": "tracking",
+      "consecutive_bounded_reports": false
+    },
+    {
+      "stamp_s": 68.556,
+      "previous_stamp_s": 68.54700000000001,
+      "dt_s": 0.00899999999998613,
+      "acceleration_m_s2": 8.338577846909862,
+      "yaw_acceleration_rad_s2": 0.3172060740342653,
+      "previous_speed_m_s": 0.25943465525288806,
+      "speed_m_s": 0.2900603288057304,
+      "previous_reason": "bounded Gazebo-only sample",
+      "reason": "bounded Gazebo-only sample",
+      "target_status": "tracking",
+      "consecutive_bounded_reports": true
+    },
+    {
+      "stamp_s": 36.959,
+      "previous_stamp_s": 36.891000000000005,
+      "dt_s": 0.06799999999999784,
+      "acceleration_m_s2": 4.878409706918562,
+      "yaw_acceleration_rad_s2": 1.5398480718438372,
+      "previous_speed_m_s": 0.33173186007045175,
+      "speed_m_s": 0.0,
+      "previous_reason": "bounded Gazebo-only sample",
+      "reason": "waiting for matching SUPER trajectory generation",
+      "target_status": "tracking",
+      "consecutive_bounded_reports": false
+    },
+    {
+      "stamp_s": 77.668,
+      "previous_stamp_s": 77.616,
+      "dt_s": 0.05200000000000671,
+      "acceleration_m_s2": 3.3373716354589926,
+      "yaw_acceleration_rad_s2": 1.809148076672332,
+      "previous_speed_m_s": 0.9678866559353645,
+      "speed_m_s": 0.7985599242710766,
+      "previous_reason": "bounded Gazebo-only sample",
+      "reason": "bounded Gazebo-only sample",
+      "target_status": "tracking",
+      "consecutive_bounded_reports": true
+    },
+    {
+      "stamp_s": 75.61200000000001,
+      "previous_stamp_s": 75.562,
+      "dt_s": 0.05000000000001137,
+      "acceleration_m_s2": 3.1269556003788446,
+      "yaw_acceleration_rad_s2": 0.4672273626664255,
+      "previous_speed_m_s": 0.3304832690339169,
+      "speed_m_s": 0.46809450608376135,
+      "previous_reason": "bounded Gazebo-only sample",
+      "reason": "bounded Gazebo-only sample",
+      "target_status": "tracking",
+      "consecutive_bounded_reports": true
+    }
+  ],
+  "top_six_yaw_acceleration_spikes": [
+    {
+      "stamp_s": 57.73800000000001,
+      "previous_stamp_s": 57.688,
+      "dt_s": 0.05000000000000426,
+      "acceleration_m_s2": 0.49415614108358835,
+      "yaw_acceleration_rad_s2": 20.380060550785988,
+      "previous_speed_m_s": 0.0,
+      "speed_m_s": 0.024707807054181522,
+      "previous_reason": "SUPER sample unavailable; holding for recovery",
+      "reason": "bounded Gazebo-only sample",
+      "target_status": "predicted",
+      "consecutive_bounded_reports": false
+    },
+    {
+      "stamp_s": 58.11000000000001,
+      "previous_stamp_s": 58.057,
+      "dt_s": 0.05300000000000438,
+      "acceleration_m_s2": 1.6907252286555745,
+      "yaw_acceleration_rad_s2": 5.305069586312186,
+      "previous_speed_m_s": 0.25518137249267375,
+      "speed_m_s": 0.34333104660841157,
+      "previous_reason": "bounded Gazebo-only sample",
+      "reason": "bounded Gazebo-only sample",
+      "target_status": "predicted",
+      "consecutive_bounded_reports": true
+    },
+    {
+      "stamp_s": 47.758,
+      "previous_stamp_s": 47.704,
+      "dt_s": 0.054000000000002046,
+      "acceleration_m_s2": 0.0,
+      "yaw_acceleration_rad_s2": 3.8339163826934834,
+      "previous_speed_m_s": 0.0,
+      "speed_m_s": 0.0,
+      "previous_reason": "bounded selected-person yaw search; holding translation",
+      "reason": "goal missing or stale; holding for recovery",
+      "target_status": "tracking",
+      "consecutive_bounded_reports": false
+    },
+    {
+      "stamp_s": 57.800000000000004,
+      "previous_stamp_s": 57.73800000000001,
+      "dt_s": 0.06199999999999761,
+      "acceleration_m_s2": 0.35396843629276015,
+      "yaw_acceleration_rad_s2": 3.089808385107318,
+      "previous_speed_m_s": 0.024707807054181522,
+      "speed_m_s": 0.04660010505641862,
+      "previous_reason": "bounded Gazebo-only sample",
+      "reason": "bounded Gazebo-only sample",
+      "target_status": "predicted",
+      "consecutive_bounded_reports": true
+    },
+    {
+      "stamp_s": 77.726,
+      "previous_stamp_s": 77.668,
+      "dt_s": 0.057999999999992724,
+      "acceleration_m_s2": 1.6553218280388828,
+      "yaw_acceleration_rad_s2": 2.4697142981030518,
+      "previous_speed_m_s": 0.7985599242710766,
+      "speed_m_s": 0.8925879955519258,
+      "previous_reason": "bounded Gazebo-only sample",
+      "reason": "bounded Gazebo-only sample",
+      "target_status": "tracking",
+      "consecutive_bounded_reports": true
+    },
+    {
+      "stamp_s": 58.057,
+      "previous_stamp_s": 58.009,
+      "dt_s": 0.04800000000000182,
+      "acceleration_m_s2": 1.9740426676860308,
+      "yaw_acceleration_rad_s2": 2.421815468240663,
+      "previous_speed_m_s": 0.16042877174939701,
+      "speed_m_s": 0.25518137249267375,
+      "previous_reason": "bounded Gazebo-only sample",
+      "reason": "bounded Gazebo-only sample",
+      "target_status": "predicted",
+      "consecutive_bounded_reports": true
+    }
+  ],
+  "committed_polynomial_jumps": {
+    "method": "Consecutive captured, acknowledged generation IDs, both evaluated at the newer commit source time; no extrapolation. A measured-state restart can differ from the old curve while the vehicle is stopped; these jumps do not establish an executed discontinuity.",
+    "pair_count": 758,
+    "skipped": {
+      "duplicate_polynomial": 1,
+      "position_time_outside_one_curve": 5
+    },
+    "distributions": {
+      "position_jump_m": {
+        "count": 758,
+        "p50": 0.0,
+        "p95": 1.7763568394002505e-15,
+        "p99": 1.8155638611791324e-15,
+        "max": 0.004003246328071084
+      },
+      "velocity_jump_m_s": {
+        "count": 758,
+        "p50": 0.0,
+        "p95": 5.79462024319609e-17,
+        "p99": 1.2412670766236366e-16,
+        "max": 0.07323944975458276
+      },
+      "acceleration_jump_m_s2": {
+        "count": 758,
+        "p50": 0.0,
+        "p95": 1.1222963164647404e-16,
+        "p99": 6.098887783167006e-16,
+        "max": 0.7262105454436493
+      },
+      "yaw_jump_rad": {
+        "count": 758,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 4.440892098500626e-16,
+        "max": 0.00700713844280676
+      },
+      "yaw_rate_jump_rad_s": {
+        "count": 758,
+        "p50": 0.0,
+        "p95": 3.469446951953614e-18,
+        "p99": 2.7755575615628914e-17,
+        "max": 0.037119622766916535
+      }
+    },
+    "top_six_acceleration_jumps": [
+      {
+        "stamp_s": 28.849,
+        "previous_generation": 380,
+        "generation": 381,
+        "commit_gap_s": 0.117,
+        "controller_reason_at_new_commit": "bounded Gazebo-only sample",
+        "position_jump_m": 0.004003246328071084,
+        "velocity_jump_m_s": 0.07323944975458276,
+        "acceleration_jump_m_s2": 0.7262105454436493,
+        "yaw_jump_rad": 0.00700713844280676,
+        "yaw_rate_jump_rad_s": 0.037119622766916535
+      },
+      {
+        "stamp_s": 71.13900000000001,
+        "previous_generation": 694,
+        "generation": 695,
+        "commit_gap_s": 0.076,
+        "controller_reason_at_new_commit": "bounded Gazebo-only sample",
+        "position_jump_m": 1.6690654722810796e-07,
+        "velocity_jump_m_s": 4.989632820541096e-05,
+        "acceleration_jump_m_s2": 0.00891821249043968,
+        "yaw_jump_rad": 0.0018397953120032895,
+        "yaw_rate_jump_rad_s": 0.0006109391465507642
+      },
+      {
+        "stamp_s": 29.464000000000002,
+        "previous_generation": 389,
+        "generation": 390,
+        "commit_gap_s": 0.08,
+        "controller_reason_at_new_commit": "bounded Gazebo-only sample",
+        "position_jump_m": 4.440892098500626e-16,
+        "velocity_jump_m_s": 4.062078289518322e-16,
+        "acceleration_jump_m_s2": 1.1256323758463932e-15,
+        "yaw_jump_rad": 0.0,
+        "yaw_rate_jump_rad_s": 6.938893903907228e-18
+      },
+      {
+        "stamp_s": 18.32,
+        "previous_generation": 231,
+        "generation": 232,
+        "commit_gap_s": 0.083,
+        "controller_reason_at_new_commit": "bounded Gazebo-only sample",
+        "position_jump_m": 0.0,
+        "velocity_jump_m_s": 1.1102235540206224e-16,
+        "acceleration_jump_m_s2": 8.95091286660958e-16,
+        "yaw_jump_rad": 0.0,
+        "yaw_rate_jump_rad_s": 0.0
+      },
+      {
+        "stamp_s": 6.907,
+        "previous_generation": 55,
+        "generation": 56,
+        "commit_gap_s": 0.07500000000000001,
+        "controller_reason_at_new_commit": "bounded Gazebo-only sample",
+        "position_jump_m": 0.0,
+        "velocity_jump_m_s": 5.4196229059655675e-17,
+        "acceleration_jump_m_s2": 8.886119947416683e-16,
+        "yaw_jump_rad": 0.0,
+        "yaw_rate_jump_rad_s": 1.734723475976807e-18
+      },
+      {
+        "stamp_s": 30.643,
+        "previous_generation": 407,
+        "generation": 408,
+        "commit_gap_s": 0.10400000000000001,
+        "controller_reason_at_new_commit": "bounded Gazebo-only sample",
+        "position_jump_m": 2.220446049250313e-16,
+        "velocity_jump_m_s": 5.551792708129603e-17,
+        "acceleration_jump_m_s2": 7.510691584075473e-16,
+        "yaw_jump_rad": 0.0,
+        "yaw_rate_jump_rad_s": 0.0
+      }
+    ]
+  }
+}

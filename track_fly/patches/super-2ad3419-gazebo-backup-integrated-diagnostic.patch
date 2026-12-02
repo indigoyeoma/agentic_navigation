@@ -1,0 +1,189 @@
+--- a/super_planner/src/traj_opt/backup_traj_optimizer_s4.cpp
++++ b/super_planner/src/traj_opt/backup_traj_optimizer_s4.cpp
+@@ -23,6 +23,10 @@
+ 
+ #include <traj_opt/backup_traj_optimizer_s4.h>
+ #include <utils/header/color_msg_utils.hpp>
++#include <atomic>
++#include <cstdlib>
++#include <iomanip>
++#include <limits>
+ 
+ using namespace traj_opt;
+ using namespace color_text;
+@@ -86,7 +90,7 @@
+     Eigen::Matrix<double, 8, 1> beta0, beta1, beta2, beta3, beta4;
+     Eigen::Vector3d outerNormal;
+ 
+-    double violaPos, violaVel, violaAcc, violaJer, violaOmg, violaThrust;
++    double violaPos = 0., violaVel = 0., violaAcc = 0., violaJer = 0., violaOmg = 0., violaThrust = 0.;
+     double violaPosPenaD, violaVelPenaD, violaAccPenaD, violaJerPenaD, violaOmgPenaD, violaThrustPenaD;
+     double violaPosPena, violaVelPena, violaAccPena, violaJerPena, violaOmgPena, violaThrustPena;
+     double node, pena;
+@@ -94,6 +98,11 @@
+     const double integralFrac = 1.0 / integralResolution;
+     double pos_penna_log = 0.0;
+     double max_pos_viola_log = 0.0;
++    double diagnostic_max_sfc_residual = -std::numeric_limits<double>::infinity();
++    double diagnostic_max_velocity = 0.0, diagnostic_max_acceleration = 0.0;
++    double diagnostic_max_acc_time = 0.0, diagnostic_elapsed = 0.0;
++    double diagnostic_max_omega = 0.0, diagnostic_min_thrust = std::numeric_limits<double>::infinity();
++    double diagnostic_max_thrust = -std::numeric_limits<double>::infinity();
+     double vel_penna_log = 0.0;
+     double max_vel_viola_log = 0.0;
+     double acc_penna_log = 0.0;
+@@ -131,6 +140,11 @@
+ 
+             const auto K = hPoly.rows();
+ 
++            diagnostic_max_velocity = std::max(diagnostic_max_velocity, vel.norm());
++            if (acc.norm() > diagnostic_max_acceleration) {
++                diagnostic_max_acceleration = acc.norm();
++                diagnostic_max_acc_time = diagnostic_elapsed + s1;
++            }
+             violaVel = vel.squaredNorm() - vmaxSqr;
+             violaAcc = acc.squaredNorm() - amaxSqr;
+             violaJer = jer.squaredNorm() - jmaxSqr;
+@@ -147,6 +161,8 @@
+                 for (int k = 0; k < K; k++) {
+                     outerNormal = hPoly.block<1, 3>(k, 0);
+                     violaPos = outerNormal.dot(pos) + hPoly(k, 3);
++                    diagnostic_max_sfc_residual = std::max(diagnostic_max_sfc_residual, violaPos);
++                    max_pos_viola_log = std::max(max_pos_viola_log, violaPos);
+                     if (gcopter::smoothedL1(violaPos, smoothFactor, violaPosPena, violaPosPenaD)) {
+                         gradPos += weightPos * violaPosPenaD * outerNormal;
+                         pena += weightPos * violaPosPena;
+@@ -173,18 +189,21 @@
+                 jer_penna_log += weightJer * violaJerPena;
+             }
+ 
+-            if (weightOmg > 0 && weightAccThr > 0) {
++            if (weightOmg > 0 || weightAccThr > 0) {
+                 flatMap.forward(vel, acc, jer, 0.0, 0.0, thr, quat, omg);
++                diagnostic_max_omega = std::max(diagnostic_max_omega, omg.norm());
++                diagnostic_min_thrust = std::min(diagnostic_min_thrust, thr);
++                diagnostic_max_thrust = std::max(diagnostic_max_thrust, thr);
+                 violaOmg = omg.squaredNorm() - omgmaxSqr;
+                 violaThrust = (thr - thrustMean) * (thr - thrustMean) - thrustSqrRadi;
+ 
+-                if (gcopter::smoothedL1(violaOmg, smoothFactor, violaOmgPena, violaOmgPenaD)) {
++                if (weightOmg > 0 && gcopter::smoothedL1(violaOmg, smoothFactor, violaOmgPena, violaOmgPenaD)) {
+                     gradOmg += weightOmg * violaOmgPenaD * 2.0 * omg;
+                     pena += weightOmg * violaOmgPena;
+                     omg_penna_log += weightOmg * violaOmgPena;
+                 }
+ 
+-                if (gcopter::smoothedL1(violaThrust, smoothFactor, violaThrustPena, violaThrustPenaD)) {
++                if (weightAccThr > 0 && gcopter::smoothedL1(violaThrust, smoothFactor, violaThrustPena, violaThrustPenaD)) {
+                     gradThr += weightAccThr * violaThrustPenaD * 2.0 * (thr - thrustMean);
+                     pena += weightAccThr * violaThrustPena;
+                     thr_penna_log += weightAccThr * violaThrustPena;
+@@ -234,6 +253,7 @@
+                         node * integralFrac * pena;
+             cost += node * step * pena;
+         }
++        diagnostic_elapsed += T(i);
+     }
+ 
+ //    pena_log(1) = pos_penna_log;
+@@ -250,6 +270,13 @@
+     pena_log(5) = 0.0;
+     pena_log(6) = max_omg_viola_log;
+     pena_log(7) = max_thr_viola_log;
++    pena_log(8) = std::isfinite(diagnostic_max_sfc_residual) ? diagnostic_max_sfc_residual : 0.0;
++    pena_log(9) = diagnostic_max_velocity;
++    pena_log(10) = diagnostic_max_acceleration;
++    pena_log(11) = diagnostic_max_omega;
++    pena_log(12) = std::isfinite(diagnostic_min_thrust) ? diagnostic_min_thrust : 0.0;
++    pena_log(13) = std::isfinite(diagnostic_max_thrust) ? diagnostic_max_thrust : 0.0;
++    pena_log(14) = diagnostic_max_acc_time;
+ }
+ 
+ 
+@@ -491,7 +518,7 @@
+     lbfgs_params.g_epsilon = 0.0;
+     lbfgs_params.delta = relCostTol;
+     int ret;
+-    opt_vars.penalty_log.resize(8);
++    opt_vars.penalty_log.resize(15);
+     opt_vars.penalty_log.setZero();
+     opt_vars.iter_num = 0;
+ 
+@@ -533,6 +560,7 @@
+         (cfg_.penna_acc > 0 && opt_vars.penalty_log(3) > cfg_.max_acc * cfg_.penna_margin) ||
+         (cfg_.penna_omg > 0 && opt_vars.penalty_log(6) > cfg_.max_omg * cfg_.penna_margin) ||
+         (cfg_.penna_thr > 0 && opt_vars.penalty_log(7) > cfg_.max_acc * cfg_.penna_margin)) {
++        const int diagnostic_original_ret = ret;
+         ret = -1;
+         if (cfg_.print_optimizer_log) {
+             cout << " -- [BaclOpt] Opt finish, with iter num: " << opt_vars.iter_num << "\n";
+@@ -546,6 +574,13 @@
+             cout << "\tThr: " << opt_vars.penalty_log(7) << endl;
+             cout << "\tTs: " << opt_vars.ts << endl;
+         }
++        ros_ptr_->warn(" -- [BackOpt diagnostic] sfc_max_raw={} pos_logged={} pos_limit={} vel_max={} vel_bound={} vel_sq_violation={} vel_reject={} acc_max={} acc_argmax_t={} acc_bound={} acc_sq_violation={} acc_reject={} omega_max={} omega_bound={} omg_sq_violation={} omg_reject={} thrust_min={} thrust_max={} thrust_sq_violation={} thrust_reject={} omega_enabled={} thrust_enabled={} iters={} ret_before_override={}",
++            opt_vars.penalty_log(8), opt_vars.penalty_log(1), 0.2,
++            opt_vars.penalty_log(9), cfg_.max_vel, opt_vars.penalty_log(2), cfg_.max_vel * cfg_.penna_margin,
++            opt_vars.penalty_log(10), opt_vars.penalty_log(14), cfg_.max_acc, opt_vars.penalty_log(3), cfg_.max_acc * cfg_.penna_margin,
++            opt_vars.penalty_log(11), cfg_.max_omg, opt_vars.penalty_log(6), cfg_.max_omg * cfg_.penna_margin,
++            opt_vars.penalty_log(12), opt_vars.penalty_log(13), opt_vars.penalty_log(7), cfg_.max_acc * cfg_.penna_margin,
++            cfg_.penna_omg > 0, cfg_.penna_thr > 0, opt_vars.iter_num, diagnostic_original_ret);
+         ros_ptr_->warn(" -- [BackOpt] Opt failed, Omg or thr or Pos violation.");
+     }
+ 
+@@ -693,6 +728,55 @@
+         success = false;
+     }
+ 
++    // Optional one-shot diagnostic capture, disabled unless explicitly named.
++    // It records only optimizer inputs and never changes the plan decision.
++    if (!success) {
++        static std::atomic<bool> captured{false};
++        const char *capture_path = std::getenv("TRACK_FLY_BACKUP_CAPTURE_FILE");
++        const char *minimum_x = std::getenv("TRACK_FLY_BACKUP_CAPTURE_MIN_X");
++        const auto head = exp_traj.getState(heu_ts);
++        const double threshold = minimum_x ? std::strtod(minimum_x, nullptr) : -std::numeric_limits<double>::infinity();
++        if (capture_path && *capture_path && head(0, 0) >= threshold && !captured.exchange(true)) {
++            std::ofstream out(capture_path, std::ios::out | std::ios::trunc);
++            if (out) {
++                out << std::setprecision(17);
++                out << "{\"version\":1,\"t0\":" << t_0 << ",\"te\":" << t_e
++                    << ",\"heuristic_ts\":" << heu_ts << ",\"heuristic_duration\":" << heu_dur
++                    << ",\"heuristic_end\":[" << heu_end_pt(0) << "," << heu_end_pt(1) << "," << heu_end_pt(2)
++                    << "],\"head_position\":[" << head(0,0) << "," << head(1,0) << "," << head(2,0)
++                    << "],\"head_velocity\":[" << head(0,1) << "," << head(1,1) << "," << head(2,1)
++                    << "],\"head_acceleration\":[" << head(0,2) << "," << head(1,2) << "," << head(2,2)
++                    << "],\"reference_max_velocity\":" << exp_traj.getMaxVelRate()
++                    << ",\"reference_max_acceleration\":" << exp_traj.getMaxAccRate()
++                    << ",\"reference_start_wt\":" << exp_traj.start_WT << ",\"planes\":[";
++                auto planes = sfc.GetPlanes();
++                for (int i = 0; i < planes.rows(); ++i) {
++                    if (i) out << ",";
++                    out << "[" << planes(i,0) << "," << planes(i,1) << "," << planes(i,2) << "," << planes(i,3) << "]";
++                }
++                out << "],\"reference_pieces\":[";
++                for (int i = 0; i < exp_traj.getPieceNum(); ++i) {
++                    if (i) out << ",";
++                    out << "{\"duration\":" << exp_traj[i].getDuration() << ",\"coefficients\":[";
++                    auto coeff = exp_traj[i].getCoeffMat();
++                    for (int row = 0; row < 3; ++row) {
++                        if (row) out << ",";
++                        out << "[";
++                        for (int col = 0; col < 8; ++col) { if (col) out << ","; out << coeff(row,col); }
++                        out << "]";
++                    }
++                    out << "]}";
++                }
++                out << "]}\n";
++                out.close();
++                ros_ptr_->warn(" -- [BackOpt diagnostic] captured failed problem to {} head_acc={} reference_max_acc={}",
++                    capture_path, head.col(2).norm(), exp_traj.getMaxAccRate());
++            } else {
++                ros_ptr_->warn(" -- [BackOpt diagnostic] unable to open capture path");
++            }
++        }
++    }
++
+     if (!success && cfg_.save_log_en) {
+         // log the optimization problem
+         failed_traj_log << 123321 << std::endl;

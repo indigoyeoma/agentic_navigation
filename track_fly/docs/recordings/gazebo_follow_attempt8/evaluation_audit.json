@@ -1,0 +1,49 @@
+{
+  "drone_samples": 882,
+  "actor_samples": 881,
+  "paired_samples": 882,
+  "unpaired_drone_samples": 0,
+  "drone_max_gap_ns": 50000000,
+  "actor_max_gap_ns": 50000000,
+  "max_pair_skew_ns": 45000000,
+  "sampled_drone_path_length_m": 1.2641111196589472,
+  "drone_radius_m": 0.55,
+  "minimum_sampled_horizontal_pillar_clearance_m": 1.691727302028373,
+  "closest_pillar": "pillar_3_p0",
+  "closest_pillar_stamp_ns": 14350000000,
+  "minimum_sampled_horizontal_actor_root_distance_m": 3.3933185341356342,
+  "median_sampled_horizontal_actor_root_distance_m": 4.024301103785035,
+  "p95_sampled_horizontal_actor_root_distance_m": 5.6061121536655305,
+  "maximum_sampled_horizontal_actor_root_distance_m": 5.623985929781486,
+  "minimum_sampled_3d_actor_root_distance_m": 3.437537985052638,
+  "selected_window": {
+    "start_ns": 2838000000,
+    "end_ns": 46850000000,
+    "duration_s": 44.012,
+    "heartbeat_hold_s": 0.30000000000000004,
+    "state_fraction_of_selected_window": {
+      "unselected": 0.0014087067163500863,
+      "acquiring": 0.004544215214032536,
+      "tracking": 0.20448968463146414,
+      "predicted": 0.061346905389439245,
+      "lost": 0.728210488048714,
+      "unknown": 0.0
+    },
+    "heartbeat_max_gap_s": 0.101,
+    "reported_distinct_observations": 92,
+    "max_reported_observation_gap_s": 34.112
+  },
+  "limitations": [
+    "Discrete recorded samples only; no continuous clearance claim.",
+    "Path length connects recorded odometry samples and can miss intervening motion.",
+    "Distance percentiles weight paired samples equally, not time.",
+    "State fractions assume each heartbeat holds for at most 0.3 s; longer gaps are unknown.",
+    "Tracker status fractions are reported states, not proof of person visibility, identity, or following.",
+    "Observation gaps use only timestamps reported in recorded heartbeats and can miss unrecorded updates.",
+    "Pillar metric is horizontal and subtracts an assumed drone radius.",
+    "Actor root is renderer-sampled with unknown lag and is not a human body surface."
+  ],
+  "world_sha256": "f9c08acb606de14323b84628da2633bfbe62bfafce6fbac3c1cf86f65bb99a99",
+  "drone_model_sha256": "08f35ab664a1efb2c1f91f926786668602417f472e383abeb7a2c5e4dc050302",
+  "radius_source": "drone model swept_envelope"
+}

@@ -1,0 +1,58 @@
+image_width: 640
+image_height: 480
+camera_name: console_d435i_color
+frame_id: realsense_color_optical_frame
+camera_matrix:
+  rows: 3
+  cols: 3
+  data:
+  - 603.786865234375
+  - 0.0
+  - 330.24951171875
+  - 0.0
+  - 603.169189453125
+  - 253.60218811035156
+  - 0.0
+  - 0.0
+  - 1.0
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data:
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+projection_matrix:
+  rows: 3
+  cols: 4
+  data:
+  - 603.786865234375
+  - 0.0
+  - 330.24951171875
+  - 0.0
+  - 0.0
+  - 603.169189453125
+  - 253.60218811035156
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  - 0.0
+captured_from: lab console, /mavros
+captured_at: 2026-11-05 12:42:21 EST

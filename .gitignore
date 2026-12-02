@@ -1,0 +1,33 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# Vendored upstream repos (have their own .git; re-clone instead of committing)
+third_party/
+ros_ws/src/FAST_LIO/
+ros_ws/src/ros_gz/
+ros_ws/src/SUPER/
+ros_ws/src/vision_msgs/
+simulation/gazebo_models_person/
+
+# ROS/colcon build output
+ros_ws/build/
+ros_ws/install/
+ros_ws/log/
+
+# Run outputs / runtime state
+logs/
+results/
+sitl_state/
+
+# Model weights and compiled engines
+models/**/*.pt
+models/**/*.onnx
+models/**/*.engine
+models/.ultralytics/
+
+# CMake build dirs
+**/build/

@@ -1,0 +1,42 @@
+{
+  "scope": "offline exact represented-curve geometry; no real map, control or flight validation",
+  "platform": "Linux-6.17.0-29-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+  "pieces": 20,
+  "polynomial_order": 7,
+  "free_regions": 41,
+  "config": {
+    "clearance_m": 0.125,
+    "max_depth": 10,
+    "max_nodes": 4096,
+    "max_rational_bits": 2048,
+    "max_region_age_ns": 250000000,
+    "max_trajectory_age_ns": 200000000
+  },
+  "runs": 10,
+  "elapsed_ms": [
+    9.047355,
+    7.961765,
+    7.807468,
+    9.509749,
+    9.143725,
+    9.008222,
+    8.704264,
+    8.034652,
+    8.977575,
+    9.543904
+  ],
+  "median_ms": 8.992898499999999,
+  "maximum_ms": 9.543904,
+  "last_report": {
+    "covered": true,
+    "reason": "all represented position pieces enclosed in supplied free boxes",
+    "completed_pieces": 20,
+    "visited_nodes": 60,
+    "accepted_intervals": 40,
+    "max_depth_reached": 1,
+    "failed_piece": null,
+    "failed_parameter_interval": null
+  }
+}

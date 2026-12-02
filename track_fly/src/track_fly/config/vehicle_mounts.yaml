@@ -1,0 +1,33 @@
+# Sensor mounts on the airframe: base_link (x forward, y left, z up) <- sensor.
+#
+# The CAMERA section still holds PLACEHOLDERS: measure it on the actual Aurelia X6
+# before trusting any range or command shown by the stack (a wrong camera pitch
+# moves the RGB-only range estimate by metres).
+#
+# The LIDAR section was measured on 10 November 2026 with the X6 parked on the lab
+# bench and the live MID-360 (docs/verification-2026-11.md). It is mounted upside
+# down and turned about 90 degrees. Roll and pitch come from the MID-360's own IMU
+# with the autopilot's attitude removed; z from the floor heights seen by the LiDAR
+# and by the D435i. Yaw and x, y are fitted against the D435i depth on nearby objects
+# (yaw 85..89 deg, x 0.05..0.10 m, y -0.05..0.10 m) and trade off against each
+# other, and they are relative to the camera translation below. Re-measure level,
+# with walls or posts in view, and take x, y and z from a tape.
+camera:
+  frame: camera_color_optical_frame
+  translation_m: [0.20, 0.0, -0.05]   # optical centre of the colour sensor
+  pitch_down_deg: 0.0                 # boresight below the body x axis; positive looks down
+  yaw_deg: 0.0                        # positive turns the camera to the left
+  roll_deg: 0.0
+lidar:
+  frame: livox_frame
+  translation_m: [0.10, 0.0, -0.11]   # MID-360 sensor origin
+  roll_deg: -179.4                    # upside down
+  pitch_deg: -0.55
+  yaw_deg: 88.0
+  # Airframe returns to drop, in base_link (x forward, y left, z up), m: [x_min, x_max, y_min, y_max, z_min, z_max].
+  # 2026-11-24, user: the landing legs show as voxels near y = +/-0.9 m just outside the self box; each box is
+  # +/-0.30 m around the middle of that leg's voxels on the bench (live voxel world, bench pose). Anything real
+  # inside these boxes is invisible to the LiDAR too. At most 4 boxes. Read by the C++ livox adapter.
+  ignore_boxes_m:
+    - [-0.55,  0.05,  0.58,  1.18, -0.37,  0.23]   # left leg  (+y), middle (-0.25, +0.88, -0.07)
+    - [-0.67, -0.07, -1.12, -0.52, -0.43,  0.17]   # right leg (-y), middle (-0.37, -0.82, -0.13)

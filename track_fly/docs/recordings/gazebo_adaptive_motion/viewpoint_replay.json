@@ -1,0 +1,141 @@
+{
+  "recording": "/tmp/track-fly-gazebo-standoff49/perception.json",
+  "baseline_commit": "84f5d26313f6755e8ab03f5ca9e0ae69d0d7aa46",
+  "config": {
+    "standoff_m": 5.0,
+    "clearance_m": 0.55,
+    "max_range_m": 8.0,
+    "standoff_min_m": 4.9,
+    "standoff_max_m": 5.1,
+    "standoff_samples": 3,
+    "standoff_deviation_weight": 3.0,
+    "trailing_weight_m": 6.0,
+    "target_surface_visibility": true,
+    "allow_unknown_recovery_sight": true,
+    "allow_unknown_forecast_sight": true,
+    "allow_unknown_target_surface": true,
+    "allow_current_surface_forecast": true,
+    "visibility_horizon_s": 1.25,
+    "sight_clearance_m": 0.2,
+    "max_forecast_speed_m_s": 1.5,
+    "route_visibility_weight_m": 5.0,
+    "route_visibility_horizon_s": 2.0,
+    "route_speed_m_s": 1.2,
+    "route_acceleration_m_s2": 1.8
+  },
+  "runs": [
+    {
+      "stamp_ns": 90264000000,
+      "timings_ms": {
+        "baseline": [
+          301.6700479784049,
+          261.8167269974947,
+          265.2908439631574
+        ],
+        "optimized": [
+          106.09261802164838,
+          104.10321695962921,
+          110.9297209768556
+        ]
+      },
+      "median_ms": {
+        "baseline": 265.2908439631574,
+        "optimized": 106.09261802164838
+      },
+      "plan_and_diagnostics_equal": true,
+      "plan": {
+        "points": [
+          [
+            5.395670893553853,
+            -3.965518294045167
+          ],
+          [
+            2.668662185399699,
+            -2.4279231537025963
+          ]
+        ],
+        "camera_yaw_rad": 0.7894420200409397,
+        "mode": "following",
+        "length_m": 3.1306189978906214,
+        "visibility": "target_surface_unknown_assumed"
+      }
+    },
+    {
+      "stamp_ns": 98601000000,
+      "timings_ms": {
+        "baseline": [
+          236.41823598882183,
+          234.66835397994146,
+          234.27172302035615
+        ],
+        "optimized": [
+          127.8366349870339,
+          176.67620797874406,
+          124.33445599162951
+        ]
+      },
+      "median_ms": {
+        "baseline": 234.66835397994146,
+        "optimized": 127.8366349870339
+      },
+      "plan_and_diagnostics_equal": true,
+      "plan": {
+        "points": [
+          [
+            6.566395749208865,
+            -1.2803062916806287
+          ],
+          [
+            7.567063157253998,
+            0.03468060374171933
+          ]
+        ],
+        "camera_yaw_rad": 0.24439290343733872,
+        "mode": "following",
+        "length_m": 1.6524302698317626,
+        "visibility": "unknown_assumed"
+      }
+    },
+    {
+      "stamp_ns": 100857000000,
+      "timings_ms": {
+        "baseline": [
+          338.84581102756783,
+          340.38115199655294,
+          332.2052140138112
+        ],
+        "optimized": [
+          142.9624779848382,
+          143.638341978658,
+          141.4873200119473
+        ]
+      },
+      "median_ms": {
+        "baseline": 338.84581102756783,
+        "optimized": 142.9624779848382
+      },
+      "plan_and_diagnostics_equal": true,
+      "plan": {
+        "points": [
+          [
+            6.5920778453961475,
+            -1.2491955119214517
+          ],
+          [
+            7.050000000000001,
+            -0.6499999999999986
+          ],
+          [
+            7.999224223054225,
+            1.8378290439459684
+          ]
+        ],
+        "camera_yaw_rad": -0.1383246761617553,
+        "mode": "following",
+        "length_m": 3.416906020219154,
+        "visibility": "target_surface_unknown_assumed"
+      }
+    }
+  ],
+  "limitation": "Nearest recorded sensor map and drone pose, not exact live planning inputs; concurrent machine load may affect timing."
+}

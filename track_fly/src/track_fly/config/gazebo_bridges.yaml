@@ -1,0 +1,57 @@
+# Simulation-only bridges. Run in an isolated ROS_DOMAIN_ID and GZ_PARTITION.
+# The sensors appear as external drivers would publish them: shadow.launch.py camera:=external lidar:=external.
+# The only ROS-to-Gazebo topic is the simulated velocity. /track_fly/evaluation/* (the person's true pose) is
+# for scoring only and never an input of the stack; /track_fly/ground_truth/odometry is the rig's own pose.
+- ros_topic_name: /clock
+  gz_topic_name: /clock
+  ros_type_name: rosgraph_msgs/msg/Clock
+  gz_type_name: gz.msgs.Clock
+  direction: GZ_TO_ROS
+  qos_profile: CLOCK
+- ros_topic_name: /sim/camera/color/image_raw
+  gz_topic_name: /track_fly/rgbd/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+  qos_profile: SENSOR_DATA
+- ros_topic_name: /track_fly/overview/image
+  gz_topic_name: /track_fly/overview/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+  qos_profile: SENSOR_DATA
+- ros_topic_name: /sim/camera/aligned_depth_to_color/image_raw
+  gz_topic_name: /track_fly/rgbd/depth_image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+  qos_profile: SENSOR_DATA
+- ros_topic_name: /sim/camera/color/camera_info
+  gz_topic_name: /track_fly/rgbd/camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: gz.msgs.CameraInfo
+  direction: GZ_TO_ROS
+  qos_profile: SENSOR_DATA
+- ros_topic_name: /track_fly/ground_truth/odometry
+  gz_topic_name: /track_fly/ground_truth/odometry
+  ros_type_name: nav_msgs/msg/Odometry
+  gz_type_name: gz.msgs.Odometry
+  direction: GZ_TO_ROS
+  qos_profile: SENSOR_DATA
+- ros_topic_name: /track_fly/evaluation/actor_pose
+  gz_topic_name: /track_fly/evaluation/actor_pose
+  ros_type_name: geometry_msgs/msg/PoseStamped
+  gz_type_name: gz.msgs.Pose
+  direction: GZ_TO_ROS
+  qos_profile: SENSOR_DATA
+- ros_topic_name: /sim/livox/lidar
+  gz_topic_name: /track_fly/lidar/points
+  ros_type_name: sensor_msgs/msg/PointCloud2
+  gz_type_name: gz.msgs.PointCloudPacked
+  direction: GZ_TO_ROS
+  qos_profile: SENSOR_DATA
+- ros_topic_name: /track_fly/drone/cmd_vel
+  gz_topic_name: /track_fly/drone/cmd_vel
+  ros_type_name: geometry_msgs/msg/Twist
+  gz_type_name: gz.msgs.Twist
+  direction: ROS_TO_GZ

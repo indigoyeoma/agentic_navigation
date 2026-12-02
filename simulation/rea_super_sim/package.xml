@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>rea_super_sim</name>
+  <version>0.1.0</version>
+  <description>Provisional Gazebo sensor bench for Agentic Drone Control.</description>
+  <maintainer email="maintainer@example.com">Agentic Drone Control maintainers</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>rea_super_sim_adapter</exec_depend>
+  <exec_depend>rea_super_sim_interlock</exec_depend>
+  <exec_depend>rea_super_sim_sync</exec_depend>
+  <exec_depend>rea_super_sim_tf</exec_depend>
+  <exec_depend>rea_super_operator</exec_depend>
+  <exec_depend>rea_super_camera</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <test_depend>python3-yaml</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

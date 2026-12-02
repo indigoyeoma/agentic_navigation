@@ -1,0 +1,2995 @@
+{
+  "metadata": {
+    "kind": "synthetic SUPER kinematic I/O experiment",
+    "upstream_revision": "2ad3419c127a617c6d7df6925e81a14175a9c096",
+    "limitations": [
+      "static room, no obstacle route or moving distractor",
+      "oracle target boxes, ideal depth and appearance, perfect odometry",
+      "idealized bounded position and yaw tracking; no actual vehicle dynamics",
+      "no real detector, PX4, trajectory safety certification or flight",
+      "SUPER samples move only a bounded synthetic point; no command supervisor connected"
+    ]
+  },
+  "frames": [
+    {
+      "t_s": 0.20341882601496764,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "acquiring",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": null,
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 0.4090701560198795,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 0.6134315540257376,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 0.8185777600156143,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 1.02322432101937,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 1.2285858490213286,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 1.432958288001828,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 1.6383332520199474,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 1.843639687023824,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 2.0473827090172563,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 2.251862188015366,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 2.455374067008961,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 2.6596670570143033,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 2.8632227490015794,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 3.0678765940247104,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 3.2724940910120495,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 3.4762788810185157,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 3.6807966110063717,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 3.884323028003564,
+      "person_ground_truth": [
+        2.2,
+        0.0,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "camera_yaw_rad": 0.0,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": null,
+      "super_sample_stamp_ns": null
+    },
+    {
+      "t_s": 4.085722848016303,
+      "person_ground_truth": [
+        2.2,
+        0.008572284801630303,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.026475595385502544,
+        0.026465737886547065,
+        1.526465737886547
+      ],
+      "camera_yaw_rad": 7.911836536278471e-05,
+      "measurement_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.200000047683716,
+        0.05500000119209281,
+        1.5
+      ],
+      "super_goal": [
+        0.7004685780715318,
+        0.017511714451788264,
+        1.5
+      ],
+      "super_sample_position": [
+        0.050026324318266376,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602096003564032
+    },
+    {
+      "t_s": 4.285906755016185,
+      "person_ground_truth": [
+        2.2,
+        0.028590675501618534,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.06171737379867915,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.0018012670696512245,
+      "measurement_position": [
+        2.199941676393419,
+        0.10516570589647074,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1999824916784863,
+        0.07500183549016352,
+        1.5200705947518973
+      ],
+      "super_goal": [
+        0.7000840748172397,
+        0.05754505751923926,
+        1.55
+      ],
+      "super_sample_position": [
+        0.06171737379867915,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602096203566336
+    },
+    {
+      "t_s": 4.495754231000319,
+      "person_ground_truth": [
+        2.2,
+        0.049575423100031914,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.12861766229484073,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.005058348369924914,
+      "measurement_position": [
+        2.199740688016793,
+        0.11043739465120823,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.19988265673021,
+        0.09626313925275014,
+        1.5392429528537028
+      ],
+      "super_goal": [
+        0.700244847691813,
+        0.06330192412775895,
+        1.55
+      ],
+      "super_sample_position": [
+        0.1402429515351871,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602096413566976
+    },
+    {
+      "t_s": 4.705739506025566,
+      "person_ground_truth": [
+        2.2,
+        0.07057395060255658,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.28327210431469224,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.00980267703324289,
+      "measurement_position": [
+        2.1995714103860995,
+        0.11534032438574444,
+        1.5499999999999994
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1997165089870947,
+        0.11240770346185244,
+        1.5511772801602346
+      ],
+      "super_goal": [
+        0.7004667321777869,
+        0.06497241346336671,
+        1.55
+      ],
+      "super_sample_position": [
+        0.3096918537205805,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602096623565312
+    },
+    {
+      "t_s": 4.90574047001428,
+      "person_ground_truth": [
+        2.2,
+        0.09057404700142797,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.45924612032265943,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.015553973157498291,
+      "measurement_position": [
+        2.199507831779373,
+        0.11952235617422098,
+        1.5499999999999996
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1995674877310516,
+        0.12292844907653801,
+        1.5568564709322323
+      ],
+      "super_goal": [
+        0.700802149089178,
+        0.06208060864065978,
+        1.55
+      ],
+      "super_sample_position": [
+        0.507374278898445,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602096823565568
+    },
+    {
+      "t_s": 5.105866348021664,
+      "person_ground_truth": [
+        2.2,
+        0.11058663480216638,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.6193468227285668,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.020634005893318985,
+      "measurement_position": [
+        2.199652505373532,
+        0.12192746572639541,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1995340516343105,
+        0.1288661098444069,
+        1.5584985703887655
+      ],
+      "super_goal": [
+        0.7012733683247014,
+        0.05665167327786082,
+        1.55
+      ],
+      "super_sample_position": [
+        0.6644446023657558,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097023565824
+    },
+    {
+      "t_s": 5.3157343130151276,
+      "person_ground_truth": [
+        2.2,
+        0.13157343130151275,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.7379260774461515,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.030193268022781883,
+      "measurement_position": [
+        2.1981343990902804,
+        0.19835203124589268,
+        1.5500000000000003
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1991591762700424,
+        0.15295176515789474,
+        1.5582900249404585
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        0.7395459960739021,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097233570304
+    },
+    {
+      "t_s": 5.5157499150082,
+      "person_ground_truth": [
+        2.2,
+        0.15157499150082004,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.7499690165721392,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.04334512839316185,
+      "measurement_position": [
+        2.1999834165879566,
+        0.14597782454170766,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1994779699752387,
+        0.1558505022649506,
+        1.556793367670911
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        0.7499865686470716,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097433564928
+    },
+    {
+      "t_s": 5.7205324700044,
+      "person_ground_truth": [
+        2.2,
+        0.17205324700044003,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.1975030449311945,
+        0.22322118464728097,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.198327411316817,
+        0.1976260867307767,
+        1.554955269812605
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 5.924225639028009,
+      "person_ground_truth": [
+        2.2,
+        0.1924225639028009,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.198405143693579,
+        0.2233291378684064,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1980481710067084,
+        0.22282399717939966,
+        1.5532206900009624
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 6.129113702016184,
+      "person_ground_truth": [
+        2.2,
+        0.21291137020161843,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.1993067676671414,
+        0.2234370342720467,
+        1.5499999999999998
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.198387855543198,
+        0.23606981204324437,
+        1.5518381575256037
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 6.333141156006604,
+      "person_ground_truth": [
+        2.2,
+        0.23331411560066045,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.1969845830048156,
+        0.2962964098673668,
+        1.5500000000000003
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.198241586826132,
+        0.26124122974653124,
+        1.5508408265321336
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 6.538269007025519,
+      "person_ground_truth": [
+        2.2,
+        0.2538269007025519,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.1978853888478147,
+        0.2964497392446968,
+        1.5499999999999998
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.197861678772214,
+        0.29208293020100967,
+        1.550191271137941
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 6.742333860020153,
+      "person_ground_truth": [
+        2.2,
+        0.27423338600201536,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.198782286382528,
+        0.29660240337492544,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1980949775111203,
+        0.30889144499365484,
+        1.5498236172347133
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 6.947145821002778,
+      "person_ground_truth": [
+        2.2,
+        0.2947145821002778,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.199682973791942,
+        0.29675571259325223,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.19875034089499,
+        0.31594747964849457,
+        1.5496569916816996
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 7.15134091800428,
+      "person_ground_truth": [
+        2.2,
+        0.315134091800428,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.197348073123967,
+        0.36984032294314123,
+        1.5499999999999998
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1980204561912875,
+        0.35377430226802736,
+        1.5496225276402353
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 7.3548020430025645,
+      "person_ground_truth": [
+        2.2,
+        0.3354802043002565,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.1982436832753387,
+        0.37003823818230525,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.197962054945622,
+        0.3761759454734939,
+        1.5496607395695978
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 7.559411354013719,
+      "person_ground_truth": [
+        2.2,
+        0.3559411354013719,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.19914035695638,
+        0.3702363884441839,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.198399368863676,
+        0.3871275792040137,
+        1.5497318336874555
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 7.762921601010021,
+      "person_ground_truth": [
+        2.2,
+        0.3762921601010021,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.1967986573843565,
+        0.44350152450091956,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1982743015895316,
+        0.4104979861226243,
+        1.5498098641336935
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 7.9671198340074625,
+      "person_ground_truth": [
+        2.2,
+        0.39671198340074626,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.1976919158318546,
+        0.44374447369020026,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1978681005655925,
+        0.44013596735749067,
+        1.549879358721229
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 8.171046369010583,
+      "person_ground_truth": [
+        2.2,
+        0.41710463690105826,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.198583051965195,
+        0.4439868456506784,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.198052166055786,
+        0.45631435508123463,
+        1.5499340388118517
+      ],
+      "super_goal": [
+        0.7538289935585394,
+        0.05107439157567489,
+        1.55
+      ],
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 8.375286901020445,
+      "person_ground_truth": [
+        2.2,
+        0.43752869010204454,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.1994770178507457,
+        0.4442299872495599,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.198654139004365,
+        0.4630855345847553,
+        1.5499727074335563
+      ],
+      "super_goal": [
+        0.7561538740698279,
+        0.05175478486648938,
+        1.55
+      ],
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 8.579733799007954,
+      "person_ground_truth": [
+        2.2,
+        0.45797337990079545,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.1971242861781297,
+        0.5177200567329849,
+        1.5499999999999998
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1986236347133175,
+        0.484045520144427,
+        1.5499970725628518
+      ],
+      "super_goal": [
+        0.7617364429892031,
+        0.053516545208722954,
+        1.55
+      ],
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 8.783137246005936,
+      "person_ground_truth": [
+        2.2,
+        0.47831372460059357,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.19801648857341,
+        0.5180084223964763,
+        1.5499999999999998
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1982625810920493,
+        0.5125731401111362,
+        1.5500103456619745
+      ],
+      "super_goal": [
+        0.7693771581777724,
+        0.056189038522257206,
+        1.55
+      ],
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 8.987258705019485,
+      "person_ground_truth": [
+        2.2,
+        0.49872587050194855,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.198907396898761,
+        0.5182963698080821,
+        1.5499999999999998
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.198458508783386,
+        0.5285026329681827,
+        1.5500157501869551
+      ],
+      "super_goal": [
+        0.7741652349955677,
+        0.05798305819708044,
+        1.55
+      ],
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 9.190778459014837,
+      "person_ground_truth": [
+        2.2,
+        0.5190778459014836,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.1997954817988115,
+        0.5185834046701202,
+        1.5499999999999998
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.199051063254929,
+        0.5354285086799032,
+        1.5500161906533072
+      ],
+      "super_goal": [
+        0.7767378080099101,
+        0.058957099302260285,
+        1.55
+      ],
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 9.395015595015138,
+      "person_ground_truth": [
+        2.2,
+        0.5395015595015139,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.197436422943574,
+        0.5922999463600767,
+        1.5499999999999998
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.19824960375771,
+        0.5739357956777035,
+        1.550014009565347
+      ],
+      "super_goal": [
+        0.7877166797765927,
+        0.0636448293013836,
+        1.55
+      ],
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 9.598655093024718,
+      "person_ground_truth": [
+        2.2,
+        0.5598655093024718,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.198323222042009,
+        0.5926321966032587,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1981278768072228,
+        0.5970348760434443,
+        1.550010738326496
+      ],
+      "super_goal": [
+        0.7949083146996425,
+        0.06696425761736047,
+        1.55
+      ],
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 9.803560779022519,
+      "person_ground_truth": [
+        2.2,
+        0.5803560779022519,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.1992147163044335,
+        0.592966205947662,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1985171302575224,
+        0.6087091908237983,
+        1.5500074055708624
+      ],
+      "super_goal": [
+        0.7990131636402626,
+        0.06890492312803853,
+        1.55
+      ],
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 10.008028265001485,
+      "person_ground_truth": [
+        2.2,
+        0.6008028265001486,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.044242725296786745,
+      "measurement_position": [
+        2.19684544189744,
+        0.6668622838184095,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1983511868785044,
+        0.6328337870663765,
+        1.550004535857753
+      ],
+      "super_goal": [
+        0.8067965089957239,
+        0.07285559243505779,
+        1.55
+      ],
+      "super_sample_position": [
+        0.75,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602097483565312
+    },
+    {
+      "t_s": 10.215738355007488,
+      "person_ground_truth": [
+        2.2,
+        0.6215738355007489,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.7511987062820685,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.06469315491447336,
+      "measurement_position": [
+        2.1958870705910054,
+        0.688441431790263,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1973953112593763,
+        0.6695271158276718,
+        1.5500023302788568
+      ],
+      "super_goal": [
+        0.8184804789565514,
+        0.0791087173547983,
+        1.55
+      ],
+      "super_sample_position": [
+        0.7519297657787594,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602102133564160
+    },
+    {
+      "t_s": 10.415786378027406,
+      "person_ground_truth": [
+        2.2,
+        0.6415786378027406,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.7722379009636559,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.14577669139216143,
+      "measurement_position": [
+        2.1995763428776405,
+        0.6400445573989385,
+        1.5500000000000003
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1979428634095535,
+        0.6725652122593013,
+        1.5500008391643394
+      ],
+      "super_goal": [
+        0.8220145303049593,
+        0.0752200673388681,
+        1.55
+      ],
+      "super_sample_position": [
+        0.7760767456788067,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602102333564928
+    },
+    {
+      "t_s": 10.62575935901259,
+      "person_ground_truth": [
+        2.2,
+        0.6625759359012591,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.8207155282566496,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.26272030569162386,
+      "measurement_position": [
+        2.183453337294499,
+        0.7263243890263185,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.19136531549092,
+        0.7101523159221929,
+        1.5499999128568052
+      ],
+      "super_goal": [
+        0.8379300436155541,
+        0.06345844333358175,
+        1.55
+      ],
+      "super_sample_position": [
+        0.8227634323128027,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602102543564800
+    },
+    {
+      "t_s": 10.83573099700152,
+      "person_ground_truth": [
+        2.2,
+        0.683573099700152,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.8482442197694127,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.3575778626105377,
+      "measurement_position": [
+        2.1846183508327,
+        0.7219601987893711,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1864216945304293,
+        0.7315955517618046,
+        1.5499994375837276
+      ],
+      "super_goal": [
+        0.8492297833036075,
+        0.05195020854995014,
+        1.55
+      ],
+      "super_sample_position": [
+        0.8482442197694127,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602102753574144
+    },
+    {
+      "t_s": 11.036332445015432,
+      "person_ground_truth": [
+        2.2,
+        0.7036332445015433,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.3825838906845349,
+      "measurement_position": [
+        2.1946530798230794,
+        0.711866780844982,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.184073467453157,
+        0.7458192955064689,
+        1.5499992974942651
+      ],
+      "super_goal": [
+        0.8541066574576737,
+        0.052141932238472966,
+        1.55
+      ],
+      "super_sample_position": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602102913581312
+    },
+    {
+      "t_s": 11.241108578018611,
+      "person_ground_truth": [
+        2.2,
+        0.7241108578018611,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.3825838906845349,
+      "measurement_position": [
+        2.173450217198819,
+        0.7849736971586885,
+        1.5499999999999998
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1828497656947574,
+        0.7614387877509241,
+        1.549999320853792
+      ],
+      "super_goal": [
+        0.8595618341423779,
+        0.05510384580919592,
+        1.55
+      ],
+      "super_sample_position": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602102913581312
+    },
+    {
+      "t_s": 11.446008192026056,
+      "person_ground_truth": [
+        2.2,
+        0.7446008192026057,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.3825838906845349,
+      "measurement_position": [
+        2.1801524705524455,
+        0.7886957713724321,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.179289914438303,
+        0.7865839461220814,
+        1.5499994356534754
+      ],
+      "super_goal": [
+        0.8672542789094888,
+        0.05956091271633013,
+        1.55
+      ],
+      "super_sample_position": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602102913581312
+    },
+    {
+      "t_s": 11.650120504025836,
+      "person_ground_truth": [
+        2.2,
+        0.7650120504025836,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.3825838906845349,
+      "measurement_position": [
+        2.1868909585474827,
+        0.7924379683743372,
+        1.5499999999999998
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.180753937926649,
+        0.801923982052377,
+        1.5499995807546005
+      ],
+      "super_goal": [
+        0.8748082596095443,
+        0.06401756164063,
+        1.55
+      ],
+      "super_sample_position": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602102913581312
+    },
+    {
+      "t_s": 11.854835582023952,
+      "person_ground_truth": [
+        2.2,
+        0.7854835582023952,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.3825838906845349,
+      "measurement_position": [
+        2.193636273359018,
+        0.7961839566261859,
+        1.5499999999999998
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1856585337078136,
+        0.8103239912728064,
+        1.5499997204131815
+      ],
+      "super_goal": [
+        0.8820723702065225,
+        0.06825720564769511,
+        1.55
+      ],
+      "super_sample_position": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602102913581312
+    },
+    {
+      "t_s": 12.058240121026756,
+      "person_ground_truth": [
+        2.2,
+        0.8058240121026756,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.3825838906845349,
+      "measurement_position": [
+        2.1717168983607227,
+        0.8709909956611417,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.184733848285567,
+        0.8338746998789023,
+        1.5499998360042606
+      ],
+      "super_goal": [
+        0.8912980296738677,
+        0.07425388451620896,
+        1.55
+      ],
+      "super_sample_position": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602102913581312
+    },
+    {
+      "t_s": 12.262500089011155,
+      "person_ground_truth": [
+        2.2,
+        0.8262500089011156,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.3825838906845349,
+      "measurement_position": [
+        2.1782964826987214,
+        0.8750779370503222,
+        1.5500000000000003
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1806228851301968,
+        0.8657185333986287,
+        1.5499999213130007
+      ],
+      "super_goal": [
+        0.9017961496300086,
+        0.08175285776612262,
+        1.55
+      ],
+      "super_sample_position": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602102913581312
+    },
+    {
+      "t_s": 12.466021355008706,
+      "person_ground_truth": [
+        2.2,
+        0.8466021355008707,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.3825838906845349,
+      "measurement_position": [
+        2.1848475906631437,
+        0.8791471901990604,
+        1.5500000000000003
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1812338663778346,
+        0.8857156452602534,
+        1.5499999778621902
+      ],
+      "super_goal": [
+        0.9108235121497021,
+        0.0881834942657298,
+        1.55
+      ],
+      "super_sample_position": [
+        0.8499999999999999,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602102913581312
+    },
+    {
+      "t_s": 12.675742324005114,
+      "person_ground_truth": [
+        2.2,
+        0.8675742324005115,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.850497594536586,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.38950034512598997,
+      "measurement_position": [
+        2.1903176673910494,
+        0.8864881795327864,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1849507189695707,
+        0.8984992529681236,
+        1.5500000117128305
+      ],
+      "super_goal": [
+        0.9190365610974736,
+        0.09384942546613562,
+        1.55
+      ],
+      "super_sample_position": [
+        0.850497594536586,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602104593567744
+    },
+    {
+      "t_s": 12.875743258016882,
+      "person_ground_truth": [
+        2.2,
+        0.8875743258016883,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.8670166693574236,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.4290251422733151,
+      "measurement_position": [
+        2.1758505039589995,
+        0.9384314880940394,
+        1.5499999999999998
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1829206185239705,
+        0.9241749216894987,
+        1.5500000278905814
+      ],
+      "super_goal": [
+        0.9321830164251881,
+        0.09613177625794078,
+        1.55
+      ],
+      "super_sample_position": [
+        0.8670166693574236,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602104793577472
+    },
+    {
+      "t_s": 13.085709417006,
+      "person_ground_truth": [
+        2.2,
+        0.9085709417006002,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.9120309948892508,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.48815905998376286,
+      "measurement_position": [
+        2.1855930896962965,
+        0.933281911112365,
+        1.5500000000000003
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.187081357780889,
+        0.933539295042121,
+        1.5500000309447837
+      ],
+      "super_goal": [
+        0.9520162825742806,
+        0.08229652120794906,
+        1.55
+      ],
+      "super_sample_position": [
+        0.9120309948892508,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602105003563264
+    },
+    {
+      "t_s": 13.285756037017563,
+      "person_ground_truth": [
+        2.2,
+        0.9285756037017564,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.9437217250284899,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.5370871325490478,
+      "measurement_position": [
+        2.1634468820049837,
+        0.9888993370044781,
+        1.5499999999999998
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.177437982510482,
+        0.9675181887184184,
+        1.5500000273764931
+      ],
+      "super_goal": [
+        0.9727236340605558,
+        0.0738385265134035,
+        1.55
+      ],
+      "super_sample_position": [
+        0.9445981828861711,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602105203565568
+    },
+    {
+      "t_s": 13.495772599009797,
+      "person_ground_truth": [
+        2.2,
+        0.9495772599009797,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.9499997284867385,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.5634644617941236,
+      "measurement_position": [
+        2.1876795789000454,
+        0.9671008773347882,
+        1.5500000000000003
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1822959042734555,
+        0.9770921797694692,
+        1.5500000214371246
+      ],
+      "super_goal": [
+        0.9836349526822679,
+        0.07530954347039509,
+        1.55
+      ],
+      "super_sample_position": [
+        0.9499999949813185,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602105413563392
+    },
+    {
+      "t_s": 13.700261736026732,
+      "person_ground_truth": [
+        2.2,
+        0.9700261736026733,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.9500000000000006,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.5636171034996957,
+      "measurement_position": [
+        2.1957991431912767,
+        0.9746061589182523,
+        1.5500000000000003
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.188104497267031,
+        0.9861075708125818,
+        1.5500000149174658
+      ],
+      "super_goal": [
+        0.9916061000483865,
+        0.0814575912883383,
+        1.55
+      ],
+      "super_sample_position": [
+        0.9500000000000006,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602105423568384
+    },
+    {
+      "t_s": 13.904139399004634,
+      "person_ground_truth": [
+        2.2,
+        0.9904139399004634,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.9500000000000006,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.5636171034996957,
+      "measurement_position": [
+        2.162952447844191,
+        1.0469650737405578,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1752325962886485,
+        1.0258256929107616,
+        1.5500000093261599
+      ],
+      "super_goal": [
+        1.0018952235312741,
+        0.09133149298717613,
+        1.55
+      ],
+      "super_sample_position": [
+        0.9500000000000006,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602105423568384
+    },
+    {
+      "t_s": 14.108963563019643,
+      "person_ground_truth": [
+        2.2,
+        1.0108963563019644,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.9500000000000006,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.5636171034996957,
+      "measurement_position": [
+        2.171466286869451,
+        1.0539628749871932,
+        1.5500000000000003
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.170735186670971,
+        1.0531232868699925,
+        1.5500000050091536
+      ],
+      "super_goal": [
+        1.0118211505339985,
+        0.10080072762616565,
+        1.55
+      ],
+      "super_sample_position": [
+        0.9500000000000006,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602105423568384
+    },
+    {
+      "t_s": 14.313941704022,
+      "person_ground_truth": [
+        2.2,
+        1.0313941704022,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.9500000000000006,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.5636171034996957,
+      "measurement_position": [
+        2.1799920983938312,
+        1.0609705168203163,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1725496098624406,
+        1.070899311271907,
+        1.5500000019931783
+      ],
+      "super_goal": [
+        1.021194620355725,
+        0.10945160695409495,
+        1.55
+      ],
+      "super_sample_position": [
+        0.9500000000000006,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602105423568384
+    },
+    {
+      "t_s": 14.517878198006656,
+      "person_ground_truth": [
+        2.2,
+        1.0517878198006656,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.9500000000000006,
+        0.05,
+        1.55
+      ],
+      "camera_yaw_rad": 0.5636171034996957,
+      "measurement_position": [
+        2.1884755885259732,
+        1.0679433733244608,
+        1.5499999999999998
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.178675356277097,
+        1.0819628302509319,
+        1.5500000001178875
+      ],
+      "super_goal": [
+        1.0300607550574303,
+        0.11724292381954393,
+        1.55
+      ],
+      "super_sample_position": [
+        0.9500000000000006,
+        0.05,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602105423568384
+    },
+    {
+      "t_s": 14.725752525002463,
+      "person_ground_truth": [
+        2.2,
+        1.0725752525002463,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.9508764228551113,
+        0.05087642285511134,
+        1.55
+      ],
+      "camera_yaw_rad": 0.5705415612013391,
+      "measurement_position": [
+        2.1925768473154674,
+        1.0821891278327738,
+        1.5500000000000003
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1862815278315035,
+        1.091172873594207,
+        1.5499999991072941
+      ],
+      "super_goal": [
+        1.0389216023151167,
+        0.12496109488364326,
+        1.55
+      ],
+      "super_sample_position": [
+        0.9511250776692554,
+        0.05112507766925532,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602106643564800
+    },
+    {
+      "t_s": 14.925757566001266,
+      "person_ground_truth": [
+        2.2,
+        1.0925757566001266,
+        1.5
+      ],
+      "drone_ground_truth": [
+        0.9688428379246017,
+        0.06884283792460162,
+        1.55
+      ],
+      "camera_yaw_rad": 0.6003604301972092,
+      "measurement_position": [
+        2.1717011109070885,
+        1.1339081208779216,
+        1.5500000000000003
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1834335219991168,
+        1.1168566663334558,
+        1.5499999986900301
+      ],
+      "super_goal": [
+        1.0477593228668536,
+        0.1369362035277788,
+        1.55
+      ],
+      "super_sample_position": [
+        0.9688428379246017,
+        0.06884283792460162,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602106843563776
+    },
+    {
+      "t_s": 15.135753020003904,
+      "person_ground_truth": [
+        2.2,
+        1.1135753020003905,
+        1.5
+      ],
+      "drone_ground_truth": [
+        1.0063578716716337,
+        0.10635787167163355,
+        1.55
+      ],
+      "camera_yaw_rad": 0.6370069624709216,
+      "measurement_position": [
+        2.1897787915018903,
+        1.1273896259049734,
+        1.5500000000000003
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.179082564938456,
+        1.142833800750939,
+        1.5499999987295454
+      ],
+      "super_goal": [
+        1.055143424598545,
+        0.14947545211134483,
+        1.55
+      ],
+      "super_sample_position": [
+        1.0105660348047152,
+        0.11056603480471516,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602107053564672
+    },
+    {
+      "t_s": 15.335762069007615,
+      "person_ground_truth": [
+        2.2,
+        1.1335762069007616,
+        1.5
+      ],
+      "drone_ground_truth": [
+        1.0414714856719396,
+        0.1414714856719397,
+        1.55
+      ],
+      "camera_yaw_rad": 0.6751791083194689,
+      "measurement_position": [
+        2.1732821835540355,
+        1.1591300656032715,
+        1.5500000000000003
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.177279156633386,
+        1.155256556602721,
+        1.5499999988150792
+      ],
+      "super_goal": [
+        1.0589213011783296,
+        0.15561876863051405,
+        1.55
+      ],
+      "super_sample_position": [
+        1.042449728409432,
+        0.14244972840943182,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602107253564416
+    },
+    {
+      "t_s": 15.545729630015558,
+      "person_ground_truth": [
+        2.2,
+        1.1545729630015558,
+        1.5
+      ],
+      "drone_ground_truth": [
+        1.0499814376966816,
+        0.14998143769667993,
+        1.55
+      ],
+      "camera_yaw_rad": 0.6976424040403413,
+      "measurement_position": [
+        2.197066523257888,
+        1.149113635325857,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.178389307936437,
+        1.1731056621325053,
+        1.5499999990801538
+      ],
+      "super_goal": [
+        1.0671958605986762,
+        0.1655099482702327,
+        1.55
+      ],
+      "super_sample_position": [
+        1.0499814376966816,
+        0.14998143769667993,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602107463564544
+    },
+    {
+      "t_s": 15.749256568000419,
+      "person_ground_truth": [
+        2.2,
+        1.174925656800042,
+        1.5
+      ],
+      "drone_ground_truth": [
+        1.0500000000000038,
+        0.15000000000000124,
+        1.55
+      ],
+      "camera_yaw_rad": 0.6986004271608812,
+      "measurement_position": [
+        2.199844558955604,
+        1.1658288944135617,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.188505559836445,
+        1.1795522998702663,
+        1.549999999363427
+      ],
+      "super_goal": [
+        1.0759470975554304,
+        0.173463999567105,
+        1.55
+      ],
+      "super_sample_position": [
+        1.0500000000000038,
+        0.15000000000000124,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602107523566848
+    },
+    {
+      "t_s": 15.953404968022369,
+      "person_ground_truth": [
+        2.2,
+        1.195340496802237,
+        1.5
+      ],
+      "drone_ground_truth": [
+        1.0500000000000038,
+        0.15000000000000124,
+        1.55
+      ],
+      "camera_yaw_rad": 0.6986004271608812,
+      "measurement_position": [
+        2.159973469474486,
+        1.2337834003545685,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.174656579331407,
+        1.2156536571785677,
+        1.5499999996024962
+      ],
+      "super_goal": [
+        1.08581917036604,
+        0.18393998719178972,
+        1.55
+      ],
+      "super_sample_position": [
+        1.0500000000000038,
+        0.15000000000000124,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602107523566848
+    },
+    {
+      "t_s": 16.158308549027424,
+      "person_ground_truth": [
+        2.2,
+        1.2,
+        1.5
+      ],
+      "drone_ground_truth": [
+        1.0500000000000038,
+        0.15000000000000124,
+        1.55
+      ],
+      "camera_yaw_rad": 0.6986004271608812,
+      "measurement_position": [
+        2.1663753104381778,
+        1.2400341884670485,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1688712408633712,
+        1.2408703932081424,
+        1.5499999997873355
+      ],
+      "super_goal": [
+        1.0948570853423105,
+        0.19373449288747113,
+        1.55
+      ],
+      "super_sample_position": [
+        1.0500000000000038,
+        0.15000000000000124,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602107523566848
+    },
+    {
+      "t_s": 16.36248917900957,
+      "person_ground_truth": [
+        2.2,
+        1.2,
+        1.5
+      ],
+      "drone_ground_truth": [
+        1.0500000000000038,
+        0.15000000000000124,
+        1.55
+      ],
+      "camera_yaw_rad": 0.6986004271608812,
+      "measurement_position": [
+        2.1663753104381778,
+        1.2400341884670485,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.165763859708515,
+        1.2541197595525961,
+        1.5499999999159606
+      ],
+      "super_goal": [
+        1.0995548056960798,
+        0.19903765225387593,
+        1.55
+      ],
+      "super_sample_position": [
+        1.0500000000000038,
+        0.15000000000000124,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602107523566848
+    },
+    {
+      "t_s": 16.567154125019442,
+      "person_ground_truth": [
+        2.2,
+        1.2,
+        1.5
+      ],
+      "drone_ground_truth": [
+        1.0500000000000038,
+        0.15000000000000124,
+        1.55
+      ],
+      "camera_yaw_rad": 0.6986004271608812,
+      "measurement_position": [
+        2.1663753104381778,
+        1.2400341884670485,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1642229313009453,
+        1.2589734205627083,
+        1.549999999996098
+      ],
+      "super_goal": [
+        1.1010612450599782,
+        0.20082067690550676,
+        1.55
+      ],
+      "super_sample_position": [
+        1.0500000000000038,
+        0.15000000000000124,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602107523566848
+    },
+    {
+      "t_s": 16.775719845027197,
+      "person_ground_truth": [
+        2.2,
+        1.2,
+        1.5
+      ],
+      "drone_ground_truth": [
+        1.0521538104349264,
+        0.1521538104349263,
+        1.55
+      ],
+      "camera_yaw_rad": 0.7055777876644385,
+      "measurement_position": [
+        2.1651818277576327,
+        1.2413593396150864,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.163375115190486,
+        1.259183192379287,
+        1.5500000000397565
+      ],
+      "super_goal": [
+        1.1007162259148282,
+        0.20052551161395793,
+        1.55
+      ],
+      "super_sample_position": [
+        1.0521538104349264,
+        0.1521538104349263,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602108693564928
+    },
+    {
+      "t_s": 16.97576078400016,
+      "person_ground_truth": [
+        2.2,
+        1.2,
+        1.5
+      ],
+      "drone_ground_truth": [
+        1.0721077434485262,
+        0.17210774344852617,
+        1.55
+      ],
+      "camera_yaw_rad": 0.7239354636000477,
+      "measurement_position": [
+        2.199290435488162,
+        1.2008169097692296,
+        1.5500000000000003
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.170774544589058,
+        1.2471560795302292,
+        1.5500000000553749
+      ],
+      "super_goal": [
+        1.0987720087202124,
+        0.19796088172823567,
+        1.55
+      ],
+      "super_sample_position": [
+        1.0738304788993742,
+        0.17383047889937409,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602108893564928
+    },
+    {
+      "t_s": 17.185779070015997,
+      "person_ground_truth": [
+        2.2,
+        1.2,
+        1.5
+      ],
+      "drone_ground_truth": [
+        1.116685665629631,
+        0.2166856656296307,
+        1.55
+      ],
+      "camera_yaw_rad": 0.7508110209975238,
+      "measurement_position": [
+        2.173118682466935,
+        1.2294585394590767,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1758126433617972,
+        1.23677955718028,
+        1.5500000000554806
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        1.116685665629631,
+        0.2166856656296307,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602109103564800
+    },
+    {
+      "t_s": 17.39573910701438,
+      "person_ground_truth": [
+        2.2,
+        1.2,
+        1.5
+      ],
+      "drone_ground_truth": [
+        1.1441930066428512,
+        0.2441930066428512,
+        1.55
+      ],
+      "camera_yaw_rad": 0.7714223932542481,
+      "measurement_position": [
+        2.1954429795690737,
+        1.204741117131041,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1786780244743635,
+        1.2290060048069877,
+        1.5500000000457206
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        1.145660235076539,
+        0.24566023507653867,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602109313565952
+    },
+    {
+      "t_s": 17.595788321021246,
+      "person_ground_truth": [
+        2.2,
+        1.2,
+        1.5
+      ],
+      "drone_ground_truth": [
+        1.1499974107691933,
+        0.24999741076919335,
+        1.55
+      ],
+      "camera_yaw_rad": 0.7830966589053383,
+      "measurement_position": [
+        2.1786614721512585,
+        1.2214918080411228,
+        1.55
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1818007244678435,
+        1.2217644642205017,
+        1.5500000000335086
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        1.1499994600934615,
+        0.24999946009346052,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602109513570560
+    },
+    {
+      "t_s": 17.80576567101525,
+      "person_ground_truth": [
+        2.2,
+        1.2,
+        1.5
+      ],
+      "drone_ground_truth": [
+        1.1485813794438813,
+        0.2485813794438814,
+        1.55
+      ],
+      "camera_yaw_rad": 0.7831113303412054,
+      "measurement_position": [
+        2.177357498158507,
+        1.2227466637589395,
+        1.5500000000000005
+      ],
+      "belief_status": "tracking",
+      "belief_position": [
+        2.1810879964053416,
+        1.2197688722130857,
+        1.5500000000219356
+      ],
+      "super_goal": null,
+      "super_sample_position": [
+        1.1482397288850863,
+        0.2482397288850862,
+        1.55
+      ],
+      "super_sample_stamp_ns": 1793602109723563776
+    }
+  ]
+}

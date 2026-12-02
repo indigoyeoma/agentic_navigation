@@ -1,0 +1,52 @@
+--- a/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
++++ b/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
+@@ -40,6 +40,7 @@
+ #include "std_msgs/msg/float64_multi_array.hpp"
+ #include <traj_opt/track_fly_visibility_snapshot.hpp>
+ #include <stdexcept>
++#include <chrono>
+ #include "mars_quadrotor_msgs/msg/position_command.hpp"
+ #include "mars_quadrotor_msgs/msg/polynomial_trajectory.hpp"
+ 
+@@ -328,18 +329,35 @@
+             // Goal, main FSM and replan callbacks share one mutually exclusive callback group.
+             // Thus this input and token cannot change during optimize/commit.
+             const auto &stamp = msg->header.stamp;
+-            if (msg->header.frame_id != "world" || stamp.sec < 0 || stamp.nanosec >= 1000000000u) return;
+-            const uint64_t token = static_cast<uint64_t>(stamp.sec) * 1000000000ull + stamp.nanosec;
+             const int64_t now_ns = nh_->get_clock()->now().nanoseconds();
+-            if (token == 0 || token <= last_goal_stamp_ns_ || now_ns <= 0 ||
+-                token > static_cast<uint64_t>(now_ns) || static_cast<uint64_t>(now_ns) - token > 1000000000ull) return;
++            const auto wall_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++                std::chrono::system_clock::now().time_since_epoch()).count();
++            const uint64_t previous_goal_stamp_ns = last_goal_stamp_ns_;
++            auto log_goal = [&](const char *result, uint64_t token) {
++                RCLCPP_INFO(nh_->get_logger(),
++                    "Goal receipt token_ns=%llu clock_ns=%lld wall_ns=%lld frame=%s result=%s previous_token_ns=%llu",
++                    static_cast<unsigned long long>(token), static_cast<long long>(now_ns),
++                    static_cast<long long>(wall_ns), msg->header.frame_id.c_str(), result,
++                    static_cast<unsigned long long>(previous_goal_stamp_ns));
++            };
++            if (msg->header.frame_id != "world" || stamp.sec < 0 || stamp.nanosec >= 1000000000u) {
++                log_goal("invalid_frame_or_stamp", 0);
++                return;
++            }
++            const uint64_t token = static_cast<uint64_t>(stamp.sec) * 1000000000ull + stamp.nanosec;
++            if (token == 0) { log_goal("zero_stamp", token); return; }
++            if (token <= last_goal_stamp_ns_) { log_goal("nonincreasing_stamp", token); return; }
++            if (now_ns <= 0) { log_goal("clock_unavailable", token); return; }
++            if (token > static_cast<uint64_t>(now_ns)) { log_goal("future_stamp", token); return; }
++            if (static_cast<uint64_t>(now_ns) - token > 1000000000ull) { log_goal("stale_stamp", token); return; }
+             last_goal_stamp_ns_ = token;
+             super_utils::Vec3f goal_p = Vec3f{msg->pose.position.x, msg->pose.position.y, msg->pose.position.z};
+             super_utils::Quatf goal_q = super_utils::Quatf{msg->pose.orientation.w, msg->pose.orientation.x,
+                                                            msg->pose.orientation.y, msg->pose.orientation.z};
+             if (!goal_p.allFinite() || !goal_q.coeffs().allFinite() ||
+-                std::abs(goal_q.norm() - 1.0) > 1e-3) return;
+-            if (setGoalPosiAndYaw(goal_p, goal_q)) gi_.token = token;
++                std::abs(goal_q.norm() - 1.0) > 1e-3) { log_goal("invalid_pose", token); return; }
++            if (setGoalPosiAndYaw(goal_p, goal_q)) { gi_.token = token; log_goal("accepted", token); }
++            else log_goal("goal_rejected_by_map_or_near_robot", token);
+         }
+ 
+         void init(const rclcpp::Node::SharedPtr nh, const std::string &cfg_path) {

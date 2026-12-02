@@ -1,0 +1,1032 @@
+{
+  "scope": "offline actual SUPER curves versus static oracle room only; no observed-map or flight validation",
+  "capture": "docs/recordings/super_polynomial_capture_20261102.json",
+  "curve_count": 87,
+  "covered_count": 71,
+  "reasons": {
+    "all represented position pieces enclosed in supplied free boxes": 71,
+    "position discontinuity between represented pieces": 16
+  },
+  "inspection_ms": {
+    "p50": 0.202158,
+    "p95": 0.3956979
+  },
+  "clearance_m": 0.3,
+  "oracle_room_lower": [
+    -4.0,
+    -4.0,
+    0.1
+  ],
+  "oracle_room_upper": [
+    4.0,
+    4.0,
+    3.0
+  ],
+  "reports": [
+    {
+      "source_stamp_ns": 1793632798695152896,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632798792952064,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632798859087104,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632798924987136,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632798990951680,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632799056961536,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632799122960128,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632799189065984,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632799254962944,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632799320928000,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632799386941184,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632799452917248,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632799518938880,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632799584919808,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632799650934272,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632799717166336,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632799782949888,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632799848931328,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632799914986240,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632799980989952,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632800046950400,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632800112936704,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632800179245056,
+      "covered": false,
+      "reason": "position discontinuity between represented pieces",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": 1,
+      "failed_parameter_interval": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "source_stamp_ns": 1793632804805167104,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632804930940928,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632804996953344,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632805062918144,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632805128938496,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632805194906880,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632805260933376,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632805326923008,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632805392961536,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632805458933760,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632805524915712,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632805590965504,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632805656927744,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632805722866176,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632807325155072,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632807438940416,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632807504946688,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632807570923008,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632807636920320,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632807702937856,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632807768936192,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632807834965760,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632807900928512,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632807966938112,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632808032931840,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632808098934784,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632808165075200,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632808230931200,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632809325126144,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632809418907392,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632809484918784,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632809550924800,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632809616965632,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632809682909696,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632809748907520,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632809814924288,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632809880905472,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632809946903808,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632810012908800,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632810078900992,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632810144918784,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632810210899712,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632810276900608,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632810342880768,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632811335139840,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632811464935680,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632811530989824,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632811596922624,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632811662961152,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632811728935168,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632811795055616,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632811860950272,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632811927008768,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632811992930304,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632812058930688,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632812125193472,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632812190930176,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632812256936448,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632812322931712,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632812375176192,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632812454937344,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632812520929024,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632812587032576,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    },
+    {
+      "source_stamp_ns": 1793632812652994816,
+      "covered": true,
+      "reason": "all represented position pieces enclosed in supplied free boxes",
+      "completed_pieces": 1,
+      "visited_nodes": 1,
+      "accepted_intervals": 1,
+      "max_depth_reached": 0,
+      "failed_piece": null,
+      "failed_parameter_interval": null
+    }
+  ]
+}

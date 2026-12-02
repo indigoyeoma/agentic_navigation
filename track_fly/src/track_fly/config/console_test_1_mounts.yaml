@@ -1,0 +1,26 @@
+# Mounts measured by estimate_mounts from the lab console recording
+# ~/console/data/bags/test_1 (5 November 2026, outdoors on pavement):
+#
+#   estimate_mounts --bag ~/console/data/bags/test_1 --base-height-m 0.15
+#
+# camera: depth ground plane, 12 frames, tilt spread 0.08 deg, 0.163 m above the ground
+#         (the D435i IMU read 2.8 deg differently: its accelerometer has no bias calibration)
+# LiDAR:  ground plane, 12 frames, tilt spread 0.29 deg, 0.115 m above the ground,
+#         UPSIDE DOWN (roll -179.5 deg)
+#
+# These describe how the sensors stood in THAT recording, used by
+# `shadow.launch.py console:=replay` with the default recording and bench_z:=0.15
+# (the stand-in base_link height). They are NOT the airframe calibration;
+# config/vehicle_mounts.yaml is. Yaw and horizontal positions were not measured.
+camera:
+  frame: realsense_color_optical_frame
+  translation_m: [0.2, 0.0, 0.013]
+  pitch_down_deg: 0.77
+  yaw_deg: 0.0
+  roll_deg: -0.7
+lidar:
+  frame: livox_frame
+  translation_m: [0.0, 0.0, -0.035]
+  roll_deg: -179.52
+  pitch_deg: -0.21
+  yaw_deg: 0.0

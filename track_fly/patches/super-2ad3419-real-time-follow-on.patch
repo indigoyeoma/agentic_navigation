@@ -1,0 +1,253 @@
+diff --git a/super_planner/Apps/fsm_node_ros2.cpp b/super_planner/Apps/fsm_node_ros2.cpp
+index 463d55a..2d499c6 100755
+--- a/super_planner/Apps/fsm_node_ros2.cpp
++++ b/super_planner/Apps/fsm_node_ros2.cpp
+@@ -64,7 +64,7 @@ int main(int argc, char** argv) {
+     std::string cfg_path = "click.yaml";
+     node->declare_parameter("config_name", cfg_path);
+     node->get_parameter("config_name", cfg_path);
+-    cfg_path = CONFIG_FILE_DIR(cfg_path);
++    if (cfg_path.empty() || cfg_path[0] != '/') cfg_path = CONFIG_FILE_DIR(cfg_path);
+     fsm_ptr->init(node,cfg_path);
+ 
+     // 打印启动信息（ROS2风格）
+diff --git a/super_planner/include/fsm/track_fly_measured_rebase.hpp b/super_planner/include/fsm/track_fly_measured_rebase.hpp
+index d06fde1..7d3f5cc 100644
+--- a/super_planner/include/fsm/track_fly_measured_rebase.hpp
++++ b/super_planner/include/fsm/track_fly_measured_rebase.hpp
+@@ -19,6 +19,9 @@ struct State {
+     bool pending{false};
+     uint64_t trigger_ns{0};
+     uint64_t trigger_odom_ns{0};
++    // Fastest measured speed that counts as "stopped". A larger bound lets the planner restart from the
++    // measured position of a vehicle it does not steer (a pilot flies; the command is only displayed).
++    double max_speed{.05};
+     void trigger(uint64_t now_ns, uint64_t odom_ns) {
+         pending = true; trigger_ns = now_ns; trigger_odom_ns = odom_ns;
+     }
+@@ -26,7 +29,7 @@ struct State {
+                uint64_t stopped_since_ns) const {
+         return pending && now_ns >= trigger_ns && now_ns-trigger_ns >= 350000000ULL &&
+             goal_ns > trigger_ns && goal_ns <= now_ns && odom_ns <= now_ns &&
+-            now_ns-odom_ns <= 200000000ULL && std::isfinite(speed) && speed <= .05 &&
++            now_ns-odom_ns <= 200000000ULL && std::isfinite(speed) && speed <= max_speed &&
+             stopped_since_ns > trigger_odom_ns && stopped_since_ns <= odom_ns &&
+             odom_ns-stopped_since_ns >= 100000000ULL;
+     }
+diff --git a/super_planner/include/ros_interface/ros2/fsm_ros2.hpp b/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
+index 2248517..1cf99dd 100644
+--- a/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
++++ b/super_planner/include/ros_interface/ros2/fsm_ros2.hpp
+@@ -70,7 +70,11 @@ namespace fsm {
+ 
+         vector<mars_quadrotor_msgs::msg::PositionCommand> cmd_logs_;
+ 
+-        // All recovery state and its odometry callback share exec_cbk_group_.
++        // Written by the odometry callback, read by the FSM: guarded by measured_mutex_.
++        std::mutex measured_mutex_;
++        std::mutex goal_mutex_;
++        geometry_msgs::msg::PoseStamped::SharedPtr received_goal_;
++        rclcpp::CallbackGroup::SharedPtr measured_odom_cbk_group_;
+         bool measured_rebase_enabled_{false}, measured_odom_valid_{false};
+         double measured_rebase_threshold_{.75}, measured_speed_{0.};
+         uint64_t measured_odom_stamp_ns_{0}, measured_stop_start_ns_{0};
+@@ -78,6 +82,15 @@ namespace fsm {
+         track_fly_rebase::State measured_rebase_;
+         rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr measured_odom_sub_;
+         std::mutex cmd_publish_mutex_;
++        rclcpp::CallbackGroup::SharedPtr frame_reset_cbk_group_;
++        rclcpp::Subscription<std_msgs::msg::UInt64MultiArray>::SharedPtr frame_reset_sub_;
++
++        rclcpp::SubscriptionOptions frame_reset_options() {
++            frame_reset_cbk_group_ = nh_->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
++            rclcpp::SubscriptionOptions so;
++            so.callback_group = frame_reset_cbk_group_;
++            return so;
++        }
+ 
+         void measuredOdomCallback(const nav_msgs::msg::Odometry::ConstSharedPtr msg) {
+             const auto &h = msg->header;
+@@ -85,6 +98,7 @@ namespace fsm {
+             const auto &q = msg->pose.pose.orientation;
+             const auto &v = msg->twist.twist.linear;
+             const auto now = nh_->get_clock()->now().nanoseconds();
++            std::lock_guard<std::mutex> measured_guard(measured_mutex_);
+             if (h.stamp.sec < 0 || h.stamp.nanosec >= 1000000000u) {
+                 measured_odom_valid_ = false; measured_stop_start_ns_ = 0; return;
+             }
+@@ -104,7 +118,7 @@ namespace fsm {
+             measured_odom_stamp_ns_ = stamp;
+             measured_position_ = Vec3f(p.x, p.y, p.z);
+             measured_speed_ = speed;
+-            if (speed <= .05) {
++            if (speed <= measured_rebase_.max_speed) {
+                 if (measured_stop_start_ns_ == 0) measured_stop_start_ns_ = stamp;
+             } else measured_stop_start_ns_ = 0;
+             measured_odom_valid_ = true;
+@@ -126,8 +140,9 @@ namespace fsm {
+             pose.pose.orientation.y = robot_state_.q.y();
+             pose.pose.orientation.z = robot_state_.q.z();
+             pose.pose.orientation.w = robot_state_.q.w();
++            if (path.poses.size() > 2000) path.poses.erase(path.poses.begin(), path.poses.begin() + 1000);
+             path.poses.push_back(pose);
+-            path_pub_->publish(path);
++            if (path_pub_->get_subscription_count() > 0) path_pub_->publish(path);
+         }
+ 
+         void publishPolyTraj() override {
+@@ -232,7 +247,7 @@ namespace fsm {
+             pos_cmd.angular_velocity.z = omg(2);
+             pos_cmd.thrust.z = aT;
+             latest_cmd = pos_cmd;
+-            cmd_logs_.push_back(latest_cmd);
++            if (cmd_logs_.size() < 60000) cmd_logs_.push_back(latest_cmd);
+         }
+ 
+     public:
+@@ -431,11 +446,9 @@ namespace fsm {
+             if (!planar_enabled && !planar_capture_path.empty())
+                 throw std::runtime_error("Gazebo planar capture requires planar mode");
+             if (planar_enabled) {
+-                if (!nh_->get_parameter("use_sim_time").as_bool())
+-                    throw std::runtime_error("Gazebo planar height constraint requires simulation time");
+                 planner_ptr_->enableGazeboPlanarHeight(planar_min, planar_max, planar_margin);
+                 planner_ptr_->setGazeboPlanarCapturePath(planar_capture_path);
+-                RCLCPP_WARN(nh_->get_logger(), "Gazebo-only LiDAR trajectory height constrained [%.3f, %.3f] m", planar_min, planar_max);
++                RCLCPP_WARN(nh_->get_logger(), "LiDAR trajectory height constrained [%.3f, %.3f] m", planar_min, planar_max);
+             }
+             const bool visibility_enabled = nh_->declare_parameter<bool>("track_fly_visibility_enabled", false);
+             if (visibility_enabled) {
+@@ -465,24 +478,43 @@ namespace fsm {
+                     measured_rebase_threshold_ > 1.5)
+                 throw std::runtime_error("invalid measured rebase deviation threshold");
+             if (measured_rebase_enabled_) {
+-                if (!nh_->get_parameter("use_sim_time").as_bool())
+-                    throw std::runtime_error("measured rebase requires simulation time");
++                measured_rebase_.max_speed = nh_->declare_parameter<double>(
++                    "track_fly_measured_rebase_max_speed_m_s", .05);
++                if (!std::isfinite(measured_rebase_.max_speed) || measured_rebase_.max_speed <= 0. ||
++                        measured_rebase_.max_speed > 20.)
++                    throw std::runtime_error("invalid measured rebase speed bound");
++                // Its own group: the executor serves timers first, and the 10 ms FSM timer plus the replans
++                // keep the exec group busy enough to starve a subscription in it for seconds.
++                measured_odom_cbk_group_ = nh_->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+                 rclcpp::SubscriptionOptions so;
+-                so.callback_group = exec_cbk_group_;
++                so.callback_group = measured_odom_cbk_group_;
+                 measured_odom_sub_ = nh_->create_subscription<nav_msgs::msg::Odometry>(
+-                    "/track_fly/gazebo_super/odom", rclcpp::SensorDataQoS(),
++                    nh_->declare_parameter<std::string>("track_fly_measured_odom_topic", "/lidar_slam/odom"), rclcpp::SensorDataQoS(),
+                     std::bind(&FsmRos2::measuredOdomCallback, this, std::placeholders::_1), so);
+             }
++            // The world frame jumped (estimator reset): everything mapped or planned is in the old
++            // frame. Leave; the launch file starts a fresh process with an empty map.
++            frame_reset_sub_ = nh_->create_subscription<std_msgs::msg::UInt64MultiArray>(
++                "/planning_cmd/frame_reset", rclcpp::QoS(1).reliable(),
++                [this](const std_msgs::msg::UInt64MultiArray::ConstSharedPtr) {
++                    RCLCPP_WARN(nh_->get_logger(), "World frame reset: leaving, map and trajectory discarded");
++                    rclcpp::shutdown();
++                }, frame_reset_options());
+             int cmd_cnt = 0;
+ 
+             if (cfg_.click_goal_en) {
+-                goal_cbk_group_ = exec_cbk_group_;
++                // Received in a group of its own (see the measured odometry), applied by the FSM timer, so a goal
++                // can neither be starved nor change during optimization.
++                goal_cbk_group_ = nh_->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+                 rclcpp::SubscriptionOptions so;
+                 so.callback_group = goal_cbk_group_;
+                 goal_sub_ = nh_->create_subscription<geometry_msgs::msg::PoseStamped>(
+                         cfg_.click_goal_topic,
+                         qos,
+-                        std::bind(&FsmRos2::goalCallback, this, std::placeholders::_1),
++                        [this](const geometry_msgs::msg::PoseStamped::SharedPtr msg) {
++                            std::lock_guard<std::mutex> goal_guard(goal_mutex_);
++                            received_goal_ = msg;
++                        },
+                         so);
+                 cout << YELLOW << " -- [Fsm] CLICKGOAL ENABLE." << RESET << endl;
+                 cmd_cnt++;
+@@ -553,38 +585,56 @@ namespace fsm {
+         }
+ 
+         void replanTimerCallback() {
++            applyReceivedGoal();
+             callReplanOnce();
+         }
+ 
++        void applyReceivedGoal() {
++            geometry_msgs::msg::PoseStamped::SharedPtr goal;
++            {
++                std::lock_guard<std::mutex> goal_guard(goal_mutex_);
++                goal.swap(received_goal_);
++            }
++            if (goal) goalCallback(goal);
++        }
++
+         void mainFsmTimerCallback() {
++            applyReceivedGoal();
+             if (!measured_rebase_enabled_) { callMainFsmOnce(); return; }
+             const auto now_signed = nh_->get_clock()->now().nanoseconds();
+             if (now_signed <= 0) return;
+             const uint64_t now = uint64_t(now_signed);
+-            const bool fresh = measured_odom_valid_ && measured_odom_stamp_ns_ <= now &&
+-                               now-measured_odom_stamp_ns_ <= 200000000ULL;
++            // One consistent snapshot of the measured state for this cycle.
++            bool odom_valid; uint64_t odom_ns, stop_ns; double speed; Vec3f measured;
++            {
++                std::lock_guard<std::mutex> measured_guard(measured_mutex_);
++                odom_valid = measured_odom_valid_; odom_ns = measured_odom_stamp_ns_;
++                stop_ns = measured_stop_start_ns_; speed = measured_speed_; measured = measured_position_;
++            }
++            const bool fresh = odom_valid && odom_ns <= now &&
++                               now-odom_ns <= 200000000ULL;
+             if (!measured_rebase_.pending && machine_state_ == FOLLOW_TRAJ && fresh) {
+                 Vec3f reference;
+-                if (planner_ptr_->committedPositionAt(double(measured_odom_stamp_ns_)*1e-9, reference) &&
+-                        track_fly_rebase::deviationExceeds(reference.x()-measured_position_.x(),
+-                            reference.y()-measured_position_.y(), reference.z()-measured_position_.z(),
++                if (planner_ptr_->committedPositionAt(double(odom_ns)*1e-9, reference) &&
++                        track_fly_rebase::deviationExceeds(reference.x()-measured.x(),
++                            reference.y()-measured.y(), reference.z()-measured.z(),
+                             measured_rebase_threshold_)) {
+                     std::lock_guard<std::mutex> publication_guard(cmd_publish_mutex_);
+-                    measured_rebase_.trigger(now, measured_odom_stamp_ns_);
+-                    measured_stop_start_ns_ = 0;
++                    measured_rebase_.trigger(now, odom_ns);
++                    { std::lock_guard<std::mutex> measured_guard(measured_mutex_); measured_stop_start_ns_ = 0; }
+                     gi_.new_goal = false;
+                     measured_rebase_start_valid_ = false;
+                     command_finished_generation_.store(0);
+                     ChangeState("measured reference deviation", WAIT_GOAL);
+-                    RCLCPP_WARN(nh_->get_logger(), "Measured deviation %.3f m: stopping old curve and awaiting new goal and measured stop", (reference-measured_position_).norm());
++                    RCLCPP_WARN(nh_->get_logger(), "Measured deviation %.3f m: stopping old curve and awaiting new goal and measured stop", (reference-measured).norm());
+                     return;
+                 }
+             }
+             if (measured_rebase_.pending) {
+                 if (!fresh || !gi_.new_goal ||
+-                        !measured_rebase_.ready(now, gi_.token, measured_odom_stamp_ns_, measured_speed_,
+-                                                measured_stop_start_ns_)) return;
+-                measured_rebase_start_ = measured_position_;
++                        !measured_rebase_.ready(now, gi_.token, odom_ns, speed,
++                                                stop_ns)) return;
++                measured_rebase_start_ = measured;
+                 measured_rebase_start_valid_ = true;
+             }
+             callMainFsmOnce();
+diff --git a/super_planner/include/super_core/super_planner.h b/super_planner/include/super_core/super_planner.h
+index be645fc..cb58848 100755
+--- a/super_planner/include/super_core/super_planner.h
++++ b/super_planner/include/super_core/super_planner.h
+@@ -130,7 +130,10 @@ namespace super_planner {
+         bool committedPositionAt(double source_time, Vec3f &position) {
+             cmd_traj_info_.lock();
+             if (cmd_traj_info_.empty()) { cmd_traj_info_.unlock(); return false; }
+-            const double t = source_time - cmd_traj_info_.getStartWallTime();
++            // A replan starts its curve now, after the newest odometry was measured: with a replan every 67 ms
++            // and odometry some 100 ms old, that is the normal case and not an error. Compare with its start.
++            const double raw = source_time - cmd_traj_info_.getStartWallTime();
++            const double t = raw < 0. && raw > -.5 ? 0. : raw;
+             if (!std::isfinite(t) || t < 0.) { cmd_traj_info_.unlock(); return false; }
+             position = cmd_traj_info_.posTraj().getPos(std::min(t, cmd_traj_info_.getTotalDuration()));
+             cmd_traj_info_.unlock();

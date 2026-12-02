@@ -1,0 +1,44 @@
+<?xml version="1.0" ?>
+<!-- Passive fixture; no drone or command receiver. This is a rigid moving
+     standing-person mesh, not animated walking. Model by Marina Kollmitz,
+     Open Robotics gazebo_models, CC BY 3.0; see person_standing/model.config
+     and reference/gazebo_models_person/LICENSE. -->
+<sdf version="1.8">
+  <world name="person_rigid">
+    <physics name="1ms" type="ignored"><max_step_size>0.001</max_step_size><real_time_factor>1.0</real_time_factor></physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
+    <scene><ambient>0.5 0.5 0.5 1</ambient><background>0.6 0.7 0.8 1</background><shadows>false</shadows></scene>
+    <light name="sun" type="directional"><pose>0 0 10 0 0 0</pose><direction>-0.5 0.1 -1</direction><diffuse>0.9 0.9 0.9 1</diffuse></light>
+    <model name="ground"><static>true</static><link name="ground">
+      <collision name="collision"><geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry></collision>
+      <visual name="visual"><geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry><material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual>
+    </link></model>
+    <model name="camera_fixture"><static>true</static><pose>0 0 1.15 0 0 0</pose><link name="base_link">
+      <sensor name="camera" type="camera"><topic>/rea/person_camera/image</topic><update_rate>10</update_rate><camera>
+        <optical_frame_id>camera_optical_frame</optical_frame_id><horizontal_fov>1.396</horizontal_fov>
+        <image><width>640</width><height>480</height><format>R8G8B8</format></image><clip><near>0.1</near><far>30</far></clip>
+      </camera><always_on>true</always_on></sensor>
+      <sensor name="mid360_like" type="gpu_lidar"><pose>0 0 0.05 0 0 0</pose><topic>/rea/person_lidar/scan</topic><update_rate>10</update_rate><lidar><scan>
+        <horizontal><samples>720</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal>
+        <vertical><samples>32</samples><resolution>1</resolution><min_angle>-0.1222</min_angle><max_angle>0.9076</max_angle></vertical>
+      </scan><range><min>0.2</min><max>30</max><resolution>0.02</resolution></range></lidar><always_on>true</always_on></sensor>
+    </link></model>
+    <model name="person"><static>false</static><pose>3 -1 0 0 0 1.57079632679</pose><link name="body">
+      <gravity>false</gravity><inertial><mass>1</mass><inertia><ixx>1</ixx><iyy>1</iyy><izz>1</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <visual name="person_visual"><pose>0 0 0.02 0.04 0 -1.57079632679</pose><geometry><mesh>
+        <uri>model://person_standing/meshes/standing.dae</uri>
+      </mesh></geometry></visual>
+    </link>
+      <plugin filename="gz-sim-trajectory-follower-system" name="gz::sim::systems::TrajectoryFollower">
+        <link_name>body</link_name><force>0.2</force><torque>0</torque><loop>false</loop><range_tolerance>0.1</range_tolerance>
+        <waypoints><waypoint>3 1.5</waypoint></waypoints>
+      </plugin>
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>world</odom_frame><robot_base_frame>person_body</robot_base_frame>
+        <odom_topic>/model/person/odometry</odom_topic><dimensions>3</dimensions><odom_publish_frequency>50</odom_publish_frequency>
+      </plugin>
+    </model>
+  </world>
+</sdf>
